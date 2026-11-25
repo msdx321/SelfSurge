@@ -11806,7 +11806,8 @@
         }
       ],
       "app_aliases": [
-        "youtube"
+        "youtube",
+        "youtubemusicenhance"
       ],
       "coverage": "body-or-script",
       "format": "surge",
