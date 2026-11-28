@@ -20,6 +20,7 @@ TREES = {
 }
 DOUYIN_ROOT = "https://raw.githubusercontent.com/k6nfmm7dbr-commits/douyin-lite/main/"
 DOUYIN_URL = DOUYIN_ROOT + "surge/douyin-lite-plus.sgmodule"
+DOUYIN_LITE_URL = DOUYIN_ROOT + "surge/douyin-lite.sgmodule"
 SOURCE_ORDER = {"Kelee": 0, "fmz200": 1, "ddgksf2013": 2, "Minis": 3}
 
 # Different product names that cannot be inferred from filenames and titles.
@@ -99,6 +100,7 @@ def discover() -> list[Candidate]:
                 kind = "quantumult"
             candidates.append(Candidate(PurePosixPath(path).stem + ".sgmodule", url, upstream, kind))
     candidates.append(Candidate("Douyin_remove_ads.sgmodule", DOUYIN_URL, "Minis", "surge", "抖音去广告"))
+    candidates.append(Candidate("DouyinLite_remove_ads.sgmodule", DOUYIN_LITE_URL, "Minis", "surge", "抖音去广告 Lite"))
     with concurrent.futures.ThreadPoolExecutor(max_workers=8) as executor:
         texts = executor.map(fetch_text, (candidate.url for candidate in candidates))
         for candidate, text in zip(candidates, texts):
@@ -164,6 +166,7 @@ def select(candidates: list[Candidate]) -> tuple[list[Candidate], dict, list[dic
             "coverage": ("domains", "rewrites", "body-or-script")[_coverage(winner)],
             "source_sha256": hashlib.sha256(winner.text.encode()).hexdigest(),
             "reason": "domestic Douyin ad endpoints and SDK rules" if winner.url == DOUYIN_URL else
+                      "domain-only domestic Douyin edition without HTTPS decryption" if winner.url == DOUYIN_LITE_URL else
                       "prefer body/script cleanup, then rewrites, then domain rules; ties: Kelee, fmz200, ddgksf2013",
             "alternatives": [{"upstream": candidate.upstream, "url": candidate.url} for candidate in ranked if candidate is not winner],
         }
@@ -184,7 +187,7 @@ def surge_module(candidate: Candidate) -> str:
             key, value = line[2:].split("=", 1)
             metadata[key] = value
         else:
-            if candidate.url == DOUYIN_URL:
+            if candidate.url in (DOUYIN_URL, DOUYIN_LITE_URL):
                 if line.lstrip().startswith("#"):
                     continue
                 if line == r"DOMAIN-REGEX,^.*ads.*-normal\.zijieapi\.com$,REJECT":
@@ -216,9 +219,13 @@ def surge_module(candidate: Candidate) -> str:
     metadata.pop("category", None)
     if "[Map Local]" in body or "[Body Rewrite]" in body:
         metadata["requirement"] = "CORE_VERSION>=20"
-    if candidate.url == DOUYIN_URL:
-        header["name"] = "抖音去广告（国内版）"
-        header["desc"] = "拦截穿山甲、巨量引擎和部分埋点。抖音广告接口返回空 JSON，需启用 HTTPS 解密。"
+    if candidate.url in (DOUYIN_URL, DOUYIN_LITE_URL):
+        if candidate.url == DOUYIN_LITE_URL:
+            header["name"] = "抖音去广告 Lite（国内版）"
+            header["desc"] = "按域名拦截穿山甲、巨量引擎和部分埋点，无需 HTTPS 解密。与国内版二选一。"
+        else:
+            header["name"] = "抖音去广告（国内版）"
+            header["desc"] = "拦截穿山甲、巨量引擎和部分埋点。抖音广告接口返回空 JSON，需启用 HTTPS 解密。"
         notes = [
             "# Modified by SelfSurge: adapted the ad hostname pattern to DOMAIN-WILDCARD.",
             "# License: MIT; see resources/licenses/douyin-lite-LICENSE.",

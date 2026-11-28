@@ -26,9 +26,10 @@ normalizes metadata, script identifiers, jq syntax, and dependency URLs.
 The upstream GPL-3.0 license is included at
 resources/licenses/fmz200-wool_scripts-LICENSE.
 
-Douyin_remove_ads.sgmodule adapts Minis's domestic Douyin Lite Plus module
+Douyin_remove_ads.sgmodule and DouyinLite_remove_ads.sgmodule adapt Minis's
+domestic Douyin Lite Plus and Lite modules, respectively,
 from https://github.com/k6nfmm7dbr-commits/douyin-lite. SelfSurge translates
-its ad hostname regex to a Surge wildcard. The MIT license is included at
+their ad hostname regex to a Surge wildcard. The MIT license is included at
 resources/licenses/douyin-lite-LICENSE.
 
 YouTube_remove_ads.sgmodule and its mirrored scripts come from Maasea's

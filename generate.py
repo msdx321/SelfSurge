@@ -13,7 +13,7 @@ from selfsurge import (
     resource_urls,
 )
 from quantumult import adapt_script, convert_qx
-from upstreams import CATALOG_URL, DOUYIN_ROOT, DOUYIN_URL, TREES, discover, select, surge_module
+from upstreams import CATALOG_URL, DOUYIN_ROOT, TREES, discover, select, surge_module
 from startupads import STARTUP_MODULE_NAME, STARTUP_MODULE_URL, configure_fallback, startup_module
 
 
@@ -323,7 +323,7 @@ def build() -> tuple[dict[Path, bytes], dict, list[dict]]:
     decisions[STARTUP_MODULE_NAME]["app_exclusions"] = exclusions
     manifest = {
         "catalog": CATALOG_URL,
-        "upstreams": {"Kelee": CATALOG_URL, **TREES, "Minis": DOUYIN_URL},
+        "upstreams": {"Kelee": CATALOG_URL, **TREES, "Minis": DOUYIN_ROOT},
         "modules": module_sources,
         "selection": decisions,
         "excluded": excluded,

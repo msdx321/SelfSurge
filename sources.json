@@ -916,6 +916,7 @@
     "modules/DongKaKongJian.sgmodule": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partD/DongKaKongJian.sgmodule",
     "modules/DouBan_remove_ads.sgmodule": "https://kelee.one/Tool/Loon/Lpx/DouBan_remove_ads.lpx",
     "modules/DoubanRead_remove_ads.sgmodule": "https://kelee.one/Tool/Loon/Lpx/DoubanRead_remove_ads.lpx",
+    "modules/DouyinLite_remove_ads.sgmodule": "https://raw.githubusercontent.com/k6nfmm7dbr-commits/douyin-lite/main/surge/douyin-lite.sgmodule",
     "modules/Douyin_remove_ads.sgmodule": "https://raw.githubusercontent.com/k6nfmm7dbr-commits/douyin-lite/main/surge/douyin-lite-plus.sgmodule",
     "modules/DouyuLive.sgmodule": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partD/DouyuLive.sgmodule",
     "modules/Douyu_remove_ads.sgmodule": "https://kelee.one/Tool/Loon/Lpx/Douyu_remove_ads.lpx",
@@ -4716,6 +4717,19 @@
       "reason": "prefer body/script cleanup, then rewrites, then domain rules; ties: Kelee, fmz200, ddgksf2013",
       "source_sha256": "ab2cf862e33f21be82e35b554c36826923ff7bdf4851893c0255735fb51766e1",
       "upstream": "Kelee"
+    },
+    "DouyinLite_remove_ads.sgmodule": {
+      "adblock": true,
+      "alternatives": [],
+      "app_aliases": [
+        "douyinlite",
+        "抖音lite"
+      ],
+      "coverage": "domains",
+      "format": "surge",
+      "reason": "domain-only domestic Douyin edition without HTTPS decryption",
+      "source_sha256": "f8c00a58ba0ff3cd93868023839845872c7011a454efb0b911a4e71e160224a9",
+      "upstream": "Minis"
     },
     "Douyin_remove_ads.sgmodule": {
       "adblock": true,
@@ -12819,7 +12833,7 @@
   ],
   "upstreams": {
     "Kelee": "https://hub.kelee.one/list.json",
-    "Minis": "https://raw.githubusercontent.com/k6nfmm7dbr-commits/douyin-lite/main/surge/douyin-lite-plus.sgmodule",
+    "Minis": "https://raw.githubusercontent.com/k6nfmm7dbr-commits/douyin-lite/main/",
     "ddgksf2013": "https://api.github.com/repos/ddgksf2013/Rewrite/git/trees/master?recursive=1",
     "fmz200": "https://api.github.com/repos/fmz200/wool_scripts/git/trees/main?recursive=1"
   }
