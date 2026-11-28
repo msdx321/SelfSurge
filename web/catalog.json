@@ -2080,6 +2080,18 @@
   },
   {
     "category": "去广告",
+    "date": "2026-10-06",
+    "description": "拦截穿山甲、巨量引擎和部分埋点。抖音广告接口返回空 JSON，需启用 HTTPS 解密。",
+    "file": "Douyin_remove_ads.sgmodule",
+    "icon": "https://raw.githubusercontent.com/k6nfmm7dbr-commits/douyin-lite/main/icon.png",
+    "name": "抖音去广告（国内版）",
+    "url": "https://raw.githubusercontent.com/msdx321/SelfSurge/main/modules/Douyin_remove_ads.sgmodule",
+    "upstream": "Minis",
+    "kind": "individual",
+    "warnings": []
+  },
+  {
+    "category": "去广告",
     "date": "2026-10-02 13:57:49",
     "description": "移除开屏、首页视频流、首页轮播图广告，移除直播间悬浮窗。",
     "file": "Douyu_remove_ads.sgmodule",

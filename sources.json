@@ -916,6 +916,7 @@
     "modules/DongKaKongJian.sgmodule": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partD/DongKaKongJian.sgmodule",
     "modules/DouBan_remove_ads.sgmodule": "https://kelee.one/Tool/Loon/Lpx/DouBan_remove_ads.lpx",
     "modules/DoubanRead_remove_ads.sgmodule": "https://kelee.one/Tool/Loon/Lpx/DoubanRead_remove_ads.lpx",
+    "modules/Douyin_remove_ads.sgmodule": "https://raw.githubusercontent.com/k6nfmm7dbr-commits/douyin-lite/main/surge/douyin-lite-plus.sgmodule",
     "modules/DouyuLive.sgmodule": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partD/DouyuLive.sgmodule",
     "modules/Douyu_remove_ads.sgmodule": "https://kelee.one/Tool/Loon/Lpx/Douyu_remove_ads.lpx",
     "modules/DragonRead_remove_ads.sgmodule": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partF/FanQieNovel.sgmodule",
@@ -1488,6 +1489,10 @@
     "resources/licenses/Maasea-sgmodule-LICENSE": {
       "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
       "url": "https://raw.githubusercontent.com/Maasea/sgmodule/master/LICENSE"
+    },
+    "resources/licenses/douyin-lite-LICENSE": {
+      "sha256": "3e55705797fdb06f9d0b08e40a2e9adddf1a4946a52fce1fd640db20bb5de639",
+      "url": "https://raw.githubusercontent.com/k6nfmm7dbr-commits/douyin-lite/main/LICENSE"
     },
     "resources/licenses/fmz200-wool_scripts-LICENSE": {
       "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
@@ -4711,6 +4716,19 @@
       "reason": "prefer body/script cleanup, then rewrites, then domain rules; ties: Kelee, fmz200, ddgksf2013",
       "source_sha256": "ab2cf862e33f21be82e35b554c36826923ff7bdf4851893c0255735fb51766e1",
       "upstream": "Kelee"
+    },
+    "Douyin_remove_ads.sgmodule": {
+      "adblock": true,
+      "alternatives": [],
+      "app_aliases": [
+        "douyin",
+        "抖音"
+      ],
+      "coverage": "rewrites",
+      "format": "surge",
+      "reason": "domestic Douyin ad endpoints and SDK rules",
+      "source_sha256": "08c1325d04a2ce73e0e117a1d6186f13a02d30184367a0f3667fb12946e9b169",
+      "upstream": "Minis"
     },
     "DouyuLive.sgmodule": {
       "adblock": true,
@@ -12801,6 +12819,7 @@
   ],
   "upstreams": {
     "Kelee": "https://hub.kelee.one/list.json",
+    "Minis": "https://raw.githubusercontent.com/k6nfmm7dbr-commits/douyin-lite/main/surge/douyin-lite-plus.sgmodule",
     "ddgksf2013": "https://api.github.com/repos/ddgksf2013/Rewrite/git/trees/master?recursive=1",
     "fmz200": "https://api.github.com/repos/fmz200/wool_scripts/git/trees/main?recursive=1"
   }

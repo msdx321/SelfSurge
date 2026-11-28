@@ -13,7 +13,7 @@ from selfsurge import (
     resource_urls,
 )
 from quantumult import adapt_script, convert_qx
-from upstreams import CATALOG_URL, TREES, discover, select, surge_module
+from upstreams import CATALOG_URL, DOUYIN_ROOT, DOUYIN_URL, TREES, discover, select, surge_module
 from startupads import STARTUP_MODULE_NAME, STARTUP_MODULE_URL, configure_fallback, startup_module
 
 
@@ -233,6 +233,7 @@ def build() -> tuple[dict[Path, bytes], dict, list[dict]]:
     paths.update(YOUTUBE_RESOURCE_PATHS)
     license_url = "https://raw.githubusercontent.com/fmz200/wool_scripts/main/LICENSE"
     paths[license_url] = Path("resources/licenses/fmz200-wool_scripts-LICENSE")
+    paths[DOUYIN_ROOT + "LICENSE"] = Path("resources/licenses/douyin-lite-LICENSE")
     dependency_pattern = r'(?:script-path\s*=\s*|data=")(https://[^",\s]+)'
     for content in files.values():
         active = "\n".join(line for line in content.decode().splitlines() if not line.lstrip().startswith("#"))
@@ -322,7 +323,7 @@ def build() -> tuple[dict[Path, bytes], dict, list[dict]]:
     decisions[STARTUP_MODULE_NAME]["app_exclusions"] = exclusions
     manifest = {
         "catalog": CATALOG_URL,
-        "upstreams": {"Kelee": CATALOG_URL, **TREES},
+        "upstreams": {"Kelee": CATALOG_URL, **TREES, "Minis": DOUYIN_URL},
         "modules": module_sources,
         "selection": decisions,
         "excluded": excluded,

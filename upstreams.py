@@ -18,7 +18,9 @@ TREES = {
     "fmz200": "https://api.github.com/repos/fmz200/wool_scripts/git/trees/main?recursive=1",
     "ddgksf2013": "https://api.github.com/repos/ddgksf2013/Rewrite/git/trees/master?recursive=1",
 }
-SOURCE_ORDER = {"Kelee": 0, "fmz200": 1, "ddgksf2013": 2}
+DOUYIN_ROOT = "https://raw.githubusercontent.com/k6nfmm7dbr-commits/douyin-lite/main/"
+DOUYIN_URL = DOUYIN_ROOT + "surge/douyin-lite-plus.sgmodule"
+SOURCE_ORDER = {"Kelee": 0, "fmz200": 1, "ddgksf2013": 2, "Minis": 3}
 
 # Different product names that cannot be inferred from filenames and titles.
 # Editions and mini programs remain distinct unless their scope is the same.
@@ -96,6 +98,7 @@ def discover() -> list[Candidate]:
                 url = "https://raw.githubusercontent.com/ddgksf2013/Rewrite/master/" + path
                 kind = "quantumult"
             candidates.append(Candidate(PurePosixPath(path).stem + ".sgmodule", url, upstream, kind))
+    candidates.append(Candidate("Douyin_remove_ads.sgmodule", DOUYIN_URL, "Minis", "surge", "抖音去广告"))
     with concurrent.futures.ThreadPoolExecutor(max_workers=8) as executor:
         texts = executor.map(fetch_text, (candidate.url for candidate in candidates))
         for candidate, text in zip(candidates, texts):
@@ -160,7 +163,8 @@ def select(candidates: list[Candidate]) -> tuple[list[Candidate], dict, list[dic
             "app_aliases": sorted(set().union(*(_aliases(candidate) for candidate in group))),
             "coverage": ("domains", "rewrites", "body-or-script")[_coverage(winner)],
             "source_sha256": hashlib.sha256(winner.text.encode()).hexdigest(),
-            "reason": "prefer body/script cleanup, then rewrites, then domain rules; ties: Kelee, fmz200, ddgksf2013",
+            "reason": "domestic Douyin ad endpoints and SDK rules" if winner.url == DOUYIN_URL else
+                      "prefer body/script cleanup, then rewrites, then domain rules; ties: Kelee, fmz200, ddgksf2013",
             "alternatives": [{"upstream": candidate.upstream, "url": candidate.url} for candidate in ranked if candidate is not winner],
         }
         selected.append(replace(winner, name=name))
@@ -180,6 +184,11 @@ def surge_module(candidate: Candidate) -> str:
             key, value = line[2:].split("=", 1)
             metadata[key] = value
         else:
+            if candidate.url == DOUYIN_URL:
+                if line.lstrip().startswith("#"):
+                    continue
+                if line == r"DOMAIN-REGEX,^.*ads.*-normal\.zijieapi\.com$,REJECT":
+                    line = "DOMAIN-WILDCARD,*ads*-normal.zijieapi.com,REJECT"
             if line.startswith("[") and line.endswith("]"):
                 section = line
             if section == "[Script]" and line.strip() and not line.lstrip().startswith(("#", ";", "[")):
@@ -207,10 +216,21 @@ def surge_module(candidate: Candidate) -> str:
     metadata.pop("category", None)
     if "[Map Local]" in body or "[Body Rewrite]" in body:
         metadata["requirement"] = "CORE_VERSION>=20"
+    if candidate.url == DOUYIN_URL:
+        header["name"] = "抖音去广告（国内版）"
+        header["desc"] = "拦截穿山甲、巨量引擎和部分埋点。抖音广告接口返回空 JSON，需启用 HTTPS 解密。"
+        notes = [
+            "# Modified by SelfSurge: adapted the ad hostname pattern to DOMAIN-WILDCARD.",
+            "# License: MIT; see resources/licenses/douyin-lite-LICENSE.",
+        ]
+    else:
+        notes = [
+            "# Modified by SelfSurge: normalized metadata, jq syntax, and resource URLs.",
+            "# License: GPL-3.0; see resources/licenses/fmz200-wool_scripts-LICENSE.",
+        ]
     return "\n".join([
         *[f"#!{key}={value}" for key, value in (header | metadata).items()],
         "", f"# Source: {candidate.url}",
-        "# Modified by SelfSurge: normalized metadata, jq syntax, and resource URLs.",
-        "# License: GPL-3.0; see resources/licenses/fmz200-wool_scripts-LICENSE.",
+        *notes,
         *body,
     ]).rstrip() + "\n"

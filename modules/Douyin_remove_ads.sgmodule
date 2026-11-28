@@ -1,0 +1,46 @@
+#!name=抖音去广告（国内版）
+#!desc=拦截穿山甲、巨量引擎和部分埋点。抖音广告接口返回空 JSON，需启用 HTTPS 解密。
+#!category=去广告
+#!author=Minis
+#!icon=https://raw.githubusercontent.com/k6nfmm7dbr-commits/douyin-lite/main/icon.png
+#!tag=去广告,抖音,内存
+#!homepage=https://github.com/k6nfmm7dbr-commits/douyin-lite
+#!openUrl=https://apps.apple.com/cn/app/id1142110895
+#!date=2026-10-06
+#!requirement=CORE_VERSION>=20
+
+# Source: https://raw.githubusercontent.com/k6nfmm7dbr-commits/douyin-lite/main/surge/douyin-lite-plus.sgmodule
+# Modified by SelfSurge: adapted the ad hostname pattern to DOMAIN-WILDCARD.
+# License: MIT; see resources/licenses/douyin-lite-LICENSE.
+
+[Rule]
+
+DOMAIN-SUFFIX,pangle.cn,REJECT
+DOMAIN-SUFFIX,pangle.io,REJECT
+DOMAIN-KEYWORD,pangolin,REJECT
+DOMAIN-KEYWORD,pglstatp-toutiao,REJECT
+
+DOMAIN-SUFFIX,oceanengine.com,REJECT
+DOMAIN-SUFFIX,oceanengine.cn,REJECT
+
+DOMAIN-SUFFIX,ad.toutiao.com,REJECT
+DOMAIN-SUFFIX,adshare.toutiao.com,REJECT
+DOMAIN-SUFFIX,shoppingads.cn,REJECT
+DOMAIN-KEYWORD,panplayable-toutiao,REJECT
+DOMAIN-WILDCARD,*ads*-normal.zijieapi.com,REJECT
+
+DOMAIN,extlog.snssdk.com,REJECT
+DOMAIN,mcs.snssdk.com,REJECT
+DOMAIN,sdfp.snssdk.com,REJECT
+DOMAIN-SUFFIX,bds.snssdk.com,REJECT
+DOMAIN-SUFFIX,ctobsnssdk.com,REJECT
+DOMAIN-SUFFIX,volceapplog.com,REJECT
+
+
+[Map Local]
+^https://(aweme\.snssdk\.com|api[0-9]*-normal-[a-z0-9-]+\.amemv\.com)/api/ad/ data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+^https://zlink\.ugsdk\.cn/ad/ data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+
+
+[MITM]
+hostname = %APPEND% aweme.snssdk.com, api*-normal-*.amemv.com, zlink.ugsdk.cn
