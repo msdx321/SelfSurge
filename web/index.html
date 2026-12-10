@@ -7,135 +7,1365 @@
     <title>SelfSurge 模块</title>
     <style>
       :root {
-        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-        color: #172033;
-        background: #f5f7fb;
+        --bg: #f6f7f6;
+        --bg-sticky: rgba(246, 247, 246, 0.94);
+        --surface: #ffffff;
+        --surface-subtle: #eff1f0;
+        --surface-hover: #e7ecea;
+        --ink: #141918;
+        --ink-muted: #525d5b;
+        --border: #dce1df;
+        --border-strong: #bac4c1;
+        --accent: #0f6a5f;
+        --accent-hover: #0c584f;
+        --accent-ink: #ffffff;
+        --accent-soft: #e6f3f1;
+        --accent-border: #9fd0c8;
+        --ok-bg: #e7f4ec;
+        --ok-ink: #14633a;
+        --ok-border: #b6dfc5;
+        --warn-bg: #fcf6e8;
+        --warn-ink: #7a4b08;
+        --warn-border: #e1c07a;
+        --focus: #0f6a5f;
+        --shadow-subtle: 0 2px 8px rgba(15, 25, 23, 0.08);
+        --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif;
+        --font-mono: ui-monospace, "SF Mono", Menlo, Monaco, Consolas, monospace;
+
+        font-family: var(--font-sans);
+        color: var(--ink);
+        background: var(--bg);
+        -webkit-text-size-adjust: 100%;
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #111514;
+          --bg-sticky: rgba(17, 21, 20, 0.94);
+          --surface: #181e1d;
+          --surface-subtle: #202826;
+          --surface-hover: #283230;
+          --ink: #ecefed;
+          --ink-muted: #9aa7a4;
+          --border: #2b3533;
+          --border-strong: #41504d;
+          --accent: #38b2a3;
+          --accent-hover: #49c4b5;
+          --accent-ink: #071916;
+          --accent-soft: #152d2a;
+          --accent-border: #285d56;
+          --ok-bg: #142b1f;
+          --ok-ink: #7ad9a3;
+          --ok-border: #24543a;
+          --warn-bg: #2a2212;
+          --warn-ink: #f2c97d;
+          --warn-border: #6b5020;
+          --focus: #5fd0c2;
+          --shadow-subtle: 0 2px 10px rgba(0, 0, 0, 0.32);
+        }
       }
 
       * { box-sizing: border-box; }
-      body { margin: 0; }
-      main { width: min(1040px, calc(100% - 32px)); margin: 48px auto; }
-      h1 { margin: 0; font-size: clamp(2rem, 6vw, 3.5rem); letter-spacing: -.04em; }
-      .intro { margin: 10px 0 28px; color: #667085; }
-      .exclusions { margin: 16px 0; padding: 14px; border: 1px solid #98a2b3; border-radius: 10px; }
-      .exclusions p { margin: 0 0 10px; font-size: .85rem; }
-      .exclusions input { width: 100%; margin-bottom: 8px; }
-      .exclusions .actions { margin-bottom: 10px; }
-      button:disabled { opacity: .55; cursor: wait; }
-      .exclude-app { display: flex; align-items: center; gap: 6px; margin: 0 0 12px; font-size: .8rem; }
-      .exclude-app[hidden] { display: none; }
-      .exclude-app input { width: auto; margin: 0; padding: 0; flex: none; }
-      .toolbar { position: sticky; top: 0; z-index: 1; padding: 12px 0; background: #f5f7fbe8; backdrop-filter: blur(10px); }
-      label { display: block; font-size: .875rem; font-weight: 650; }
-      input {
-        width: 100%; margin-top: 8px; padding: 13px 15px; border: 1px solid #d0d5dd;
-        border-radius: 12px; background: #fff; color: inherit; font: inherit;
+      [hidden] { display: none !important; }
+
+      html {
+        scroll-padding-top: 122px;
       }
-      input:focus { outline: 3px solid #a9c7ff; border-color: #2970ff; }
-      #status { min-height: 24px; margin: 12px 0; color: #667085; font-size: .875rem; }
-      #modules { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 14px; }
-      article {
-        display: grid; grid-template-columns: 48px 1fr; gap: 14px; padding: 18px;
-        border: 1px solid #e4e7ec; border-radius: 16px; background: #fff;
-        box-shadow: 0 2px 8px #1018280a;
+
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        line-height: 1.5;
       }
-      article img { width: 48px; height: 48px; border-radius: 12px; object-fit: cover; background: #eef2f6; }
-      article h2 { margin: 1px 0 5px; font-size: 1rem; }
+
+      a, button, input, select, summary {
+        font: inherit;
+        color: inherit;
+      }
+
+      a:focus-visible,
+      button:focus-visible,
+      input:focus-visible,
+      select:focus-visible,
+      summary:focus-visible {
+        outline: 2px solid var(--focus);
+        outline-offset: 2px;
+      }
+
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
+
+      main {
+        width: min(1080px, calc(100% - 32px));
+        margin: 0 auto;
+        padding: 20px 0 96px;
+      }
+
+      /* Masthead */
+      .masthead {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        margin-bottom: 12px;
+      }
+
+      .masthead-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .brand {
+        display: flex;
+        align-items: baseline;
+        flex-wrap: wrap;
+        gap: 4px 12px;
+        min-width: 0;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: clamp(1.375rem, 3vw, 1.75rem);
+        font-weight: 700;
+        letter-spacing: -0.025em;
+        line-height: 1.2;
+      }
+
+      .tagline {
+        margin: 0;
+        color: var(--ink-muted);
+        font-size: 0.875rem;
+      }
+
+      .guide-toggle {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        flex: none;
+        min-height: 40px;
+        padding: 0 12px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: var(--surface);
+        color: var(--ink-muted);
+        font-size: 0.85rem;
+        font-weight: 500;
+        cursor: pointer;
+      }
+
+      .guide-toggle[aria-expanded="true"] {
+        border-color: var(--accent-border);
+        background: var(--accent-soft);
+        color: var(--ink);
+      }
+
+      .guide-toggle svg,
+      .workbench-chevron {
+        width: 14px;
+        height: 14px;
+        flex: none;
+        transition: transform 0.16s ease;
+      }
+
+      .guide-toggle[aria-expanded="true"] svg,
+      .workbench[open] .workbench-chevron {
+        transform: rotate(180deg);
+      }
+
+      .guide-panel {
+        padding: 14px 16px;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        background: var(--surface);
+        font-size: 0.875rem;
+        color: var(--ink);
+      }
+
+      .guide-panel p {
+        margin: 0;
+      }
+
+      .guide-panel p + p {
+        margin-top: 8px;
+        color: var(--ink-muted);
+        font-size: 0.825rem;
+      }
+
+      /* Sticky Search & Quick Filters */
+      .toolbar {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        margin: 0 -16px 12px;
+        padding: 10px 16px;
+        background: var(--bg-sticky);
+        border-bottom: 1px solid var(--border);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+      }
+
+      .search-wrap {
+        position: relative;
+        display: flex;
+        align-items: center;
+      }
+
+      .search-icon {
+        position: absolute;
+        left: 13px;
+        width: 17px;
+        height: 17px;
+        color: var(--ink-muted);
+        pointer-events: none;
+      }
+
+      #search {
+        width: 100%;
+        min-height: 44px;
+        padding: 10px 44px 10px 38px;
+        border: 1px solid var(--border-strong);
+        border-radius: 8px;
+        background: var(--surface);
+        color: var(--ink);
+        font-size: 1rem;
+        appearance: none;
+      }
+
+      #search::placeholder {
+        color: var(--ink-muted);
+      }
+
+      #search::-webkit-search-cancel-button {
+        -webkit-appearance: none;
+        appearance: none;
+      }
+
+      .search-clear {
+        position: absolute;
+        right: 4px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 36px;
+        height: 36px;
+        border: 0;
+        border-radius: 6px;
+        background: transparent;
+        color: var(--ink-muted);
+        cursor: pointer;
+      }
+
+      .filters {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-top: 8px;
+        overflow-x: auto;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+      }
+
+      .filters::-webkit-scrollbar {
+        display: none;
+      }
+
+      .chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        flex: none;
+        min-height: 36px;
+        padding: 0 12px;
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        background: var(--surface);
+        color: var(--ink-muted);
+        font-size: 0.825rem;
+        font-weight: 500;
+        white-space: nowrap;
+        cursor: pointer;
+      }
+
+      .chip-count {
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        font-variant-numeric: tabular-nums;
+        opacity: 0.85;
+      }
+
+      .chip[aria-pressed="true"] {
+        border-color: var(--accent);
+        background: var(--accent);
+        color: var(--accent-ink);
+      }
+
+      .chip.has-active:not([aria-pressed="true"]) {
+        border-color: var(--accent-border);
+        background: var(--accent-soft);
+        color: var(--ink);
+      }
+
+      /* Exclusion & Status-Helper Workbench */
+      .workbench {
+        margin-bottom: 14px;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        background: var(--surface);
+      }
+
+      .workbench[open] {
+        border-color: var(--border-strong);
+      }
+
+      .workbench-summary {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        min-height: 48px;
+        padding: 10px 14px;
+        list-style: none;
+        cursor: pointer;
+        user-select: none;
+      }
+
+      .workbench-summary::-webkit-details-marker {
+        display: none;
+      }
+
+      .workbench-title-group {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 6px 10px;
+        min-width: 0;
+      }
+
+      .workbench-title {
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: var(--ink);
+      }
+
+      .summary-pill {
+        display: inline-flex;
+        align-items: center;
+        padding: 2px 8px;
+        border: 1px solid var(--border);
+        border-radius: 5px;
+        background: var(--surface-subtle);
+        color: var(--ink-muted);
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        font-variant-numeric: tabular-nums;
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .summary-pill.is-active {
+        border-color: var(--accent-border);
+        background: var(--accent-soft);
+        color: var(--ink);
+      }
+
+      .summary-pill.is-ok {
+        border-color: var(--ok-border);
+        background: var(--ok-bg);
+        color: var(--ok-ink);
+        font-family: var(--font-sans);
+      }
+
+      .workbench-cue {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        flex: none;
+        color: var(--ink-muted);
+        font-size: 0.8rem;
+      }
+
+      .workbench[open] .cue-closed,
+      .workbench:not([open]) .cue-open {
+        display: none;
+      }
+
+      .workbench-body {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+        padding: 14px;
+        border-top: 1px solid var(--border);
+      }
+
+      .panel-block {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        padding: 14px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: var(--bg);
+      }
+
+      .panel-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .panel-head h2 {
+        margin: 0;
+        font-size: 0.9rem;
+        font-weight: 650;
+      }
+
+      .panel-tag {
+        padding: 1px 7px;
+        border-radius: 5px;
+        background: var(--surface-subtle);
+        color: var(--ink-muted);
+        font-size: 0.75rem;
+      }
+
+      .panel-help {
+        margin: 0;
+        color: var(--ink-muted);
+        font-size: 0.825rem;
+        line-height: 1.55;
+      }
+
+      .panel-help code,
+      .guide-panel code,
+      .inline-code {
+        padding: 1px 5px;
+        border-radius: 4px;
+        background: var(--surface-subtle);
+        font-family: var(--font-mono);
+        font-size: 0.8em;
+        color: var(--ink);
+      }
+
+      .status-note {
+        margin: 0;
+        padding: 10px 12px;
+        border-left: 3px solid var(--border-strong);
+        border-radius: 0 6px 6px 0;
+        background: var(--surface);
+        color: var(--ink-muted);
+        font-size: 0.825rem;
+        line-height: 1.55;
+      }
+
+      .status-note[data-state="ok"] {
+        border-left-color: var(--ok-ink);
+        background: var(--ok-bg);
+        color: var(--ok-ink);
+      }
+
+      .status-note[data-state="error"] {
+        border-left-color: var(--warn-border);
+        background: var(--warn-bg);
+        color: var(--warn-ink);
+      }
+
+      .param-field {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .param-label {
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: var(--ink);
+      }
+
+      #exclude-apps {
+        width: 100%;
+        min-height: 42px;
+        padding: 8px 11px;
+        border: 1px solid var(--border-strong);
+        border-radius: 8px;
+        background: var(--surface);
+        color: var(--ink);
+        font-family: var(--font-mono);
+        font-size: 0.85rem;
+      }
+
+      .control-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      /* Buttons */
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 40px;
+        padding: 8px 13px;
+        border: 1px solid var(--border-strong);
+        border-radius: 8px;
+        background: var(--surface);
+        color: var(--ink);
+        font-size: 0.84rem;
+        font-weight: 500;
+        line-height: 1.2;
+        text-decoration: none;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+
+      .btn-primary {
+        border-color: var(--accent);
+        background: var(--accent);
+        color: var(--accent-ink);
+        font-weight: 600;
+      }
+
+      .btn-accent-outline {
+        border-color: var(--accent);
+        background: var(--surface);
+        color: var(--accent);
+        font-weight: 600;
+      }
+
+      .btn-subtle {
+        border-color: var(--border);
+        background: var(--surface-subtle);
+        color: var(--ink);
+      }
+
+      button:disabled {
+        opacity: 0.55;
+        cursor: wait;
+      }
+
+      /* Catalog Meta Bar */
+      .catalog-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 8px 16px;
+        margin: 0 0 12px;
+      }
+
+      #status {
+        margin: 0;
+        color: var(--ink-muted);
+        font-size: 0.84rem;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .source-filter {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        color: var(--ink-muted);
+        font-size: 0.825rem;
+      }
+
+      .source-filter select {
+        max-width: 12em;
+        min-height: 36px;
+        padding: 4px 10px;
+        border: 1px solid var(--border);
+        border-radius: 7px;
+        background: var(--surface);
+        color: var(--ink);
+        font-size: 0.825rem;
+        cursor: pointer;
+      }
+
+      /* Module Grid & Cards */
+      #modules {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+        gap: 12px;
+      }
+
+      article.card {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        padding: 16px;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        background: var(--surface);
+        content-visibility: auto;
+        contain-intrinsic-size: 210px;
+      }
+
+      article.card.is-general {
+        grid-column: 1 / -1;
+        border-color: var(--accent-border);
+        border-left: 3px solid var(--accent);
+        background: var(--surface);
+        content-visibility: visible;
+      }
+
+      article.card.is-general .description {
+        max-width: 68ch;
+      }
+
+      article.card.is-excluded {
+        border-color: var(--accent-border);
+      }
+
+      .card-head {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+      }
+
+      .icon-slot {
+        position: relative;
+        width: 44px;
+        height: 44px;
+        flex: none;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        background: var(--surface-subtle);
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .icon-slot img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+
+      .icon-fallback {
+        font-size: 1rem;
+        font-weight: 700;
+        color: var(--ink-muted);
+        user-select: none;
+      }
+
+      .card-title-wrap {
+        min-width: 0;
+        flex: 1;
+      }
+
+      .card h2 {
+        margin: 0 0 5px;
+        font-size: 0.975rem;
+        font-weight: 650;
+        line-height: 1.35;
+        overflow-wrap: anywhere;
+      }
+
+      .meta {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 5px 6px;
+        margin: 0;
+        font-size: 0.76rem;
+        color: var(--ink-muted);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .tag {
+        display: inline-flex;
+        align-items: center;
+        padding: 1px 7px;
+        border-radius: 5px;
+        background: var(--surface-subtle);
+        color: var(--ink-muted);
+        line-height: 1.45;
+      }
+
+      .tag-general {
+        background: var(--accent-soft);
+        color: var(--accent);
+        font-weight: 600;
+      }
+
+      .tag-surge-on {
+        border: 1px solid var(--ok-border);
+        background: var(--ok-bg);
+        color: var(--ok-ink);
+        font-weight: 600;
+      }
+
+      .tag-surge-off {
+        border: 1px solid var(--border);
+        background: var(--surface-subtle);
+        color: var(--ink-muted);
+      }
+
+      .meta-date {
+        color: var(--ink-muted);
+      }
+
+      .desc-wrap {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+      }
+
       .description {
-        display: -webkit-box; min-height: 42px; margin: 0; overflow: hidden;
-        color: #667085; font-size: .875rem; line-height: 1.5;
-        -webkit-box-orient: vertical; -webkit-line-clamp: 2;
-      }
-      .meta { margin: 10px 0 13px; color: #98a2b3; font-size: .75rem; }
-      .warnings { margin: 0 0 13px; padding: 10px 10px 10px 26px; border-radius: 9px; background: #fffaeb; color: #93370d; font-size: .8rem; line-height: 1.5; }
-      .warnings li + li { margin-top: 6px; }
-      .actions { display: flex; flex-wrap: wrap; gap: 8px; }
-      .actions a, .actions button, .exclusions button {
-        padding: 8px 10px; border: 1px solid #d0d5dd; border-radius: 9px;
-        background: #fff; color: #344054; font: inherit; font-size: .8rem;
-        line-height: 1; text-decoration: none; cursor: pointer;
-      }
-      .actions .install { border-color: #175cd3; background: #175cd3; color: #fff; }
-      .actions a:hover, .actions button:hover, .exclusions button:hover { filter: brightness(.96); }
-      .empty { grid-column: 1 / -1; padding: 50px 0; text-align: center; color: #667085; }
-
-      @media (prefers-color-scheme: dark) {
-        :root { color: #f2f4f7; background: #101828; }
-        .toolbar { background: #101828e8; }
-        input, article, .actions a, .actions button, .exclusions button { border-color: #344054; background: #1d2939; color: #f2f4f7; }
-        .intro, #status, .description, .empty { color: #98a2b3; }
-        .actions .install { border-color: #528bff; background: #2970ff; }
-        .warnings { background: #432b14; color: #fedf89; }
+        margin: 0;
+        color: var(--ink-muted);
+        font-size: 0.85rem;
+        line-height: 1.55;
+        white-space: pre-line;
+        overflow-wrap: anywhere;
       }
 
-      @media (max-width: 520px) {
-        main { width: min(100% - 24px, 1040px); margin-top: 28px; }
-        #modules { grid-template-columns: 1fr; }
+      .description.is-clamped {
+        display: -webkit-box;
+        overflow: hidden;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+      }
+
+      .desc-toggle {
+        min-height: 32px;
+        padding: 4px 2px;
+        border: 0;
+        border-radius: 4px;
+        background: transparent;
+        color: var(--accent);
+        font-size: 0.8rem;
+        font-weight: 500;
+        cursor: pointer;
+      }
+
+      .warnings {
+        margin: 0;
+        padding: 9px 11px 9px 26px;
+        border-left: 3px solid var(--warn-border);
+        border-radius: 0 6px 6px 0;
+        background: var(--warn-bg);
+        color: var(--warn-ink);
+        font-size: 0.8rem;
+        line-height: 1.5;
+      }
+
+      .warnings li + li {
+        margin-top: 4px;
+      }
+
+      .exclude-app {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-height: 44px;
+        padding: 8px 11px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: var(--bg);
+        font-size: 0.825rem;
+        line-height: 1.35;
+        cursor: pointer;
+        user-select: none;
+      }
+
+      .exclude-app.is-checked {
+        border-color: var(--accent-border);
+        background: var(--accent-soft);
+      }
+
+      .exclude-app input {
+        width: 18px;
+        height: 18px;
+        margin: 0;
+        flex: none;
+        accent-color: var(--accent);
+        cursor: pointer;
+      }
+
+      .exclude-text {
+        flex: 1;
+        min-width: 0;
+      }
+
+      .exclude-rules {
+        flex: none;
+        color: var(--ink-muted);
+        font-size: 0.75rem;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: auto;
+        padding-top: 2px;
+      }
+
+      .actions .btn {
+        min-height: 38px;
+        padding: 7px 12px;
+        font-size: 0.825rem;
+      }
+
+      .actions .install {
+        border-color: var(--accent);
+        background: var(--accent);
+        color: var(--accent-ink);
+        font-weight: 600;
+      }
+
+      .actions .config-link {
+        margin-left: auto;
+      }
+
+      .empty {
+        grid-column: 1 / -1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 12px;
+        padding: 48px 16px;
+        border: 1px dashed var(--border-strong);
+        border-radius: 10px;
+        background: var(--surface);
+        text-align: center;
+        color: var(--ink-muted);
+      }
+
+      .empty p {
+        margin: 0;
+      }
+
+      /* Docked Selection Tray (shown only when >= 1 exclusion is checked) */
+      .selection-tray {
+        position: fixed;
+        left: 50%;
+        bottom: max(12px, env(safe-area-inset-bottom));
+        transform: translateX(-50%);
+        z-index: 30;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        width: min(560px, calc(100% - 24px));
+        padding: 8px 10px 8px 14px;
+        border: 1px solid var(--border-strong);
+        border-radius: 10px;
+        background: var(--surface);
+        box-shadow: var(--shadow-subtle);
+      }
+
+      .tray-info {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+      }
+
+      .tray-title {
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: var(--ink);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .tray-preview {
+        color: var(--ink-muted);
+        font-family: var(--font-mono);
+        font-size: 0.74rem;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .tray-actions {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex: none;
+      }
+
+      .tray-actions .btn {
+        min-height: 38px;
+        padding: 6px 11px;
+        font-size: 0.82rem;
+      }
+
+      @media (hover: hover) {
+        .guide-toggle:hover,
+        .chip:not([aria-pressed="true"]):hover,
+        .btn:not(.btn-primary):not(.install):not(.btn-accent-outline):hover {
+          border-color: var(--border-strong);
+          background: var(--surface-hover);
+        }
+
+        .btn-accent-outline:hover {
+          background: var(--accent-soft);
+        }
+
+        .btn-primary:hover,
+        .actions .install:hover {
+          border-color: var(--accent-hover);
+          background: var(--accent-hover);
+        }
+
+        .workbench-summary:hover {
+          background: var(--surface-subtle);
+          border-radius: 10px;
+        }
+
+        .workbench[open] .workbench-summary:hover {
+          border-radius: 10px 10px 0 0;
+        }
+
+        article.card:hover {
+          border-color: var(--border-strong);
+        }
+
+        .search-clear:hover {
+          background: var(--surface-subtle);
+          color: var(--ink);
+        }
+      }
+
+      @media (max-width: 780px) {
+        .workbench-body {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      @media (max-width: 600px) {
+        main {
+          width: calc(100% - 24px);
+          padding: 14px 0 96px;
+        }
+
+        .toolbar {
+          margin: 0 -12px 10px;
+          padding: 8px 12px;
+        }
+
+        .source-filter select { max-width: 9em; }
+
+        .tagline {
+          font-size: 0.8rem;
+        }
+
+        .guide-toggle,
+        .chip,
+        .btn,
+        .actions .btn,
+        .source-filter select {
+          min-height: 44px;
+        }
+
+        .chip {
+          padding: 0 13px;
+        }
+
+        #modules {
+          grid-template-columns: 1fr;
+          gap: 10px;
+        }
+
+        article.card {
+          padding: 14px;
+        }
+
+        .actions .install {
+          flex: 1 1 auto;
+        }
+
+        .actions .config-link {
+          margin-left: 0;
+          width: 100%;
+        }
+
+        .control-row .btn {
+          flex: 1 1 auto;
+        }
+
+        .desc-toggle {
+          min-height: 36px;
+        }
+
+        .tray-actions .btn {
+          min-height: 40px;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .guide-toggle svg,
+        .workbench-chevron { transition: none; }
       }
     </style>
   </head>
   <body>
     <main>
-      <h1>SelfSurge</h1>
-      <p class="intro">通用去广告提供完整基础覆盖，可与单独应用模块搭配使用。勾选你已启用的应用，并将排除参数填入通用模块，保留其他应用的兜底规则。来源：Kelee、fmz200、ddgksf2013。</p>
-      <div class="exclusions">
-        <div class="actions">
-          <button id="read-surge-status" type="button" disabled>读取 Surge 状态</button>
-          <a href="surge:///install-module?url=https%3A%2F%2Fraw.githubusercontent.com%2Fmsdx321%2FSelfSurge%2Fmain%2Fweb%2FSelfSurge_Status.sgmodule">安装状态助手</a>
+      <header class="masthead">
+        <div class="masthead-row">
+          <div class="brand">
+            <h1>SelfSurge</h1>
+            <p class="tagline">Surge 模块目录</p>
+          </div>
+          <button
+            id="toggle-guide"
+            class="guide-toggle"
+            type="button"
+            aria-expanded="false"
+            aria-controls="guide-panel"
+          >
+            <span>使用说明</span>
+            <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
         </div>
-        <p id="surge-status" role="status">首次读取请安装并启用状态助手，开启脚本和 HTTPS 解密，并信任 Surge CA 证书。状态在本机读取。</p>
-        <p>读取状态可勾选匹配的已启用应用，也可手动勾选。核对后复制参数，填入通用模块的 <code>exclude_apps</code>；<code>none</code> 表示不排除，保留全部通用规则。</p>
-        <label for="exclude-apps">已启用应用的排除参数</label>
-        <input id="exclude-apps" type="text" readonly value="none">
-        <button id="copy-exclusions" type="button">复制排除参数</button>
-      </div>
+        <div id="guide-panel" class="guide-panel" hidden>
+          <p>通用去广告提供完整基础覆盖，可与单独应用模块搭配使用。勾选你已启用的应用，并将排除参数填入通用模块的 <code>exclude_apps</code>，保留其他应用的兜底规则。</p>
+          <p>点「导入 Surge」安装模块，点「查看模块」可在安装前核对规则和脚本。</p>
+        </div>
+      </header>
+
       <div class="toolbar">
-        <label for="search">搜索模块</label>
-        <input id="search" type="search" placeholder="名称、分类、来源或说明" autocomplete="off">
+        <div class="search-wrap">
+          <label for="search" class="sr-only">搜索模块</label>
+          <svg class="search-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <circle cx="9" cy="9" r="5.75" stroke="currentColor" stroke-width="1.7"/>
+            <path d="M13.5 13.5L17 17" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+          </svg>
+          <input
+            id="search"
+            type="search"
+            placeholder="搜索名称、分类、来源或说明"
+            autocomplete="off"
+            enterkeyhint="search"
+          >
+          <button
+            id="clear-search"
+            class="search-clear"
+            type="button"
+            aria-label="清空搜索"
+            hidden
+          >
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M4.5 4.5l7 7M11.5 4.5l-7 7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+            </svg>
+          </button>
+        </div>
+        <div class="filters" role="group" aria-label="快捷筛选">
+          <button class="chip" type="button" data-filter="all" aria-pressed="true">
+            <span>全部</span><span class="chip-count" data-count="all">0</span>
+          </button>
+          <button class="chip" type="button" data-filter="excludable" aria-pressed="false">
+            <span>可排除</span><span class="chip-count" data-count="excludable">0</span>
+          </button>
+          <button class="chip" type="button" data-filter="tools" aria-pressed="false">
+            <span>工具与增强</span><span class="chip-count" data-count="tools">0</span>
+          </button>
+          <button class="chip" type="button" data-filter="warnings" aria-pressed="false">
+            <span>注意事项</span><span class="chip-count" data-count="warnings">0</span>
+          </button>
+          <button class="chip" type="button" data-filter="excluded" aria-pressed="false" id="chip-excluded">
+            <span>已勾选排除</span><span class="chip-count" data-count="excluded">0</span>
+          </button>
+          <button class="chip" type="button" data-filter="surge-enabled" aria-pressed="false" id="chip-surge-enabled" hidden>
+            <span>Surge 已启用</span><span class="chip-count" data-count="surge-enabled">0</span>
+          </button>
+        </div>
       </div>
-      <p id="status" role="status">正在加载模块…</p>
+
+      <details id="workbench" class="workbench">
+        <summary class="workbench-summary">
+          <span class="workbench-title-group">
+            <span class="workbench-title">通用规则排除设置</span>
+            <span id="exclusion-summary-pill" class="summary-pill">未勾选</span>
+            <span id="bridge-summary-pill" class="summary-pill is-ok" hidden></span>
+          </span>
+          <span class="workbench-cue">
+            <span class="cue-closed">展开</span>
+            <span class="cue-open">收起</span>
+            <svg class="workbench-chevron" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+        </summary>
+        <div class="workbench-body">
+          <section class="panel-block" aria-labelledby="panel-bridge-title">
+            <div class="panel-head">
+              <h2 id="panel-bridge-title">读取本机 Surge 状态</h2>
+              <span class="panel-tag">可选</span>
+            </div>
+            <div class="control-row">
+              <button id="read-surge-status" class="btn btn-accent-outline" type="button" disabled>读取 Surge 状态</button>
+              <a
+                class="btn"
+                href="surge:///install-module?url=https%3A%2F%2Fraw.githubusercontent.com%2Fmsdx321%2FSelfSurge%2Fmain%2Fweb%2FSelfSurge_Status.sgmodule"
+              >安装状态助手</a>
+            </div>
+            <p id="surge-status" class="status-note" role="status">首次读取请安装并启用状态助手，开启脚本和 HTTPS 解密，并信任 Surge CA 证书。状态仅在本机读取。</p>
+          </section>
+
+          <section class="panel-block" aria-labelledby="panel-exclude-title">
+            <div class="panel-head">
+              <h2 id="panel-exclude-title">通用模块排除参数</h2>
+              <code class="inline-code">exclude_apps</code>
+            </div>
+            <p class="panel-help">读取状态可勾选匹配的已启用应用，也可手动勾选。核对后复制参数，填入通用模块的 <code>exclude_apps</code>；<code>none</code> 表示不排除，保留全部通用规则。</p>
+            <div class="param-field">
+              <label for="exclude-apps" class="param-label">已启用应用的排除参数</label>
+              <input id="exclude-apps" type="text" readonly value="none">
+            </div>
+            <div class="control-row">
+              <button id="copy-exclusions" class="btn btn-primary" type="button">复制排除参数</button>
+              <button id="clear-exclusions" class="btn btn-subtle" type="button" hidden>清空勾选</button>
+            </div>
+          </section>
+        </div>
+      </details>
+
+      <div class="catalog-bar">
+        <p id="status" role="status">正在加载模块…</p>
+        <label class="source-filter">
+          <span>来源</span>
+          <select id="source-filter" aria-label="按来源筛选">
+            <option value="">全部来源</option>
+          </select>
+        </label>
+      </div>
+
       <section id="modules" aria-label="模块列表"></section>
     </main>
 
+    <div id="selection-tray" class="selection-tray" hidden>
+      <div class="tray-info">
+        <span id="tray-title" class="tray-title">已勾选 0 项排除</span>
+        <span id="tray-preview" class="tray-preview">none</span>
+      </div>
+      <div class="tray-actions">
+        <button id="tray-open" class="btn" type="button">查看配置</button>
+        <button id="tray-copy" class="btn btn-primary" type="button">复制参数</button>
+      </div>
+    </div>
+
     <template id="module-card">
-      <article>
-        <img alt="" loading="lazy">
-        <div>
-          <h2></h2>
-          <p class="description"></p>
-          <p class="meta"></p>
-          <label class="exclude-app" hidden><input type="checkbox">已启用此应用模块：从通用规则中排除</label>
-          <ul class="warnings" aria-label="使用注意事项" hidden></ul>
-          <div class="actions">
-            <a class="install">导入 Surge</a>
-            <a class="view" target="_blank" rel="noreferrer">查看模块</a>
-            <button type="button">复制链接</button>
+      <article class="card">
+        <div class="card-head">
+          <div class="icon-slot">
+            <img alt="" loading="lazy" decoding="async">
+            <span class="icon-fallback" hidden aria-hidden="true"></span>
           </div>
+          <div class="card-title-wrap">
+            <h2></h2>
+            <div class="meta"></div>
+          </div>
+        </div>
+        <div class="desc-wrap">
+          <p class="description"></p>
+          <button class="desc-toggle" type="button" hidden>展开全文</button>
+        </div>
+        <ul class="warnings" aria-label="使用注意事项" hidden></ul>
+        <label class="exclude-app" hidden>
+          <input type="checkbox">
+          <span class="exclude-text">已启用，从通用规则中排除</span>
+          <span class="exclude-rules" hidden></span>
+        </label>
+        <div class="actions">
+          <a class="btn install">导入 Surge</a>
+          <a class="btn view" target="_blank" rel="noreferrer">查看模块</a>
+          <button class="btn copy-url" type="button">复制链接</button>
         </div>
       </article>
     </template>
 
     <script>
       const search = document.querySelector("#search");
+      const clearSearch = document.querySelector("#clear-search");
       const status = document.querySelector("#status");
       const modules = document.querySelector("#modules");
       const template = document.querySelector("#module-card");
       const excludeApps = document.querySelector("#exclude-apps");
       const copyExclusions = document.querySelector("#copy-exclusions");
+      const clearExclusions = document.querySelector("#clear-exclusions");
       const readSurgeStatus = document.querySelector("#read-surge-status");
       const surgeStatus = document.querySelector("#surge-status");
+      const workbench = document.querySelector("#workbench");
+      const exclusionSummaryPill = document.querySelector("#exclusion-summary-pill");
+      const bridgeSummaryPill = document.querySelector("#bridge-summary-pill");
+      const sourceFilter = document.querySelector("#source-filter");
+      const toggleGuide = document.querySelector("#toggle-guide");
+      const guidePanel = document.querySelector("#guide-panel");
+      const filterButtons = [...document.querySelectorAll(".chip[data-filter]")];
+      const chipExcluded = document.querySelector("#chip-excluded");
+      const chipSurgeEnabled = document.querySelector("#chip-surge-enabled");
+      const selectionTray = document.querySelector("#selection-tray");
+      const trayTitle = document.querySelector("#tray-title");
+      const trayPreview = document.querySelector("#tray-preview");
+      const trayOpen = document.querySelector("#tray-open");
+      const trayCopy = document.querySelector("#tray-copy");
+
       const excluded = new Set();
       let catalog = [];
       let surgeEnabled = null;
       let surgeAvailable = null;
+      let activeFilter = "all";
+      let copyExclusionsTimer = null;
+      let trayCopyTimer = null;
+
+      function formatDate(raw) {
+        if (!raw) return "";
+        const match = /^(\d{4}-\d{2}-\d{2})/.exec(raw);
+        return match ? match[1] : raw;
+      }
+
+      function makeTag(text, className, title) {
+        const span = document.createElement("span");
+        span.className = className;
+        span.textContent = text;
+        if (title) span.title = title;
+        return span;
+      }
+
+      function openWorkbench() {
+        workbench.open = true;
+        excludeApps.focus();
+        excludeApps.scrollIntoView({ block: "nearest" });
+      }
+
+      function updateCounts() {
+        const counts = {
+          all: catalog.length,
+          excludable: 0,
+          tools: 0,
+          warnings: 0,
+          excluded: excluded.size,
+          "surge-enabled": surgeEnabled ? surgeEnabled.size : 0,
+        };
+        for (const item of catalog) {
+          if (item.general_exclusion_key) counts.excludable += 1;
+          if (!item.category.includes("去广告")) counts.tools += 1;
+          if (item.warnings?.length) counts.warnings += 1;
+        }
+        for (const [key, value] of Object.entries(counts)) {
+          const el = document.querySelector(`.chip-count[data-count="${key}"]`);
+          if (el) el.textContent = String(value);
+        }
+        chipExcluded.classList.toggle("has-active", excluded.size > 0);
+        chipSurgeEnabled.hidden = surgeEnabled === null;
+      }
 
       function updateExclusions() {
-        excludeApps.value = [...excluded].sort().join("|") || "none";
+        const value = [...excluded].sort().join("|") || "none";
+        excludeApps.value = value;
+        clearTimeout(copyExclusionsTimer);
         copyExclusions.textContent = "复制排除参数";
+        clearExclusions.hidden = excluded.size === 0;
+
+        if (excluded.size > 0) {
+          exclusionSummaryPill.textContent = `已勾选 ${excluded.size} 项`;
+          exclusionSummaryPill.classList.add("is-active");
+          trayTitle.textContent = `已勾选 ${excluded.size} 项`;
+          trayPreview.textContent = value;
+          selectionTray.hidden = false;
+        } else {
+          exclusionSummaryPill.textContent = "未勾选";
+          exclusionSummaryPill.classList.remove("is-active");
+          selectionTray.hidden = true;
+        }
+
+        const excludedCountEl = document.querySelector('.chip-count[data-count="excluded"]');
+        if (excludedCountEl) excludedCountEl.textContent = String(excluded.size);
+        chipExcluded.classList.toggle("has-active", excluded.size > 0);
       }
+
+      function populateSourceFilter() {
+        const counts = new Map();
+        for (const item of catalog) {
+          if (!item.upstream) continue;
+          counts.set(item.upstream, (counts.get(item.upstream) || 0) + 1);
+        }
+        const sorted = [...counts.entries()].sort((a, b) => b[1] - a[1]);
+        const options = [new Option("全部来源", "")];
+        for (const [upstream, count] of sorted) {
+          options.push(new Option(`${upstream} (${count})`, upstream));
+        }
+        sourceFilter.replaceChildren(...options);
+      }
+
+      toggleGuide.addEventListener("click", () => {
+        const expanded = toggleGuide.getAttribute("aria-expanded") === "true";
+        toggleGuide.setAttribute("aria-expanded", String(!expanded));
+        guidePanel.hidden = expanded;
+      });
+
+      function renderFromToolbar() {
+        const pastResults = modules.getBoundingClientRect().top < 0;
+        render();
+        if (pastResults) modules.scrollIntoView({ block: "start" });
+      }
+
+      clearSearch.addEventListener("click", () => {
+        search.value = "";
+        renderFromToolbar();
+        search.focus();
+      });
+
+      for (const button of filterButtons) {
+        button.addEventListener("click", () => {
+          activeFilter = button.dataset.filter;
+          for (const chip of filterButtons) {
+            chip.setAttribute("aria-pressed", String(chip === button));
+          }
+          renderFromToolbar();
+        });
+      }
+
+      sourceFilter.addEventListener("change", render);
+
+      clearExclusions.addEventListener("click", () => {
+        excluded.clear();
+        updateExclusions();
+        render();
+      });
+
+      excludeApps.addEventListener("focus", () => excludeApps.select());
+
+      trayOpen.addEventListener("click", () => {
+        openWorkbench();
+      });
+
+      trayCopy.addEventListener("click", async () => {
+        clearTimeout(trayCopyTimer);
+        try {
+          await navigator.clipboard.writeText(excludeApps.value);
+          trayCopy.textContent = "已复制";
+        } catch {
+          trayCopy.textContent = "复制失败";
+        }
+        trayCopyTimer = setTimeout(() => {
+          trayCopy.textContent = "复制参数";
+        }, 2200);
+      });
 
       readSurgeStatus.addEventListener("click", async () => {
         readSurgeStatus.disabled = true;
+        delete surgeStatus.dataset.state;
         surgeStatus.textContent = "正在读取本机 Surge 模块状态…";
         const controller = new AbortController();
         const timer = setTimeout(() => controller.abort(), 8000);
@@ -170,9 +1400,14 @@
             }
           }
           updateExclusions();
+          updateCounts();
+          bridgeSummaryPill.textContent = `Surge 已启用 ${surgeEnabled.size}`;
+          bridgeSummaryPill.hidden = false;
           render();
+          surgeStatus.dataset.state = "ok";
           surgeStatus.textContent = `已匹配 ${surgeEnabled.size} 个已启用模块，勾选 ${excluded.size} 个通用规则排除项。按名称匹配，重命名或同名模块请手动核对；更改 Surge 后请重新读取。`;
         } catch {
+          surgeStatus.dataset.state = "error";
           surgeStatus.textContent = "读取失败，原有勾选已保留。请确认本机正在运行 Surge、状态助手已启用，且脚本和 HTTPS 解密已开启、证书已信任。";
         } finally {
           clearTimeout(timer);
@@ -181,80 +1416,212 @@
       });
 
       copyExclusions.addEventListener("click", async () => {
+        clearTimeout(copyExclusionsTimer);
         try {
           await navigator.clipboard.writeText(excludeApps.value);
-          copyExclusions.textContent = "已复制，请填入通用模块的 exclude_apps";
+          copyExclusions.textContent = "已复制排除参数";
         } catch {
           copyExclusions.textContent = "复制失败，请手动复制参数";
         }
+        copyExclusionsTimer = setTimeout(() => {
+          copyExclusions.textContent = "复制排除参数";
+        }, 3200);
       });
+
+      function matchesFilters(item, query, source) {
+        if (source && item.upstream !== source) return false;
+        if (activeFilter === "excludable" && !item.general_exclusion_key) return false;
+        if (activeFilter === "tools" && item.category.includes("去广告")) return false;
+        if (activeFilter === "warnings" && !item.warnings?.length) return false;
+        if (activeFilter === "excluded" && !excluded.has(item.general_exclusion_key)) return false;
+        if (activeFilter === "surge-enabled" && !surgeEnabled?.has(item.file)) return false;
+        if (!query) return true;
+        return [
+          item.name,
+          item.category,
+          item.description,
+          item.file,
+          item.upstream,
+          item.general_exclusion_key || "",
+        ].join(" ").toLocaleLowerCase().includes(query);
+      }
 
       function render() {
         const query = search.value.trim().toLocaleLowerCase();
-        const visible = catalog.filter((item) =>
-          [item.name, item.category, item.description, item.file, item.upstream]
-            .join(" ").toLocaleLowerCase().includes(query)
-        );
+        const source = sourceFilter.value;
+        clearSearch.hidden = !search.value.length;
+
+        const visible = catalog.filter((item) => matchesFilters(item, query, source));
         const fragment = document.createDocumentFragment();
 
         for (const item of visible) {
-          const card = template.content.cloneNode(true);
-          const image = card.querySelector("img");
-          image.src = item.icon || "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'/%3E";
-          card.querySelector("h2").textContent = item.name;
-          card.querySelector(".description").textContent = item.description || "暂无说明";
-          const enabledStatus = surgeEnabled?.has(item.file) ? "Surge 已启用"
-            : surgeAvailable?.has(item.file) ? "Surge 未启用" : "";
-          card.querySelector(".meta").textContent = [item.kind === "general" ? "通用模块" : item.category, item.upstream, item.date, enabledStatus].filter(Boolean).join(" · ");
-          const exclusion = card.querySelector(".exclude-app");
-          exclusion.hidden = !item.general_exclusion_key;
-          const checkbox = exclusion.querySelector("input");
-          checkbox.checked = excluded.has(item.general_exclusion_key);
-          checkbox.addEventListener("change", () => {
-            if (checkbox.checked) excluded.add(item.general_exclusion_key);
-            else excluded.delete(item.general_exclusion_key);
-            updateExclusions();
-          });
-          const warnings = card.querySelector(".warnings");
+          const cardFrag = template.content.cloneNode(true);
+          const article = cardFrag.querySelector("article");
+          article.id = item.file;
+          const isGeneral = item.kind === "general";
+          if (isGeneral) article.classList.add("is-general");
+
+          const image = cardFrag.querySelector("img");
+          const fallback = cardFrag.querySelector(".icon-fallback");
+          fallback.textContent = (item.name || "M").trim().slice(0, 1).toUpperCase();
+          if (item.icon) {
+            image.src = item.icon;
+            image.addEventListener("error", () => {
+              image.hidden = true;
+              fallback.hidden = false;
+            }, { once: true });
+          } else {
+            image.hidden = true;
+            fallback.hidden = false;
+          }
+
+          cardFrag.querySelector("h2").textContent = item.name;
+
+          const meta = cardFrag.querySelector(".meta");
+          meta.append(makeTag(
+            isGeneral ? "通用模块" : item.category,
+            isGeneral ? "tag tag-general" : "tag"
+          ));
+          if (item.upstream) meta.append(makeTag(item.upstream, "tag"));
+          if (item.date) {
+            meta.append(makeTag(formatDate(item.date), "meta-date", `更新于 ${item.date}`));
+          }
+          if (surgeEnabled?.has(item.file)) {
+            meta.append(makeTag("Surge 已启用", "tag tag-surge-on"));
+          } else if (surgeAvailable?.has(item.file)) {
+            meta.append(makeTag("Surge 未启用", "tag tag-surge-off"));
+          }
+
+          const descriptionText = item.description || "暂无说明";
+          const desc = cardFrag.querySelector(".description");
+          const descToggle = cardFrag.querySelector(".desc-toggle");
+          desc.textContent = descriptionText;
+          if (descriptionText.length > 68 || descriptionText.includes("\n")) {
+            desc.classList.add("is-clamped");
+            descToggle.hidden = false;
+            descToggle.setAttribute("aria-expanded", "false");
+            descToggle.addEventListener("click", () => {
+              const clamped = desc.classList.toggle("is-clamped");
+              descToggle.textContent = clamped ? "展开全文" : "收起";
+              descToggle.setAttribute("aria-expanded", String(!clamped));
+            });
+          }
+
+          const warnings = cardFrag.querySelector(".warnings");
           for (const message of item.warnings || []) {
             const warning = document.createElement("li");
             warning.textContent = message;
             warnings.append(warning);
           }
           warnings.hidden = !warnings.children.length;
-          const install = card.querySelector(".install");
+
+          const exclusion = cardFrag.querySelector(".exclude-app");
+          if (item.general_exclusion_key) {
+            exclusion.hidden = false;
+            const checkbox = exclusion.querySelector("input");
+            const isChecked = excluded.has(item.general_exclusion_key);
+            checkbox.checked = isChecked;
+            exclusion.classList.toggle("is-checked", isChecked);
+            article.classList.toggle("is-excluded", isChecked);
+            const rulesEl = exclusion.querySelector(".exclude-rules");
+            if (item.general_exclusion_rules) {
+              rulesEl.textContent = `${item.general_exclusion_rules} 条规则`;
+              rulesEl.hidden = false;
+            }
+            checkbox.addEventListener("change", () => {
+              if (checkbox.checked) excluded.add(item.general_exclusion_key);
+              else excluded.delete(item.general_exclusion_key);
+              exclusion.classList.toggle("is-checked", checkbox.checked);
+              article.classList.toggle("is-excluded", checkbox.checked);
+              updateExclusions();
+              if (activeFilter === "excluded") {
+                const next = article.nextElementSibling || article.previousElementSibling;
+                render();
+                const nextCheckbox = next && document.getElementById(next.id)?.querySelector("input");
+                (nextCheckbox || chipExcluded).focus();
+              }
+            });
+          }
+
+          const actions = cardFrag.querySelector(".actions");
+          const install = cardFrag.querySelector(".install");
           install.href = `surge:///install-module?url=${encodeURIComponent(item.url)}`;
-          card.querySelector(".view").href = item.url;
-          card.querySelector(".actions button").addEventListener("click", async (event) => {
-            const button = event.currentTarget;
+          cardFrag.querySelector(".view").href = item.url;
+          const copyButton = cardFrag.querySelector(".copy-url");
+          let resetTimer = null;
+          copyButton.addEventListener("click", async () => {
+            clearTimeout(resetTimer);
             try {
               await navigator.clipboard.writeText(item.url);
-              button.textContent = "已复制";
+              copyButton.textContent = "已复制";
             } catch {
-              button.textContent = "复制失败";
+              copyButton.textContent = "复制失败";
             }
+            resetTimer = setTimeout(() => {
+              copyButton.textContent = "复制链接";
+            }, 2200);
           });
-          fragment.append(card);
+
+          if (isGeneral) {
+            const configBtn = document.createElement("button");
+            configBtn.type = "button";
+            configBtn.className = "btn btn-subtle config-link";
+            configBtn.textContent = "配置排除参数";
+            configBtn.addEventListener("click", () => {
+              openWorkbench();
+            });
+            actions.append(configBtn);
+          }
+
+          fragment.append(cardFrag);
         }
 
         modules.replaceChildren(fragment);
         status.textContent = `显示 ${visible.length} / ${catalog.length} 个模块`;
+
         if (!visible.length) {
-          const empty = document.createElement("p");
+          const empty = document.createElement("div");
           empty.className = "empty";
-          empty.textContent = "没有匹配的模块";
+          const message = document.createElement("p");
+          message.textContent = "没有匹配的模块";
+          empty.append(message);
+          if (query || source || activeFilter !== "all") {
+            const reset = document.createElement("button");
+            reset.type = "button";
+            reset.className = "btn";
+            reset.textContent = "重置筛选条件";
+            reset.addEventListener("click", () => {
+              search.value = "";
+              sourceFilter.value = "";
+              activeFilter = "all";
+              for (const chip of filterButtons) {
+                chip.setAttribute("aria-pressed", String(chip.dataset.filter === "all"));
+              }
+              render();
+            });
+            empty.append(reset);
+          }
           modules.append(empty);
         }
       }
 
-      search.addEventListener("input", render);
+      search.addEventListener("input", renderFromToolbar);
       fetch("./catalog.json")
         .then((response) => {
           if (!response.ok) throw new Error(`HTTP ${response.status}`);
           return response.json();
         })
-        .then((items) => { catalog = items; render(); readSurgeStatus.disabled = false; })
-        .catch(() => { status.textContent = "模块目录加载失败，请稍后重试。"; });
+        .then((items) => {
+          catalog = items;
+          populateSourceFilter();
+          updateCounts();
+          updateExclusions();
+          render();
+          readSurgeStatus.disabled = false;
+        })
+        .catch(() => {
+          status.textContent = "模块目录加载失败，请稍后重试。";
+        });
     </script>
   </body>
 </html>
