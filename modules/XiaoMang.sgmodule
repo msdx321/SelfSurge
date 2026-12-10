@@ -6,9 +6,9 @@
 #!raw-url=https://raw.githubusercontent.com/msdx321/SelfSurge/main/modules/XiaoMang.sgmodule
 #!tg-channel=https://t.me/inaisi
 #!date=2026-11-11 21:17:23
+#!icon=https://raw.githubusercontent.com/fmz200/wool_scripts/main/icons/apps/XiaoMang.png
 #!arguments=xnmh_enable:true
 #!requirement=CORE_VERSION>=20
-#!icon=https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/c6/7a/f2/c67af213-6280-209f-65a9-f428a69b1ac4/AppIcon-0-0-1x_U007emarketing-0-6-0-sRGB-0-0-85-220.png/100x100bb.jpg
 
 # Source: https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partX/XiaoMang.sgmodule
 # Modified by SelfSurge: normalized metadata, jq syntax, and resource URLs.
@@ -31,7 +31,7 @@ https://mgesq.api.mgtv.com/v2/user/center/icon data-type=text data="{}" status-c
 ^https:\/\/mgesq\.api\.mgtv\.com\/user\/center\/config data-type=text data="{}" status-code=200 header="Content-Type:application/json"
 
 [Script]
-XiaoMang-28 = type=http-response, pattern=https://mgesq.api.mgtv.com/dsl/index.+, script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/upstream/deda39243f57d797.js, requires-body=true, timeout=60
+XiaoMang-29 = type=http-response, pattern=https://mgesq.api.mgtv.com/dsl/index.+, script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/upstream/deda39243f57d797.js, requires-body=true, timeout=60
 
 [MITM]
 hostname = %APPEND% mgesq.api.mgtv.com, *.hitv.com

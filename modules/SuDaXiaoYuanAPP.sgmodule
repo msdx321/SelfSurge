@@ -6,9 +6,9 @@
 #!raw-url=https://raw.githubusercontent.com/msdx321/SelfSurge/main/modules/SuDaXiaoYuanAPP.sgmodule
 #!tg-channel=https://t.me/inaisi
 #!date=2026-11-11 21:17:23
+#!icon=https://raw.githubusercontent.com/fmz200/wool_scripts/main/icons/apps/SuDaXiaoYuanAPP.png
 #!arguments=sudaxnyr_enable:true
 #!requirement=CORE_VERSION>=20
-#!icon=https://raw.githubusercontent.com/fmz200/wool_scripts/main/icons/apps/Category_Lifestyle.png
 
 # Source: https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partS/SuDaXiaoYuanAPP.sgmodule
 # Modified by SelfSurge: normalized metadata, jq syntax, and resource URLs.
@@ -29,7 +29,7 @@
 ^https?:\/\/api\.sodalife\.xyz\/v1\/goods data-type=text data="{}" status-code=200 header="Content-Type:application/json"
 
 [Script]
-SuDaXiaoYuanAPP-26 = type=http-response, pattern=^https?:\/\/api\.sodalife\.xyz\/v1\/posters\?location=SODA_APP%3AHOME%3ATOP, script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/upstream/cf2c05d120b06d0a.js, requires-body=true, timeout=60
+SuDaXiaoYuanAPP-27 = type=http-response, pattern=^https?:\/\/api\.sodalife\.xyz\/v1\/posters\?location=SODA_APP%3AHOME%3ATOP, script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/upstream/cf2c05d120b06d0a.js, requires-body=true, timeout=60
 
 [MITM]
 hostname = %APPEND% api.sodalife.xyz

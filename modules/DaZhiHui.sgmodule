@@ -6,7 +6,7 @@
 #!raw-url=https://raw.githubusercontent.com/msdx321/SelfSurge/main/modules/DaZhiHui.sgmodule
 #!tg-channel=https://t.me/inaisi
 #!date=2026-11-11 21:17:23
-#!icon=https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/e4/bd/69/e4bd6938-d9be-cef3-8add-f5f0f3ac275d/AppIcon-0-0-1x_U007emarketing-0-7-0-sRGB-85-220.png/100x100bb.jpg
+#!icon=https://raw.githubusercontent.com/fmz200/wool_scripts/main/icons/apps/DaZhiHui.png
 
 # Source: https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partD/DaZhiHui.sgmodule
 # Modified by SelfSurge: normalized metadata, jq syntax, and resource URLs.

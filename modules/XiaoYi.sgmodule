@@ -6,7 +6,7 @@
 #!raw-url=https://raw.githubusercontent.com/msdx321/SelfSurge/main/modules/XiaoYi.sgmodule
 #!tg-channel=https://t.me/inaisi
 #!date=2026-11-11 21:17:23
-#!icon=https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/b1/d1/ec/b1d1ec4c-06fd-8e47-eb73-f45a7e237608/AppIcon-0-0-1x_U007ephone-0-1-0-sRGB-85-220.png/100x100bb.jpg
+#!icon=https://raw.githubusercontent.com/fmz200/wool_scripts/main/icons/apps/Xiaoyi.png
 
 # Source: https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partX/XiaoYi.sgmodule
 # Modified by SelfSurge: normalized metadata, jq syntax, and resource URLs.

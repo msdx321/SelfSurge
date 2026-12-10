@@ -6,9 +6,9 @@
 #!raw-url=https://raw.githubusercontent.com/msdx321/SelfSurge/main/modules/JingXi.sgmodule
 #!tg-channel=https://t.me/inaisi
 #!date=2026-11-11 21:17:23
+#!icon=https://raw.githubusercontent.com/fmz200/wool_scripts/main/icons/apps/JingXi.png
 #!arguments=jkxi_enable:true
 #!requirement=CORE_VERSION>=20
-#!icon=https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/dd/c4/28/ddc4286b-bb07-d593-d159-2467665ae104/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/100x100bb.jpg
 
 # Source: https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partJ/JingXi.sgmodule
 # Modified by SelfSurge: normalized metadata, jq syntax, and resource URLs.
@@ -22,7 +22,7 @@ http-response ^https?:\/\/api\.m\.jd\.com\/client\.action\?functionId=lite_adver
 http-response ^https?:\/\/api\.m\.jd\.com\/client\.action\?functionId=lite_SmartPush 'pushData' 'fmz200'
 
 [Script]
-JingXi-19 = type=http-response, pattern=^https?:\/\/api\.m\.jd\.com\/api\?functionId=delivery_show, script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/upstream/a0a5a0cbf755b495.js, requires-body=true, timeout=60
+JingXi-20 = type=http-response, pattern=^https?:\/\/api\.m\.jd\.com\/api\?functionId=delivery_show, script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/upstream/a0a5a0cbf755b495.js, requires-body=true, timeout=60
 
 [MITM]
 hostname = %APPEND% api.m.jd.com

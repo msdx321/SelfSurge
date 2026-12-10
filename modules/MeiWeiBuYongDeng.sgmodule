@@ -6,7 +6,7 @@
 #!raw-url=https://raw.githubusercontent.com/msdx321/SelfSurge/main/modules/MeiWeiBuYongDeng.sgmodule
 #!tg-channel=https://t.me/inaisi
 #!date=2026-11-11 21:17:23
-#!icon=https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/c9/d1/67/c9d167ec-6354-72b4-f068-920eb264b664/AppIcon-0-1x_U007ephone-0-1-0-85-220-0.png/100x100bb.jpg
+#!icon=https://raw.githubusercontent.com/fmz200/wool_scripts/main/icons/apps/MeiWeiBuYongDeng.png
 
 # Source: https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partM/MeiWeiBuYongDeng.sgmodule
 # Modified by SelfSurge: normalized metadata, jq syntax, and resource URLs.

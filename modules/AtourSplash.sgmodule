@@ -6,8 +6,8 @@
 #!raw-url=https://raw.githubusercontent.com/msdx321/SelfSurge/main/modules/AtourSplash.sgmodule
 #!tg-channel=https://t.me/inaisi
 #!date=2026-11-11 21:17:23
+#!icon=https://raw.githubusercontent.com/fmz200/wool_scripts/main/icons/apps/AtourSplash.png
 #!requirement=CORE_VERSION>=20
-#!icon=https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/0e/89/04/0e890457-490f-c525-3674-7c7c44ca515c/Placeholder.mill/120x120Icon.ApSiOS01.png
 
 # Source: https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partY/AtourSplash.sgmodule
 # Modified by SelfSurge: normalized metadata, jq syntax, and resource URLs.

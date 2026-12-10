@@ -6,8 +6,8 @@
 #!raw-url=https://raw.githubusercontent.com/msdx321/SelfSurge/main/modules/XiaoTuChongChong.sgmodule
 #!tg-channel=https://t.me/inaisi
 #!date=2026-11-11 21:17:23
+#!icon=https://raw.githubusercontent.com/fmz200/wool_scripts/main/icons/apps/XiaoTuChongChong.png
 #!arguments=xntuisis_enable:true
-#!icon=https://raw.githubusercontent.com/fmz200/wool_scripts/main/icons/apps/lightning.png
 
 # Source: https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partX/XiaoTuChongChong.sgmodule
 # Modified by SelfSurge: normalized metadata, jq syntax, and resource URLs.
@@ -21,7 +21,7 @@
 ^https?:\/\/ad\.xiaotucc\.com\/advert - reject
 
 [Script]
-XiaoTuChongChong-19 = type=http-response, pattern=^https?:\/\/mapi\.xiaotucc\.com\/(mall\/main|main_page\/index\/getActivity), script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/upstream/5123ae634fe0813c.js, requires-body=true, timeout=60
+XiaoTuChongChong-20 = type=http-response, pattern=^https?:\/\/mapi\.xiaotucc\.com\/(mall\/main|main_page\/index\/getActivity), script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/upstream/5123ae634fe0813c.js, requires-body=true, timeout=60
 
 [MITM]
 hostname = %APPEND% ad.xiaotucc.com, mapi.xiaotucc.com

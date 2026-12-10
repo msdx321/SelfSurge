@@ -6,7 +6,7 @@
 #!raw-url=https://raw.githubusercontent.com/msdx321/SelfSurge/main/modules/VariFlight.sgmodule
 #!tg-channel=https://t.me/inaisi
 #!date=2026-11-11 21:17:23
-#!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/1024px/%E9%A3%9E%E5%B8%B8%E5%87%86.png
+#!icon=https://raw.githubusercontent.com/fmz200/wool_scripts/main/icons/apps/VariFlight.png
 
 # Source: https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partF/VariFlight.sgmodule
 # Modified by SelfSurge: normalized metadata, jq syntax, and resource URLs.
