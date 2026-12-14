@@ -3,14 +3,7 @@
 import hashlib
 import re
 
-from .rewrites import _convert_rewrite
-
-
-def quote_body_field(value: str) -> str:
-    quote = "'" if "'" not in value else '"'
-    if quote in value:
-        raise ValueError(f"body field contains both quote delimiters: {value}")
-    return quote + value + quote
+from .rewrites import _convert_rewrite, quote_body_field
 
 
 def convert_qx(source: str, source_url: str, *, general: bool = False) -> str:

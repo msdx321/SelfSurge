@@ -33,8 +33,8 @@ URL-REGEX, "^http:\/\/apd-\w+\.v\.smtcdns\.com\/(defaultts|omts|vmind\.qqvideo)\
 [Map Local]
 (?i)^https?:\/\/vv\.video\.qq\.com\/(diff|get)vmind data-type=text data="{}" header="Content-Type:application/json" status-code=200
 
-[Script]
-移除广告 = type=http-request,pattern=(?i)^https?:\/\/vv\.video\.qq\.com\/getvinfo,script-path=https://kelee.one/Resource/JavaScript/CommonScript/replace-body.js,requires-body=true,argument="&sppreviewtype=\d(.*)&spsrt=\d->&sppreviewtype=0$1&spsrt=0"
+[Body Rewrite]
+http-request (?i)^https?:\/\/vv\.video\.qq\.com\/getvinfo &sppreviewtype=\d(.*)&spsrt=\d &sppreviewtype=0$1&spsrt=0
 
 [MITM]
 hostname = %APPEND% vv.video.qq.com

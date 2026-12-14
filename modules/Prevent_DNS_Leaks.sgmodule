@@ -1,35 +1,40 @@
 #!name=DNS防泄露
-#!desc=专为小白设计的DNS防泄露 注意：PROXY 规则需在 Surge 主配置中手动指定策略。
+#!desc=为 DNS 检测网站指定策略。请在模块参数中填写策略或策略组名称，留空不改变分流。
 #!category=DNS
 #!author=非正常人类研究中心
 #!homepage=https://hub.kelee.one
 #!icon=https://raw.githubusercontent.com/luestr/IconResource/main/Other_icon/120px/Prevent_DNS_Leaks.png
 #!date=2026-10-02 13:57:49
+#!requirement=CORE_VERSION>=22
+#!arguments=proxyPolicy:
+#!arguments-desc=proxyPolicy 留空沿用主配置分流，也可填写已有策略或策略组名称。
 
 # Source: https://kelee.one/Tool/Loon/Lpx/Prevent_DNS_Leaks.lpx
 # Adapted from Loon LPX to Surge module by SelfSurge.
 # Upstream LPX license: CC BY-NC-SA 4.0 https://creativecommons.org/licenses/by-nc-sa/4.0/
 
+
+# Surge 参数 proxyPolicy：默认 留空，留空沿用主配置分流，也可填写已有策略或策略组名称
+
 [Rule]
-# Requires main-profile policy selection: DOMAIN-SUFFIX, dnsleaktest.com, PROXY
-# Requires main-profile policy selection: DOMAIN-SUFFIX, dnsleak.com, PROXY
-# Requires main-profile policy selection: DOMAIN-SUFFIX, expressvpn.com, PROXY
-# Requires main-profile policy selection: DOMAIN-SUFFIX, nordvpn.com, PROXY
-# Requires main-profile policy selection: DOMAIN-SUFFIX, surfshark.com, PROXY
-# Requires main-profile policy selection: DOMAIN-SUFFIX, ipleak.net, PROXY
-# Requires main-profile policy selection: DOMAIN-SUFFIX, perfect-privacy.com, PROXY
-# Requires main-profile policy selection: DOMAIN-SUFFIX, browserleaks.com, PROXY
-# Requires main-profile policy selection: DOMAIN-SUFFIX, browserleaks.org, PROXY
-# Requires main-profile policy selection: DOMAIN-SUFFIX, vpnunlimited.com, PROXY
-# Requires main-profile policy selection: DOMAIN-SUFFIX, whoer.net, PROXY
-# Requires main-profile policy selection: DOMAIN-SUFFIX, whrq.net, PROXY
-# Requires main-profile policy selection: DOMAIN-SUFFIX, astrill.com, PROXY
-# Requires main-profile policy selection: DOMAIN-SUFFIX, astrill.org, PROXY
-# Requires main-profile policy selection: DOMAIN-SUFFIX, dnsleak.asn247.net, PROXY
-# Requires main-profile policy selection: DOMAIN-SUFFIX, surfshark.com, PROXY
-# Requires main-profile policy selection: DOMAIN-SUFFIX, surfsharkdns.com, PROXY
-# Requires main-profile policy selection: DOMAIN-SUFFIX, pixelscan.net, PROXY
-# Requires main-profile policy selection: DOMAIN, ipv4.ping0.cc, PROXY
-# Requires main-profile policy selection: DOMAIN, ipv6.ping0.cc, PROXY
-# Requires main-profile policy selection: DOMAIN-SUFFIX, ipapi.co, PROXY
-# Requires main-profile policy selection: DOMAIN, ip-scan.adspower.net, PROXY
+#!REQUIREMENT "'{{{proxyPolicy}}}' != ''" DOMAIN-SUFFIX, dnsleaktest.com, {{{proxyPolicy}}}
+#!REQUIREMENT "'{{{proxyPolicy}}}' != ''" DOMAIN-SUFFIX, dnsleak.com, {{{proxyPolicy}}}
+#!REQUIREMENT "'{{{proxyPolicy}}}' != ''" DOMAIN-SUFFIX, expressvpn.com, {{{proxyPolicy}}}
+#!REQUIREMENT "'{{{proxyPolicy}}}' != ''" DOMAIN-SUFFIX, nordvpn.com, {{{proxyPolicy}}}
+#!REQUIREMENT "'{{{proxyPolicy}}}' != ''" DOMAIN-SUFFIX, surfshark.com, {{{proxyPolicy}}}
+#!REQUIREMENT "'{{{proxyPolicy}}}' != ''" DOMAIN-SUFFIX, ipleak.net, {{{proxyPolicy}}}
+#!REQUIREMENT "'{{{proxyPolicy}}}' != ''" DOMAIN-SUFFIX, perfect-privacy.com, {{{proxyPolicy}}}
+#!REQUIREMENT "'{{{proxyPolicy}}}' != ''" DOMAIN-SUFFIX, browserleaks.com, {{{proxyPolicy}}}
+#!REQUIREMENT "'{{{proxyPolicy}}}' != ''" DOMAIN-SUFFIX, browserleaks.org, {{{proxyPolicy}}}
+#!REQUIREMENT "'{{{proxyPolicy}}}' != ''" DOMAIN-SUFFIX, vpnunlimited.com, {{{proxyPolicy}}}
+#!REQUIREMENT "'{{{proxyPolicy}}}' != ''" DOMAIN-SUFFIX, whoer.net, {{{proxyPolicy}}}
+#!REQUIREMENT "'{{{proxyPolicy}}}' != ''" DOMAIN-SUFFIX, whrq.net, {{{proxyPolicy}}}
+#!REQUIREMENT "'{{{proxyPolicy}}}' != ''" DOMAIN-SUFFIX, astrill.com, {{{proxyPolicy}}}
+#!REQUIREMENT "'{{{proxyPolicy}}}' != ''" DOMAIN-SUFFIX, astrill.org, {{{proxyPolicy}}}
+#!REQUIREMENT "'{{{proxyPolicy}}}' != ''" DOMAIN-SUFFIX, dnsleak.asn247.net, {{{proxyPolicy}}}
+#!REQUIREMENT "'{{{proxyPolicy}}}' != ''" DOMAIN-SUFFIX, surfsharkdns.com, {{{proxyPolicy}}}
+#!REQUIREMENT "'{{{proxyPolicy}}}' != ''" DOMAIN-SUFFIX, pixelscan.net, {{{proxyPolicy}}}
+#!REQUIREMENT "'{{{proxyPolicy}}}' != ''" DOMAIN, ipv4.ping0.cc, {{{proxyPolicy}}}
+#!REQUIREMENT "'{{{proxyPolicy}}}' != ''" DOMAIN, ipv6.ping0.cc, {{{proxyPolicy}}}
+#!REQUIREMENT "'{{{proxyPolicy}}}' != ''" DOMAIN-SUFFIX, ipapi.co, {{{proxyPolicy}}}
+#!REQUIREMENT "'{{{proxyPolicy}}}' != ''" DOMAIN, ip-scan.adspower.net, {{{proxyPolicy}}}

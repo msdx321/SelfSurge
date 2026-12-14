@@ -112,12 +112,15 @@ class CatalogConversionTest(unittest.TestCase):
                         re.MULTILINE,
                     )
                 )
-                source_proxy_count = len(
-                    re.findall(r"^[^#\n]+,\s*PROXY\s*$", source, re.MULTILINE)
-                )
-                self.assertEqual(
-                    module.count("# Requires main-profile policy selection:"),
-                    source_proxy_count,
+                source_proxy = set(re.findall(
+                    r"^([^#\n]+?),\s*PROXY\s*$", source, re.MULTILINE
+                ))
+                self.assertCountEqual(
+                    re.findall(
+                        r'''^#!REQUIREMENT "'\{\{\{proxyPolicy\}\}\}' != ''" (.+?), \{\{\{proxyPolicy\}\}\}''',
+                        module, re.MULTILINE,
+                    ),
+                    source_proxy,
                     name,
                 )
                 source_reject_count = len(
@@ -135,7 +138,7 @@ class CatalogConversionTest(unittest.TestCase):
                             re.MULTILINE,
                         )
                     ),
-                    source_reject_count,
+                    source_reject_count + source.splitlines().count("ad-sdk-config.youdao.com"),
                     name,
                 )
 
@@ -159,10 +162,10 @@ class CatalogConversionTest(unittest.TestCase):
                     1,
                     f"{name}: duplicate {key}",
                 )
-            if "[Map Local]" in lines or "[Body Rewrite]" in lines:
+            if "[Map Local]" in lines or "[Body Rewrite]" in lines or "#!REQUIREMENT " in module:
                 self.assertEqual(
                     metadata.get("requirement"),
-                    "CORE_VERSION>=22" if name == "StartUpAds.sgmodule" else "CORE_VERSION>=20",
+                    "CORE_VERSION>=22" if "#!REQUIREMENT " in module else "CORE_VERSION>=20",
                     name,
                 )
             self.assertFalse(

@@ -1,5 +1,5 @@
 #!name=WARP节点查询
-#!desc=显示WARP节点的详细信息，请在所有节点页面选择一个节点长按，出现菜单后进行测试。 注意：Surge Panel 不提供 Loon 的长按节点上下文。
+#!desc=在 Surge 面板查看 WARP 连接、账户和流量信息。
 #!category=节点检测
 #!openUrl=https://itunes.apple.com/app/id1423538627
 #!author=VirgilClyne[https://github.com/VirgilClyne], I-am-R-E[https://github.com/I-am-R-E]

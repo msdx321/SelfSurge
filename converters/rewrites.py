@@ -48,6 +48,13 @@ def _batch(values: list, count: int, operation: str) -> list[tuple]:
     return list(zip(*values))
 
 
+def quote_body_field(value: str) -> str:
+    quote = "'" if "'" not in value else '"'
+    if quote in value:
+        raise ValueError(f"body field contains both quote delimiters: {value}")
+    return quote + value + quote
+
+
 def _field(value) -> str:
     """Return a whitespace-free Surge rewrite field."""
     if isinstance(value, _Regex):
@@ -324,7 +331,8 @@ def _rewrite_action(
                 replacement = replacement.replace(" ", r"\x20")
             rewrites.append((
                 "[Body Rewrite]",
-                f"http-{direction} {pattern} {_field(regex)} {_field(replacement)}",
+                f"http-{direction} {pattern} {quote_body_field(_field(regex))} "
+                f"{quote_body_field(_field(replacement))}",
             ))
         return rewrites
 

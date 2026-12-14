@@ -510,18 +510,14 @@
   {
     "category": "定时任务",
     "date": "2026-10-02 13:57:49",
-    "description": "自动监控TestFlight名额，一旦有新的名额即刻加入。 注意：PROXY 规则需在 Surge 主配置中手动指定策略。",
+    "description": "自动监控TestFlight名额，一旦有新的名额即刻加入。",
     "file": "Auto_Join_TF.sgmodule",
     "icon": "https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/TestFlight.png",
     "name": "自动加入TestFlight",
     "url": "https://raw.githubusercontent.com/msdx321/SelfSurge/main/modules/Auto_Join_TF.sgmodule",
     "upstream": "Kelee",
     "kind": "individual",
-    "warnings": [
-      "代理规则未启用，请在 Surge 主配置中手动指定策略。",
-      "上游脚本可能需要修改后才能读取参数，请先查看模块注释。",
-      "开关是否生效取决于上游脚本，请确认脚本支持关闭选项。"
-    ]
+    "warnings": []
   },
   {
     "category": "去广告",
@@ -794,17 +790,14 @@
   {
     "category": "去广告",
     "date": "2026-10-02 13:57:49",
-    "description": "过滤哔哩哔哩广告、移除青少年模式弹窗和交互式弹幕、移除无用功能和链接跟踪参数，增加空降助手以便跳过视频中插入的广告。此插件仅建议iOS 15以上设备使用，且必须启用MitM-over-HTTP/2功能。\\n\\n空降助手是第三方提供的功能，依赖于Android版空降助手的服务器数据运作，可能会存在不准确或者失效的问题，此功能与哔哩哔哩官方无关。 注意：PROXY 规则需在 Surge 主配置中手动指定策略。",
+    "description": "过滤哔哩哔哩广告、移除青少年模式弹窗和交互式弹幕、移除无用功能和链接跟踪参数，增加空降助手以便跳过视频中插入的广告。此插件仅建议iOS 15以上设备使用，且必须启用MitM-over-HTTP/2功能。\\n\\n空降助手是第三方提供的功能，依赖于Android版空降助手的服务器数据运作，可能会存在不准确或者失效的问题，此功能与哔哩哔哩官方无关。",
     "file": "Bilibili_remove_ads.sgmodule",
     "icon": "https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/Bilibili.png",
     "name": "哔哩哔哩去广告",
     "url": "https://raw.githubusercontent.com/msdx321/SelfSurge/main/modules/Bilibili_remove_ads.sgmodule",
     "upstream": "Kelee",
     "kind": "individual",
-    "warnings": [
-      "代理规则未启用，请在 Surge 主配置中手动指定策略。",
-      "开关是否生效取决于上游脚本，请确认脚本支持关闭选项。"
-    ]
+    "warnings": []
   },
   {
     "category": "去广告",
@@ -983,16 +976,14 @@
   {
     "category": "数据管理",
     "date": "2026-10-02 13:57:49",
-    "description": "JavaScript数据管理器，用于管理脚本储存的数据。使用前请在本插件的详情页面为[PROXY]项分配代理策略。 注意：PROXY 规则需在 Surge 主配置中手动指定策略。",
+    "description": "JavaScript数据管理器，用于管理脚本储存的数据。",
     "file": "BoxJs.sgmodule",
     "icon": "https://raw.githubusercontent.com/luestr/IconResource/main/Other_icon/120px/BoxJS.png",
     "name": "BoxJs",
     "url": "https://raw.githubusercontent.com/msdx321/SelfSurge/main/modules/BoxJs.sgmodule",
     "upstream": "Kelee",
     "kind": "individual",
-    "warnings": [
-      "代理规则未启用，请在 Surge 主配置中手动指定策略。"
-    ]
+    "warnings": []
   },
   {
     "category": "去广告",
@@ -2187,7 +2178,7 @@
     "upstream": "Kelee",
     "kind": "individual",
     "warnings": [
-      "部分资源无法镜像，仍使用上游链接，可能无法加载。"
+      "哈啰上游脚本当前无法下载。暂缓安装，已安装的用户可保留订阅等待恢复。"
     ]
   },
   {
@@ -2524,9 +2515,7 @@
     "url": "https://raw.githubusercontent.com/msdx321/SelfSurge/main/modules/FollowRSS_checkin.sgmodule",
     "upstream": "Kelee",
     "kind": "individual",
-    "warnings": [
-      "上游脚本可能需要修改后才能读取参数，请先查看模块注释。"
-    ]
+    "warnings": []
   },
   {
     "category": "去广告",
@@ -3410,9 +3399,7 @@
     "url": "https://raw.githubusercontent.com/msdx321/SelfSurge/main/modules/IThome_remove_ads.sgmodule",
     "upstream": "Kelee",
     "kind": "individual",
-    "warnings": [
-      "上游脚本可能需要修改后才能读取参数，请先查看模块注释。"
-    ],
+    "warnings": [],
     "general_exclusion_key": "IThome_remove_ads",
     "general_exclusion_rules": 1
   },
@@ -5007,30 +4994,26 @@
   {
     "category": "节点检测",
     "date": "2026-10-02 13:57:49",
-    "description": "适用于Loon的节点检测工具，可进行地理位置、节点解锁、入口落地等查询。请在所有节点页面选择一个节点长按，出现菜单后进行测试。 注意：Surge Panel 不提供 Loon 的长按节点上下文。",
+    "description": "在 Surge 面板查询入口、出口、地理位置和流媒体可用性。可用 proxyPolicy 指定检测策略。",
     "file": "Node_detection_tool.sgmodule",
     "icon": "https://raw.githubusercontent.com/luestr/IconResource/main/Other_icon/120px/Node_detection_tool.png",
     "name": "节点检测工具",
     "url": "https://raw.githubusercontent.com/msdx321/SelfSurge/main/modules/Node_detection_tool.sgmodule",
     "upstream": "Kelee",
     "kind": "individual",
-    "warnings": [
-      "面板不支持 Loon 的长按节点功能。"
-    ]
+    "warnings": []
   },
   {
     "category": "节点检测",
     "date": "2026-10-02 13:57:49",
-    "description": "查看目标节点的代理走向，在插件列表中点击此插件上的链接查看使用方法。 注意：Surge Panel 不提供 Loon 的长按节点上下文。",
+    "description": "在 Surge 面板查看当前代理链路，入口信息需要 Sub-Store 提供节点数据。",
     "file": "NodeLinkCheck.sgmodule",
     "icon": "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Stack.png",
     "name": "代理链路检测",
     "url": "https://raw.githubusercontent.com/msdx321/SelfSurge/main/modules/NodeLinkCheck.sgmodule",
     "upstream": "Kelee",
     "kind": "individual",
-    "warnings": [
-      "面板不支持 Loon 的长按节点功能。"
-    ]
+    "warnings": []
   },
   {
     "category": "去广告",
@@ -5417,16 +5400,14 @@
   {
     "category": "DNS",
     "date": "2026-10-02 13:57:49",
-    "description": "专为小白设计的DNS防泄露 注意：PROXY 规则需在 Surge 主配置中手动指定策略。",
+    "description": "为 DNS 检测网站指定策略。请在模块参数中填写策略或策略组名称，留空不改变分流。",
     "file": "Prevent_DNS_Leaks.sgmodule",
     "icon": "https://raw.githubusercontent.com/luestr/IconResource/main/Other_icon/120px/Prevent_DNS_Leaks.png",
     "name": "DNS防泄露",
     "url": "https://raw.githubusercontent.com/msdx321/SelfSurge/main/modules/Prevent_DNS_Leaks.sgmodule",
     "upstream": "Kelee",
     "kind": "individual",
-    "warnings": [
-      "代理规则未启用，请在 Surge 主配置中手动指定策略。"
-    ]
+    "warnings": []
   },
   {
     "category": "去广告",
@@ -5895,16 +5876,14 @@
   {
     "category": "资源转换",
     "date": "2026-10-02 13:57:49",
-    "description": "将其他工具的Rewrite、Rule和JavaScript资源转换为Loon能识别的格式，使用前请在本插件的详情页面为[PROXY]项分配代理策略。在插件列表中点击此插件上的链接查看使用方法。 注意：PROXY 规则需在 Surge 主配置中手动指定策略。",
+    "description": "在 script.hub 转换重写规则、分流规则和脚本。可选择 Surge 模块格式。",
     "file": "Script-Hub.sgmodule",
     "icon": "https://raw.githubusercontent.com/luestr/IconResource/main/Other_icon/120px/Script-Hub.png",
     "name": "Script-Hub",
     "url": "https://raw.githubusercontent.com/msdx321/SelfSurge/main/modules/Script-Hub.sgmodule",
     "upstream": "Kelee",
     "kind": "individual",
-    "warnings": [
-      "代理规则未启用，请在 Surge 主配置中手动指定策略。"
-    ]
+    "warnings": []
   },
   {
     "category": "去广告",
@@ -6399,16 +6378,14 @@
   {
     "category": "订阅管理",
     "date": "2026-10-02 13:57:49",
-    "description": "高级订阅管理工具，定时任务默认为每天23点55分，可在插件设置中自定义。使用前请在本插件的详情页面为[PROXY]项分配代理策略。 注意：PROXY 规则需在 Surge 主配置中手动指定策略。",
+    "description": "高级订阅管理工具，定时任务默认为每天23点55分，可在插件设置中自定义。",
     "file": "Sub-Store.sgmodule",
     "icon": "https://raw.githubusercontent.com/luestr/IconResource/main/Other_icon/120px/Sub-Store.png",
     "name": "Sub-Store",
     "url": "https://raw.githubusercontent.com/msdx321/SelfSurge/main/modules/Sub-Store.sgmodule",
     "upstream": "Kelee",
     "kind": "individual",
-    "warnings": [
-      "代理规则未启用，请在 Surge 主配置中手动指定策略。"
-    ]
+    "warnings": []
   },
   {
     "category": "去广告",
@@ -6608,9 +6585,7 @@
     "url": "https://raw.githubusercontent.com/msdx321/SelfSurge/main/modules/Tencent_Video_remove_ads.sgmodule",
     "upstream": "Kelee",
     "kind": "individual",
-    "warnings": [
-      "部分资源无法镜像，仍使用上游链接，可能无法加载。"
-    ]
+    "warnings": []
   },
   {
     "category": "去广告",
@@ -6701,16 +6676,14 @@
   {
     "category": "功能增强",
     "date": "2026-10-02 13:57:49",
-    "description": "解除TestFlight的区域限制，支持tvOS。 注意：PROXY 规则需在 Surge 主配置中手动指定策略。",
+    "description": "解除TestFlight的区域限制，支持tvOS。",
     "file": "TestFlightRegionUnlock.sgmodule",
     "icon": "https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/TestFlight.png",
     "name": "TestFlight地区解锁",
     "url": "https://raw.githubusercontent.com/msdx321/SelfSurge/main/modules/TestFlightRegionUnlock.sgmodule",
     "upstream": "Kelee",
     "kind": "individual",
-    "warnings": [
-      "代理规则未启用，请在 Surge 主配置中手动指定策略。"
-    ]
+    "warnings": []
   },
   {
     "category": "去广告",
@@ -6959,16 +6932,14 @@
   {
     "category": "去广告",
     "date": "2026-10-02 13:57:49",
-    "description": "过滤TubeMax广告 注意：PROXY 规则需在 Surge 主配置中手动指定策略。",
+    "description": "过滤TubeMax广告",
     "file": "TubeMax_remove_ads.sgmodule",
     "icon": "https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/TubeMax.png",
     "name": "TubeMax去广告",
     "url": "https://raw.githubusercontent.com/msdx321/SelfSurge/main/modules/TubeMax_remove_ads.sgmodule",
     "upstream": "Kelee",
     "kind": "individual",
-    "warnings": [
-      "代理规则未启用，请在 Surge 主配置中手动指定策略。"
-    ]
+    "warnings": []
   },
   {
     "category": "去广告",
@@ -7285,16 +7256,14 @@
   {
     "category": "节点检测",
     "date": "2026-10-02 13:57:49",
-    "description": "显示WARP节点的详细信息，请在所有节点页面选择一个节点长按，出现菜单后进行测试。 注意：Surge Panel 不提供 Loon 的长按节点上下文。",
+    "description": "在 Surge 面板查看 WARP 连接、账户和流量信息。",
     "file": "WARP_Node_Query.sgmodule",
     "icon": "https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/1.1.1.1.png",
     "name": "WARP节点查询",
     "url": "https://raw.githubusercontent.com/msdx321/SelfSurge/main/modules/WARP_Node_Query.sgmodule",
     "upstream": "Kelee",
     "kind": "individual",
-    "warnings": [
-      "面板不支持 Loon 的长按节点功能。"
-    ]
+    "warnings": []
   },
   {
     "category": "去广告",
@@ -7475,16 +7444,14 @@
   {
     "category": "签到",
     "date": "2026-10-02 13:57:49",
-    "description": "WPS每日签到并兑换会员，需要进入此插件的主页链接，阅读使用说明操作。",
+    "description": "WPS 每日签到。按主页说明配置，捕获 Cookie 后可关闭捕获开关。默认不兑换会员。",
     "file": "WPS_checkin.sgmodule",
     "icon": "https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/WPS.png",
     "name": "WPS每日签到",
     "url": "https://raw.githubusercontent.com/msdx321/SelfSurge/main/modules/WPS_checkin.sgmodule",
     "upstream": "Kelee",
     "kind": "individual",
-    "warnings": [
-      "开关是否生效取决于上游脚本，请确认脚本支持关闭选项。"
-    ]
+    "warnings": []
   },
   {
     "category": "去广告",
@@ -8292,9 +8259,7 @@
     "url": "https://raw.githubusercontent.com/msdx321/SelfSurge/main/modules/YoudaoDict_remove_ads.sgmodule",
     "upstream": "Kelee",
     "kind": "individual",
-    "warnings": [
-      "部分上游规则无效，已跳过；具体规则见模块注释。"
-    ]
+    "warnings": []
   },
   {
     "category": "去广告",

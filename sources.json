@@ -1966,6 +1966,36 @@
       "upstream_sha256": "3f12b578e30b4f6f7d54fd0091789491c444ed9cc2353b91406927438b201dc7",
       "url": "https://raw.githubusercontent.com/ddgksf2013/Scripts/refs/heads/master/zhihu_openads.js"
     },
+    "scripts/adapted/FollowRSS_checkin.js": {
+      "sha256": "d67a54581b098164a1a6b1a2aa150b1b1291d7384eac4b049bf629f81a7cb6a7",
+      "transformation": "loon-arguments",
+      "upstream_sha256": "531fdce5c2f18b87811f029561063f6971a1b7e4658e431c0aba122d03d1727f",
+      "url": "https://kelee.one/Resource/JavaScript/FollowRSS/FollowRSS_checkin.js"
+    },
+    "scripts/adapted/IThome_remove_ads.js": {
+      "sha256": "95ead9f300ec166764a68c3a740727b0c248ff667351a69c6fdad36802c1c90d",
+      "transformation": "loon-arguments",
+      "upstream_sha256": "3008c1a2831ec084c07e44c2219ee8776aefb45a9b4053da675fde6701caa141",
+      "url": "https://kelee.one/Resource/JavaScript/IThome/IThome_remove_ads.js"
+    },
+    "scripts/adapted/LocationDetection.js": {
+      "sha256": "f6e7d6762aebe6fe313e37f01f9cf9f957e774fc083bbbf351119998f002cb02",
+      "transformation": "loon-panel",
+      "upstream_sha256": "90669adf74e7989878d6097c36b6db531cdc531c67da0fafb3ecf4be3ae1afcf",
+      "url": "https://kelee.one/Resource/JavaScript/Node_detection_tool/LocationDetection.js"
+    },
+    "scripts/adapted/NetworkEntryAndExitQueries.js": {
+      "sha256": "6c4509078c1db533fe04591a8d678309b26ece769a9bc29533ec421cbce90d20",
+      "transformation": "loon-panel",
+      "upstream_sha256": "49b9deb2341a222517b96ef8f836d49ac70d8e8666e49c1ddda65cc540aa63e5",
+      "url": "https://kelee.one/Resource/JavaScript/Node_detection_tool/NetworkEntryAndExitQueries.js"
+    },
+    "scripts/adapted/NodeUnlockDetection.js": {
+      "sha256": "2dfef0d66a5d03c76c4ce2e411b8e05d4d0f8efd2013cf7a2819a52f66b7dc94",
+      "transformation": "loon-panel",
+      "upstream_sha256": "06e955266ac6cc534e56737cc991dc00539965c27f534b9947a3471064237d14",
+      "url": "https://kelee.one/Resource/JavaScript/Node_detection_tool/NodeUnlockDetection.js"
+    },
     "scripts/adapted/a2c92c9925998d99.js": {
       "sha256": "7fed251cddca2b0071a17dc88d7958f03c6ed10576260442f49d10d6fa941883",
       "transformation": "quantumult-done:script-response-body",
@@ -12428,7 +12458,6 @@
     }
   },
   "unavailable_resources": [
-    "https://kelee.one/Resource/JavaScript/CommonScript/replace-body.js",
     "https://kelee.one/Resource/JavaScript/EasyBike/mobileconfig-gateway.js"
   ],
   "upstreams": {

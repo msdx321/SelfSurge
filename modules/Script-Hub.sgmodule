@@ -1,11 +1,14 @@
 #!name=Script-Hub
-#!desc=将其他工具的Rewrite、Rule和JavaScript资源转换为Loon能识别的格式，使用前请在本插件的详情页面为[PROXY]项分配代理策略。在插件列表中点击此插件上的链接查看使用方法。 注意：PROXY 规则需在 Surge 主配置中手动指定策略。
+#!desc=在 script.hub 转换重写规则、分流规则和脚本。可选择 Surge 模块格式。
 #!category=资源转换
 #!openUrl=https://script.hub/
 #!author=xream[https://github.com/xream], Keywos[https://github.com/Keywos], CKYB[https://github.com/CKYB], 小白脸
 #!homepage=https://hub.kelee.one
 #!icon=https://raw.githubusercontent.com/luestr/IconResource/main/Other_icon/120px/Script-Hub.png
 #!date=2026-10-02 13:57:49
+#!requirement=CORE_VERSION>=22
+#!arguments=proxyPolicy:
+#!arguments-desc=proxyPolicy 留空沿用主配置分流，也可填写已有策略或策略组名称。
 
 # Source: https://kelee.one/Tool/Loon/Lpx/Script-Hub.lpx
 # Adapted from Loon LPX to Surge module by SelfSurge.
@@ -14,8 +17,10 @@
 # Loon metadata: #!input=Parser_body_max
 # Loon metadata: #!input=Parser_http_timeout
 
+# Surge 参数 proxyPolicy：默认 留空，留空沿用主配置分流，也可填写已有策略或策略组名称
+
 [Rule]
-# Requires main-profile policy selection: DOMAIN, scripthub.vercel.app, PROXY
+#!REQUIREMENT "'{{{proxyPolicy}}}' != ''" DOMAIN, scripthub.vercel.app, {{{proxyPolicy}}}
 
 [Script]
 前端界面 = type=http-request,pattern=(?i)^https?:\/\/script\.hub\/($|edit\/|reload),script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/upstream/71d45f38fd72e70b.js,timeout=300

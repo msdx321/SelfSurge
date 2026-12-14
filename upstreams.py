@@ -10,7 +10,7 @@ from pathlib import PurePosixPath
 from urllib.parse import urlsplit
 
 from converters.jq import _surge_safe_jq
-from converters.quantumult import quote_body_field
+from converters.rewrites import quote_body_field
 from fetch import fetch_text, plugin_url
 
 

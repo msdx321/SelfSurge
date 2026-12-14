@@ -8,24 +8,24 @@
 #!date=2026-10-02 13:57:49
 #!requirement=CORE_VERSION>=20
 #!arguments=MY:false,DT:false,FX:false,PRGG:false,PRRK:false,PRDRD:false,PRSCVPT:false,PRST:false,PRRR:false,HMPR:false,PRMST:false,PRCN:false
-#!arguments-desc=Loon 选项与策略已转为 Surge 自由输入；脚本参数按同名字段传入，具体格式见模块注释；enable 字段为 false 时脚本需立即退出。
+#!arguments-desc=MY [隐藏底栏]漫游标签。DT [隐藏底部]笔记标签。FX [隐藏底部]发现标签。PRGG [隐藏首页]问候语。PRRK [隐藏首页]排行榜。PRDRD [隐藏首页]每日推荐。PRSCVPT [隐藏首页]推荐歌单。PRST [隐藏首页]最近常听。PRRR [隐藏首页]雷达歌单。HMPR [隐藏首页]音乐合伙人。PRMST [隐藏首页]推荐专属歌单。PRCN [隐藏首页]你的专属歌单。
 
 # Source: https://kelee.one/Tool/Loon/Lpx/NeteaseCloudMusic_remove_ads.lpx
 # Adapted from Loon LPX to Surge module by SelfSurge.
 # Upstream LPX license: CC BY-NC-SA 4.0 https://creativecommons.org/licenses/by-nc-sa/4.0/
 
-# Surge 参数 MY：默认 false；可选 false | true；[隐藏底栏]漫游标签
-# Surge 参数 DT：默认 false；可选 false | true；[隐藏底部]笔记标签
-# Surge 参数 FX：默认 false；可选 false | true；[隐藏底部]发现标签
-# Surge 参数 PRGG：默认 false；可选 false | true；[隐藏首页]问候语
-# Surge 参数 PRRK：默认 false；可选 false | true；[隐藏首页]排行榜
-# Surge 参数 PRDRD：默认 false；可选 false | true；[隐藏首页]每日推荐
-# Surge 参数 PRSCVPT：默认 false；可选 false | true；[隐藏首页]推荐歌单
-# Surge 参数 PRST：默认 false；可选 false | true；[隐藏首页]最近常听
-# Surge 参数 PRRR：默认 false；可选 false | true；[隐藏首页]雷达歌单
-# Surge 参数 HMPR：默认 false；可选 false | true；[隐藏首页]音乐合伙人
-# Surge 参数 PRMST：默认 false；可选 false | true；[隐藏首页]推荐专属歌单
-# Surge 参数 PRCN：默认 false；可选 false | true；[隐藏首页]你的专属歌单
+# Surge 参数 MY：默认 false，可选 false | true，[隐藏底栏]漫游标签
+# Surge 参数 DT：默认 false，可选 false | true，[隐藏底部]笔记标签
+# Surge 参数 FX：默认 false，可选 false | true，[隐藏底部]发现标签
+# Surge 参数 PRGG：默认 false，可选 false | true，[隐藏首页]问候语
+# Surge 参数 PRRK：默认 false，可选 false | true，[隐藏首页]排行榜
+# Surge 参数 PRDRD：默认 false，可选 false | true，[隐藏首页]每日推荐
+# Surge 参数 PRSCVPT：默认 false，可选 false | true，[隐藏首页]推荐歌单
+# Surge 参数 PRST：默认 false，可选 false | true，[隐藏首页]最近常听
+# Surge 参数 PRRR：默认 false，可选 false | true，[隐藏首页]雷达歌单
+# Surge 参数 HMPR：默认 false，可选 false | true，[隐藏首页]音乐合伙人
+# Surge 参数 PRMST：默认 false，可选 false | true，[隐藏首页]推荐专属歌单
+# Surge 参数 PRCN：默认 false，可选 false | true，[隐藏首页]你的专属歌单
 
 [Rule]
 DOMAIN, iadmat.nosdn.127.net, REJECT-DROP

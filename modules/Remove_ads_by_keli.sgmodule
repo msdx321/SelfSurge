@@ -122,7 +122,7 @@ DOMAIN, open-pixon.ads-pixiv.net, REJECT-DROP
 (?i)^https?:\/\/m\.client\.10010\.com\/mobileService\/customer\/accountListData\.htm data-type=base64 data="eyJpbWdJbmRleCI6IjAiLCJhZHYiOnsic3RhcnR1cF9hZHYiOnsiYWR2Q250TGlzdCI6W10sImJ1dHRvbkxpc3QiOltdfX0sInJlc3BDb2RlIjoiMDAwMCJ9" header="Content-Type:application/json" status-code=200
 
 [Body Rewrite]
-http-response (?i)^https?:\/\/cmds\.omesoft\.com\/HypnotistWS\.asmx <GetADResult>\.\*\?<\/GetADResult> <GetADResult>{"ret":0,"msg":"正常","err_code":0,"data":{"ad":[]}}</GetADResult>
+http-response (?i)^https?:\/\/cmds\.omesoft\.com\/HypnotistWS\.asmx '<GetADResult>\.\*\?<\/GetADResult>' '<GetADResult>{"ret":0,"msg":"正常","err_code":0,"data":{"ad":[]}}</GetADResult>'
 http-response-jq (?i)^https?:\/\/api\.fenxianglife\.com\/njia\/index\/popup\/v2 '.data.list=[]'
 
 [MITM]

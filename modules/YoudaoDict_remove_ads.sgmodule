@@ -13,7 +13,7 @@
 # Upstream LPX license: CC BY-NC-SA 4.0 https://creativecommons.org/licenses/by-nc-sa/4.0/
 
 [Rule]
-# Invalid upstream Loon rule: ad-sdk-config.youdao.com
+DOMAIN, ad-sdk-config.youdao.com, REJECT-DROP
 
 [Map Local]
 (?i)^https:\/\/dict\.youdao\.com\/vip\/activity\/startup\/ data-type=text data="{}" header="Content-Type:application/json" status-code=200

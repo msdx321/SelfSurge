@@ -6,7 +6,9 @@ from pathlib import Path, PurePosixPath
 from urllib.error import HTTPError
 from urllib.parse import quote, urlsplit
 
+from converters.adapters import ADAPTERS, adapt_loon_script, adapted_url
 from converters.loon import convert_lpx
+from converters.scripts import REPLACE_BODY
 from converters.quantumult import adapt_script, convert_qx
 from fetch import fetch_bytes, fetch_text, resource_urls
 from upstreams import CATALOG_URL, DOUYIN_ROOT, TREES, discover, select, surge_module
@@ -72,7 +74,7 @@ def _download_resource(url: str) -> tuple[str, bytes | None]:
 def _module_metadata(module: str) -> dict[str, str]:
     metadata = {}
     for line in module.splitlines():
-        if not line.startswith("#!"):
+        if not re.match(r"^#![\w-]+=", line):
             continue
         key, separator, value = line[2:].partition("=")
         if separator:
@@ -82,24 +84,20 @@ def _module_metadata(module: str) -> dict[str, str]:
 
 def module_warnings(module: str) -> list[str]:
     messages = {
-        "# Requires main-profile policy selection:":
-            "代理规则未启用，请在 Surge 主配置中手动指定策略。",
         "# Invalid upstream Loon rule:":
             "部分上游规则无效，已跳过；具体规则见模块注释。",
         "# Unsupported Loon policy":
             "部分上游策略不受支持，相关规则已跳过；详情见模块注释。",
         "# Surge $argument 为字符串":
             "上游脚本可能需要修改后才能读取参数，请先查看模块注释。",
-        "# Loon enable 参数":
-            "开关是否生效取决于上游脚本，请确认脚本支持关闭选项。",
     }
     lines = [re.sub(r'^#!REQUIREMENT "[^"]*" ', "", line) for line in module.splitlines()]
     warnings = [
         message for prefix, message in messages.items()
         if any(line.startswith(prefix) for line in lines)
     ]
-    if "[Panel]" in lines:
-        warnings.append("面板不支持 Loon 的长按节点功能。")
+    if any("mobileconfig-gateway.js" in line for line in lines):
+        return ["哈啰上游脚本当前无法下载。暂缓安装，已安装的用户可保留订阅等待恢复。"]
     if any(
         re.search(r'(?:script-path\s*=\s*|data=")https://', line)
         and not re.search(r'(?:script-path\s*=\s*|data=")' + re.escape(PUBLISHED_PREFIX), line)
@@ -204,6 +202,7 @@ def build() -> tuple[dict[Path, bytes], dict, list[dict]]:
         resource_urls(candidate.text) for candidate in selected
         if candidate.format == "loon" and candidate.name != YOUTUBE_MODULE_NAME
     ))
+    resource_sources.discard(REPLACE_BODY)
     with concurrent.futures.ThreadPoolExecutor(max_workers=8) as executor:
         resources = dict(executor.map(_download_resource, sorted(resource_sources)))
     unavailable = {url for url, content in resources.items() if content is None}
@@ -259,7 +258,7 @@ def build() -> tuple[dict[Path, bytes], dict, list[dict]]:
     paths[DOUYIN_ROOT + "LICENSE"] = Path("resources/licenses/douyin-lite-LICENSE")
     dependency_pattern = r'(?:script-path\s*=\s*|data=")(https://[^",\s]+)'
     for content in files.values():
-        active = "\n".join(line for line in content.decode().splitlines() if not line.lstrip().startswith("#"))
+        active = "\n".join(line for line in content.decode().splitlines() if not line.lstrip().startswith("#") or line.startswith("#!REQUIREMENT "))
         for url in re.findall(dependency_pattern, active):
             if url.startswith(PUBLISHED_PREFIX) or url in paths or url in unavailable:
                 continue
@@ -276,6 +275,15 @@ def build() -> tuple[dict[Path, bytes], dict, list[dict]]:
             continue
         files[relative] = content
         mirrored_sources[relative.as_posix()] = {"url": url, "sha256": hashlib.sha256(content).hexdigest()}
+        if url in ADAPTERS:
+            path = adapted_url(url).removeprefix(PUBLISHED_PREFIX)
+            adapted = adapt_loon_script(url, content.decode("utf-8-sig")).encode()
+            files[Path(path)] = adapted
+            mirrored_sources[path] = {
+                "url": url, "sha256": hashlib.sha256(adapted).hexdigest(),
+                "upstream_sha256": hashlib.sha256(content).hexdigest(),
+                "transformation": ADAPTERS[url],
+            }
     web_catalog = []
     exclusions = {}
     for relative in list(files):

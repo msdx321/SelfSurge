@@ -3,6 +3,7 @@ import re
 from urllib.parse import urlsplit
 
 from fetch import fetch_bytes
+from .adapters import ADAPTERS, KELEE_JS, NODE_PANELS, adapted_url
 from .syntax import (
     _ArgumentSet, _Variable, _conditional_parts, _split_parameters, _v2_actions, _v2_value,
 )
@@ -147,6 +148,30 @@ def _legacy_script(
     return script_type, pattern, cron, parameters
 
 
+REPLACE_BODY = KELEE_JS + "CommonScript/replace-body.js"
+
+
+def native_body_rule(line: str, arguments: dict[str, str]) -> str | None:
+    """Inline the single regex substitution supported by Body Rewrite."""
+    if REPLACE_BODY not in line:
+        return None
+    entry = _v2_script(line, arguments)
+    if not entry:
+        return None
+    direction, pattern, _, options = entry
+    value = options.get("argument", "").strip('"')
+    if (
+        options["script-path"] != REPLACE_BODY
+        or direction not in {"http-request", "http-response"}
+        or not pattern or "enable" in options or value.count("->") != 1
+    ):
+        return None
+    regex, replacement = value.split("->")
+    if not regex or regex.startswith("/") or not replacement or re.search(r"\s", value):
+        return None
+    return f"{direction} {pattern} {regex} {replacement}"
+
+
 def _convert_script(
     line: str,
     arguments: dict[str, str],
@@ -179,7 +204,7 @@ def _convert_script(
     if cron:
         cron = _replace_placeholders(cron.strip('"'), arguments)
         options.append(f'cronexp="{cron}"')
-    options.append(f"script-path={script_path}")
+    options.append(f"script-path={adapted_url(script_path)}")
     for key in ("requires-body", "binary-body-mode", "timeout", "debug"):
         if key in parameters:
             options.append(f"{key}={parameters[key]}")
@@ -194,27 +219,19 @@ def _convert_script(
             names = [match.group(1) for match in matches if match]
             if all(name in arguments for name in names):
                 named_arguments = names
-    enable = parameters.get("enable")
-    if enable:
-        enable_name = enable.strip("{}")
-        if enable_name not in arguments:
-            raise ValueError(f"undefined enable argument: {enable_name}")
-        if named_arguments is not None:
-            if enable_name not in named_arguments:
-                named_arguments.append(enable_name)
-        elif not argument and enable_name in arguments:
-            named_arguments = [enable_name]
-        elif argument:
-            argument = _replace_placeholders(argument, arguments)
-            enable = _replace_placeholders(enable, arguments)
-            argument = f"[{argument},{enable}]"
-        else:
-            argument = _replace_placeholders(enable, arguments)
-        notes.append(
-            f"# Loon enable 参数 {arguments.get(enable_name, enable_name)} "
-            "已作为同名脚本参数字段传入；脚本需在 false 时直接退出。"
-        )
+    prefix = ""
+    if enable := parameters.get("enable"):
+        key = enable.strip("{}")
+        if key not in arguments or argument_kinds[key] != "switch":
+            raise ValueError(f"invalid enable switch: {key}")
+        switch = "{{{" + arguments[key] + "}}}"
+        prefix = f"""#!REQUIREMENT "'{switch}' == 'true'" """
     if named_arguments is not None:
+        if (
+            script_path == KELEE_JS + "WPS/WPS_checkin.js" and script_type == "cron"
+            and arguments.get("DAY") == "redeemDays" and "DAY" not in named_arguments
+        ):
+            named_arguments.append("DAY")
         style = _script_argument_style(script_path, script_sources)
         if style == "query":
             argument = "&".join(
@@ -233,11 +250,13 @@ def _convert_script(
                 )
             argument = "{" + ",".join(fields) + "}"
             argument = '"' + argument.replace('"', r'\"') + '"'
-            if style == "object":
+            if style == "object" and script_path not in ADAPTERS:
                 notes.append(
                     "# Surge $argument 为字符串；上游脚本需先执行 "
                     "JSON.parse($argument) 再读取同名字段。"
                 )
+    elif script_path in NODE_PANELS:
+        argument = "{{{proxyPolicy}}}"
     elif argument:
         argument = _replace_placeholders(argument, arguments)
     if argument:
@@ -254,4 +273,4 @@ def _convert_script(
         if icon := parameters.get("img-url"):
             panel_options.extend([f"icon={icon}", "icon-color=#5d84f8"])
         panel = f"{name} = " + ",".join(panel_options)
-    return notes, f"{name} = " + ",".join(options), panel
+    return notes, f"{prefix}{name} = " + ",".join(options), panel

@@ -1,22 +1,50 @@
 import re
+from dataclasses import dataclass
 
 from fetch import published_resource_url, resource_urls
 from .rewrites import _convert_rewrite
-from .scripts import _convert_script
+from .scripts import _convert_script, native_body_rule
 from .syntax import _split_parameters
 
 
 CC_LICENSE_URL = "https://creativecommons.org/licenses/by-nc-sa/4.0/"
 
 
-def _arguments(
-    source: str,
-) -> tuple[dict[str, str], dict[str, str], list[str], list[str]]:
+DESCRIPTIONS = {
+    "Prevent_DNS_Leaks.lpx": "为 DNS 检测网站指定策略。请在模块参数中填写策略或策略组名称，留空不改变分流。",
+    "WPS_checkin.lpx": "WPS 每日签到。按主页说明配置，捕获 Cookie 后可关闭捕获开关。默认不兑换会员。",
+    "Script-Hub.lpx": "在 script.hub 转换重写规则、分流规则和脚本。可选择 Surge 模块格式。",
+    "Node_detection_tool.lpx": "在 Surge 面板查询入口、出口、地理位置和流媒体可用性。可用 proxyPolicy 指定检测策略。",
+    "NodeLinkCheck.lpx": "在 Surge 面板查看当前代理链路，入口信息需要 Sub-Store 提供节点数据。",
+    "WARP_Node_Query.lpx": "在 Surge 面板查看 WARP 连接、账户和流量信息。",
+}
+
+
+@dataclass(frozen=True)
+class Argument:
+    name: str
+    kind: str
+    values: list[str]
+    label: str
+    description: str
+
+    def help_text(self) -> str:
+        hint = (self.label or self.description).rstrip("。")
+        if self.kind == "select":
+            hint += "（" + " / ".join(self.values) + "）"
+        return f"{self.name} {hint}".strip()
+
+    def note(self) -> str:
+        details = ["默认 " + (self.values[0] or "留空")]
+        if self.kind in {"select", "switch"}:
+            details.append("可选 " + " | ".join(self.values))
+        details.extend(text for text in (self.label, self.description) if text)
+        return f"# Surge 参数 {self.name}：" + "，".join(dict.fromkeys(details))
+
+
+def _arguments(source: str) -> dict[str, Argument]:
     section = None
-    names = {}
-    kinds = {}
-    defaults = []
-    notes = []
+    arguments = {}
 
     for line in source.splitlines():
         stripped = line.strip()
@@ -34,7 +62,7 @@ def _arguments(
         key = key.strip()
         kind = fields[0]
         surge_key = re.sub(r"[^A-Za-z0-9_]", "_", key)
-        if not surge_key or surge_key in names.values():
+        if not surge_key or any(arg.name == surge_key for arg in arguments.values()):
             raise ValueError(f"invalid or duplicate Surge argument: {key}")
 
         values = []
@@ -50,19 +78,8 @@ def _arguments(
         if not values:
             raise ValueError(f"argument has no default: {stripped}")
 
-        names[key] = surge_key
-        kinds[key] = kind
-        defaults.append(f"{surge_key}:{values[0]}")
-        details = [f"默认 {values[0]}"]
-        if kind in {"select", "switch"}:
-            details.append("可选 " + " | ".join(values))
-        if tag:
-            details.append(tag)
-        if description:
-            details.append(description)
-        notes.append(f"# Surge 参数 {surge_key}：" + "；".join(details))
-
-    return names, kinds, defaults, notes
+        arguments[key] = Argument(surge_key, kind, values, tag, description)
+    return arguments
 
 
 def _convert_rule(
@@ -80,6 +97,8 @@ def _convert_rule(
         line,
     )
     if not match:
+        if line == "ad-sdk-config.youdao.com":
+            return f"DOMAIN, {line}, REJECT-DROP"
         return f"# Invalid upstream Loon rule: {line}"
 
     body, policy, options, comment = match.groups()
@@ -90,7 +109,11 @@ def _convert_rule(
     if policy in {"REJECT", "REJECT-DROP"}:
         return f"{body}, REJECT-DROP{options}{comment}"
     if policy == "PROXY":
-        return f"# Requires main-profile policy selection: {line}"
+        # An empty selection must fall through to the profile, never force DIRECT.
+        return (
+            """#!REQUIREMENT "'{{{proxyPolicy}}}' != ''" """
+            + body + ", {{{proxyPolicy}}}" + options + comment
+        )
     if policy in {"REJECT-DICT", "REJECT-IMG"}:
         rule_type, separator, pattern = body.partition(",")
         if rule_type.strip() == "URL-REGEX" and separator:
@@ -131,9 +154,15 @@ def convert_lpx(
 ) -> str:
     if script_sources is None:
         script_sources = {}
-    arguments, argument_kinds, argument_defaults, argument_notes = _arguments(
-        source
-    )
+    options = _arguments(source)
+    # The LPX declares DAY=1 but never forwards it. Reusing that saved value
+    # would start spending points on update. Redemption needs a fresh opt-in.
+    if source_url and source_url.endswith("/WPS_checkin.lpx") and "DAY" in options:
+        options["DAY"] = Argument(
+            "redeemDays", "input", [""], "可选兑换天数，留空只签到", "",
+        )
+    arguments = {key: arg.name for key, arg in options.items()}
+    argument_kinds = {key: arg.kind for key, arg in options.items()}
     metadata = []
     metadata_notes = []
     general = []
@@ -183,7 +212,9 @@ def convert_lpx(
             if stripped.startswith("#"):
                 rules.append(stripped)
             else:
-                rules.append(_convert_rule(stripped, rewrites, arguments))
+                rule = _convert_rule(stripped, rewrites, arguments)
+                if not rule.startswith("#!REQUIREMENT ") or rule not in rules:
+                    rules.append(rule)
         elif section == "[Rewrite]":
             if stripped.startswith("#"):
                 continue
@@ -201,6 +232,9 @@ def convert_lpx(
                 scripts.append(stripped)
             else:
                 try:
+                    if body := native_body_rule(stripped, arguments):
+                        rewrites["[Body Rewrite]"].append(body)
+                        continue
                     notes, converted, panel = _convert_script(
                         stripped, arguments, argument_kinds, used_script_names,
                         script_sources,
@@ -222,7 +256,9 @@ def convert_lpx(
                 raise ValueError(f"unsupported MITM setting: {stripped}")
             mitm.append(f"hostname = %APPEND% {value.strip()}")
 
-    if (
+    if any("#!REQUIREMENT " in line for line in rules + scripts):
+        metadata.append("#!requirement=CORE_VERSION>=22")
+    elif (
         rewrites["[Map Local]"] or rewrites["[Body Rewrite]"]
     ) and not any(line.startswith("#!requirement=") for line in metadata):
         metadata.append("#!requirement=CORE_VERSION>=20")
@@ -240,13 +276,17 @@ def convert_lpx(
         ),
         "#!desc=由 SelfSurge 从 Loon 插件转换。",
     )
-    if any(
-        rule.startswith("# Requires main-profile policy selection:")
-        for rule in rules
-    ):
-        description += " 注意：PROXY 规则需在 Surge 主配置中手动指定策略。"
-    if panels:
-        description += " 注意：Surge Panel 不提供 Loon 的长按节点上下文。"
+    if any("{{{proxyPolicy}}}" in line for line in rules + scripts):
+        if "proxyPolicy" in arguments.values():
+            raise ValueError("proxyPolicy is reserved for Loon PROXY rules")
+        options["proxyPolicy"] = Argument(
+            "proxyPolicy", "policy", [""], "留空沿用主配置分流，也可填写已有策略或策略组名称", "",
+        )
+        description = re.sub(r"[，。]使用前请在本插件的详情页面为\[PROXY\]项分配代理策略。", "。", description)
+    if source_url:
+        description = "#!desc=" + DESCRIPTIONS.get(
+            source_url.rsplit("/", 1)[-1], description.removeprefix("#!desc=")
+        )
     category = next(
         (line for line in metadata if line.startswith("#!category=")),
         "#!category=其他",
@@ -261,13 +301,11 @@ def convert_lpx(
             if not line.startswith(("#!name=", "#!desc=", "#!category="))
         ),
     ]
-    if argument_defaults:
+    if options:
         output.extend(
             [
-                "#!arguments=" + ",".join(argument_defaults),
-                "#!arguments-desc=Loon 选项与策略已转为 Surge 自由输入；"
-                "脚本参数按同名字段传入，具体格式见模块注释；"
-                "enable 字段为 false 时脚本需立即退出。",
+                "#!arguments=" + ",".join(f"{arg.name}:{arg.values[0]}" for arg in options.values()),
+                "#!arguments-desc=" + "。".join(arg.help_text() for arg in options.values()) + "。",
             ]
         )
 
@@ -281,7 +319,7 @@ def convert_lpx(
             ]
         )
     notes.extend(metadata_notes)
-    notes.extend(argument_notes)
+    notes.extend(arg.note() for arg in options.values())
     while notes and not notes[0]:
         notes.pop(0)
     while notes and not notes[-1]:
