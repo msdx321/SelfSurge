@@ -142,7 +142,6 @@ DOMAIN, httpdns-sdk.n.netease.com, REJECT-DROP
 DOMAIN, httpdns.yunxindns.com, REJECT-DROP
 DOMAIN, lofter.httpdns.c.163.com, REJECT-DROP
 DOMAIN, music.httpdns.c.163.com, REJECT-DROP
-DOMAIN, httpdns.yunxindns.com, REJECT-DROP
 IP-CIDR, 59.111.239.61/32, REJECT-DROP, no-resolve
 IP-CIDR, 59.111.239.62/32, REJECT-DROP, no-resolve
 IP-CIDR, 115.236.121.51/32, REJECT-DROP, no-resolve
@@ -165,7 +164,6 @@ IP-CIDR, 116.85.2.41/32, REJECT-DROP, no-resolve
 IP-CIDR, 116.85.3.39/32, REJECT-DROP, no-resolve
 IP-CIDR, 123.207.209.142/32, REJECT-DROP, no-resolve
 IP-CIDR, 139.199.240.84/32, REJECT-DROP, no-resolve
-DOMAIN, httpdns.zybang.com, REJECT-DROP
 DOMAIN, serveraddr.service.kugou.com, REJECT-DROP
 DOMAIN, twns.p2ptun.qq.com, REJECT-DROP
 DOMAIN, tp2p.kg.qq.com, REJECT-DROP
@@ -173,7 +171,6 @@ IP-CIDR, 81.71.61.216/32, REJECT-DROP, no-resolve
 DOMAIN, httpdns.immomo.com, REJECT-DROP
 URL-REGEX, "^http:\/\/((25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.){3}(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?):\d+\/httpdns\/", REJECT-DROP
 URL-REGEX, "^http:\/\/\[[0-9a-fA-F:]+\]:\d+\/httpdns\/", REJECT-DROP
-DOMAIN, httpdns.zybang.com, REJECT-DROP
 
 [Map Local]
 (?i)^https?:\/\/appconf\.mail\.163\.com\/mailmaster\/api\/http\/urlConfig\.do$ data-type=text data="{}" header="Content-Type:application/json" status-code=200

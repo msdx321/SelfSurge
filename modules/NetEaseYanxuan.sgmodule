@@ -1,5 +1,5 @@
 #!name=网易严选
-#!desc=过滤网易严选的弹窗广告。
+#!desc=过滤网易严选的开屏素材和活动弹窗。
 #!category=去广告
 #!author=奶思
 #!homepage=https://github.com/fmz200/wool_scripts
@@ -13,8 +13,9 @@
 # License: GPL-3.0; see resources/licenses/fmz200-wool_scripts-LICENSE.
 #############################################
 
-
 [URL Rewrite]
+# 严选开屏素材 · fmz200 https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partJ/JDFinance.sgmodule
+^https://support\.you\.163\.com/xhr/boot/getBootMedia\.json(?:[/?]|$) _ reject
 https://support.you.163.com/appversync/check.do - reject
 ^https?:\/\/m\.you\.163\.com\/activity\/popWindow - reject
 ^https?:\/\/yanxuan\.nosdn\.127\.net\/.*\.mp4 - reject

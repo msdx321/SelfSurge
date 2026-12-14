@@ -18,7 +18,7 @@ DOMAIN, ipv6.kkmh.com, REJECT-DROP
 DOMAIN, ipv4.kkmh.com, REJECT-DROP
 
 [Map Local]
-# Additional endpoints from fmz200: https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partK/KuaiKan.sgmodule
+# 漫画广告 · fmz200 https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partK/KuaiKan.sgmodule
 ^https://api\.kkmh\.com/v\d/advertisement/ data-type=text data=" " status-code=200
 (?i)^https:\/\/(cdn-)?api\.kkmh\.com\/v\d\/ad\/ data-type=text data="{}" header="Content-Type:application/json" status-code=200
 (?i)^https:\/\/(cdn-)?h5\.kuaikanmanhua\.com\/user\/scene\/api\/new_user\/sign_in\/list data-type=text data="{}" header="Content-Type:application/json" status-code=200
@@ -30,7 +30,6 @@ DOMAIN, ipv4.kkmh.com, REJECT-DROP
 (?i)^https:\/\/(cdn-)?pay\.kkmh\.com\/v\d\/kb\/comic_page_banner\/detail data-type=text data="{}" header="Content-Type:application/json" status-code=200
 (?i)^https:\/\/(cdn-)?api\.kkmh\.com\/v\d\/business\/fake_push\/info data-type=text data="{}" header="Content-Type:application/json" status-code=200
 (?i)^https:\/\/(cdn-)?shop\.kkmh\.com\/mbff\/popup_administration\/page_management_popup_administration$ data-type=text data="{}" header="Content-Type:application/json" status-code=200
-(?i)^https:\/\/(cdn-)?api\.kkmh\.com\/v\d\/business\/mine\/business_config data-type=text data="{}" header="Content-Type:application/json" status-code=200
 (?i)^https:\/\/(cdn-)?pay\.kkmh\.com\/v\d\/vip\/banner_tip_list data-type=text data="{}" header="Content-Type:application/json" status-code=200
 (?i)^https:\/\/(cdn-)?pay\.kkmh\.com\/v\d\/vip\/charge_tip_list data-type=text data="{}" header="Content-Type:application/json" status-code=200
 (?i)^https:\/\/h5\.kuaikanmanhua\.com\/v\d\/kb\/recharge_good\/list_h5 data-type=text data="{}" header="Content-Type:application/json" status-code=200

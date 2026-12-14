@@ -16,7 +16,6 @@
 (?i)^https:\/\/base\.mkzcdn\.com\/advert\/app\/read\/v\d data-type=text data="{}" header="Content-Type:application/json" status-code=200
 (?i)^https:\/\/base\.mkzcdn\.com\/advert\/app\/story\/read\/v\d data-type=text data="{}" header="Content-Type:application/json" status-code=200
 (?i)^https:\/\/base\.mkzcdn\.com\/advert\/app\/task\/motivate\/v\d data-type=text data="{}" header="Content-Type:application/json" status-code=200
-(?i)^https:\/\/base\.mkzcdn\.com\/advert\/app\/task\/motivate\/v\d data-type=text data="{}" header="Content-Type:application/json" status-code=200
 (?i)^https:\/\/base\.mkzcdn\.com\/advert\/app\/user\/slide\d\/v\d\/ data-type=text data="{}" header="Content-Type:application/json" status-code=200
 
 [Script]

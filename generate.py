@@ -8,7 +8,7 @@ from catalog import catalog_entry, metadata, prepare_module
 from converters.loon import convert_lpx
 from converters.quantumult import convert_qx
 from converters.surge import surge_module
-from curation import integrate
+from integration import integrate
 from fetch import PUBLISHED_PREFIX, fetch_bytes, fetch_text
 from mirrors import (
     YOUTUBE_LICENSE_URL, YOUTUBE_MODULE_NAME, YOUTUBE_MODULE_URL, YOUTUBE_REFERENCE_URL,
@@ -33,8 +33,10 @@ def weibo_home_tabs(module: str) -> str:
 
     # Check the types in sorted order, but keep the original tab order and groups.
     expression = (
-        'if (.pageDatas? | type) == "array" then .pageDatas |= ('
-        'map(select(.pageDataType? == "homeFeed" or .pageDataType? == "homeHot")) as $tabs | '
+        'if type == "object" and (.pageDatas | type) == "array" '
+        'and all(.pageDatas[]; type == "object" and (.pageDataType | type) == "string") '
+        'then .pageDatas |= ('
+        'map(select(.pageDataType == "homeFeed" or .pageDataType == "homeHot")) as $tabs | '
         'if ($tabs | map(.pageDataType) | sort) == ["homeFeed","homeHot"] '
         'then $tabs else . end) else . end'
     )
@@ -83,7 +85,6 @@ def youtube_module(source: str) -> str:
         "",
     ]
     return "\n".join(header + notes + body).rstrip() + "\n"
-
 
 
 def _preserve_urls(files: dict[Path, bytes], modules: dict, resources: dict) -> None:
@@ -176,7 +177,11 @@ def build() -> tuple[dict[Path, bytes], dict, list[dict]]:
     entries = {entry["file"]: entry for entry in web_catalog}
     for name, plan in decisions.items():
         if target := plan.get("alias_of"):
-            entries[target].setdefault("aliases", []).append(name)
+            entry = entries[target]
+            entry.setdefault("aliases", []).append(name)
+            title = metadata(files[Path("modules", name)].decode())["name"]
+            if title != entry["name"]:
+                entry.setdefault("alias_names", []).append(title)
     web_catalog.sort(key=lambda item: (item["kind"] != "general", item["file"].lower()))
     _preserve_urls(files, module_sources, mirrored_sources)
     manifest = {

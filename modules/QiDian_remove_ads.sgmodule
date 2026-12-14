@@ -13,7 +13,7 @@
 # Upstream LPX license: CC BY-NC-SA 4.0 https://creativecommons.org/licenses/by-nc-sa/4.0/
 
 [URL Rewrite]
-# Additional endpoints from fmz200: https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partQ/QiDianReading.sgmodule
+# 客户端和书架广告 · fmz200 https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partQ/QiDianReading.sgmodule
 ^https://magev6\.if\.qidian\.com/argus/api/v1/client/iosad(?:[/?]|$) _ reject
 ^https://magev6\.if\.qidian\.com/argus/api/v1/bookshelf/getad(?:[/?]|$) _ reject
 

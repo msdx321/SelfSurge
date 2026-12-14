@@ -12,6 +12,10 @@
 # Adapted from Loon LPX to Surge module by SelfSurge.
 # Upstream LPX license: CC BY-NC-SA 4.0 https://creativecommons.org/licenses/by-nc-sa/4.0/
 
+[Body Rewrite]
+# 天气页配置弹窗 · ddgksf2013 https://raw.githubusercontent.com/ddgksf2013/Rewrite/master/AdBlock/CaiYunAds.conf
+http-response-jq ^https://starplucker\.cyapi\.cn/v\d/config/cypage(?:[/?]|$) '. as $original | try (if (.popups | type) == "array" then .popups = [] else . end) catch $original'
+
 [Rule]
 DOMAIN, abyss.cyapi.cn, REJECT-DROP
 DOMAIN, ad.cyapi.cn, REJECT-DROP

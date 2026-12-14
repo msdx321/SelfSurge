@@ -167,6 +167,7 @@ def convert_lpx(
     metadata_notes = []
     general = []
     rules = []
+    seen_rules = set()
     scripts = []
     panels = []
     mitm = []
@@ -213,8 +214,9 @@ def convert_lpx(
                 rules.append(stripped)
             else:
                 rule = _convert_rule(stripped, rewrites, arguments)
-                if not rule.startswith("#!REQUIREMENT ") or rule not in rules:
+                if rule not in seen_rules:
                     rules.append(rule)
+                    seen_rules.add(rule)
         elif section == "[Rewrite]":
             if stripped.startswith("#"):
                 continue
@@ -336,6 +338,9 @@ def convert_lpx(
 
     while output and not output[-1]:
         output.pop()
+    # Repeated matches are redundant in these first-match sections.
+    for heading in ("[Map Local]", "[URL Rewrite]"):
+        rewrites[heading] = list(dict.fromkeys(rewrites[heading]))
     sections = [
         ("[General]", general),
         ("[Rule]", rules),

@@ -126,7 +126,7 @@
 # ctm
 ^https?:\/\/www\.ctm\.net\/crm_api\/.*advertise data-type=text data="" status-code=200
 # caixin
-#!REQUIREMENT "NOT ('|{{{exclude_apps}}}|' CONTAINS '|CaiXin|')" ^https?:\/\/pinggai.*caixin\.com\/s\?z=caixin data-type=text data="" status-code=200
+#!REQUIREMENT "NOT ('|{{{exclude_apps}}}|' CONTAINS '|CaiXin|') AND NOT ('|{{{exclude_apps}}}|' CONTAINS '|CaixinMedia_remove_ads|')" ^https?:\/\/pinggai.*caixin\.com\/s\?z=caixin data-type=text data="" status-code=200
 # dangdang
 #!REQUIREMENT "NOT ('|{{{exclude_apps}}}|' CONTAINS '|DangDangReading|')" ^https?:\/\/api\.dangdang\.com\/mapi\d\/mobile\/init data-type=text data="" status-code=200
 # dazhongpingqiu
@@ -138,13 +138,13 @@
 # douban
 #!REQUIREMENT "NOT ('|{{{exclude_apps}}}|' CONTAINS '|DouBan_remove_ads|')" ^https?:\/\/api\.douban\.com\/b.*\/common_ads\?.* data-type=text data="" status-code=200
 # didichuxing
-#!REQUIREMENT "NOT ('|{{{exclude_apps}}}|' CONTAINS '|DiDi_remove_ads|') AND NOT ('|{{{exclude_apps}}}|' CONTAINS '|DiDiChuxing|')" https?://res\.xiaojukeji\.com\/resapi\/activity\/mget data-type=text data="" status-code=200
+#!REQUIREMENT "NOT ('|{{{exclude_apps}}}|' CONTAINS '|DiDiChuxing|') AND NOT ('|{{{exclude_apps}}}|' CONTAINS '|DiDi_remove_ads|')" https?://res\.xiaojukeji\.com\/resapi\/activity\/mget data-type=text data="" status-code=200
 # didichuxing
-#!REQUIREMENT "NOT ('|{{{exclude_apps}}}|' CONTAINS '|DiDi_remove_ads|') AND NOT ('|{{{exclude_apps}}}|' CONTAINS '|DiDiChuxing|')" https?:\/\/res\.xiaojukeji\.com\/resapi\/activity\/get(Ruled|Preload|PasMultiNotices) data-type=text data="" status-code=200
+#!REQUIREMENT "NOT ('|{{{exclude_apps}}}|' CONTAINS '|DiDiChuxing|') AND NOT ('|{{{exclude_apps}}}|' CONTAINS '|DiDi_remove_ads|')" https?:\/\/res\.xiaojukeji\.com\/resapi\/activity\/get(Ruled|Preload|PasMultiNotices) data-type=text data="" status-code=200
 # daoyu
-#!REQUIREMENT "NOT ('|{{{exclude_apps}}}|' CONTAINS '|Douyu_remove_ads|') AND NOT ('|{{{exclude_apps}}}|' CONTAINS '|DouyuLive|') AND NOT ('|{{{exclude_apps}}}|' CONTAINS '|ShengQuGames|')" ^https?:\/\/daoyu\.sdo\.com\/api\/userCommon\/getAppStartAd data-type=text data="" status-code=200
+#!REQUIREMENT "NOT ('|{{{exclude_apps}}}|' CONTAINS '|DouyuLive|') AND NOT ('|{{{exclude_apps}}}|' CONTAINS '|Douyu_remove_ads|') AND NOT ('|{{{exclude_apps}}}|' CONTAINS '|ShengQuGames|')" ^https?:\/\/daoyu\.sdo\.com\/api\/userCommon\/getAppStartAd data-type=text data="" status-code=200
 # douyu
-#!REQUIREMENT "NOT ('|{{{exclude_apps}}}|' CONTAINS '|Douyu_remove_ads|') AND NOT ('|{{{exclude_apps}}}|' CONTAINS '|DouyuLive|')" ^https?:\/\/rtbapi\.douyucdn\.cn\/japi\/sign\/app\/getinfo data-type=text data="" status-code=200
+#!REQUIREMENT "NOT ('|{{{exclude_apps}}}|' CONTAINS '|DouyuLive|') AND NOT ('|{{{exclude_apps}}}|' CONTAINS '|Douyu_remove_ads|')" ^https?:\/\/rtbapi\.douyucdn\.cn\/japi\/sign\/app\/getinfo data-type=text data="" status-code=200
 # dewu
 #!REQUIREMENT "NOT ('|{{{exclude_apps}}}|' CONTAINS '|Dewu_remove_ads|')" ^https:\/\/app\.dewu\.com\/api\/v1\/app\/advertisement\/ data-type=text data="" status-code=200
 # donghuafeng
@@ -206,13 +206,13 @@
 # fandengdushu
 #!REQUIREMENT "NOT ('|{{{exclude_apps}}}|' CONTAINS '|FanDengReading|')" ^https?:\/\/gateway-api\.dushu365\.com\/chief-orch\/config\/config\/v100\/appConfig data-type=text data="" status-code=200
 # feizhu
-^https:\/\/acs\.m\.taobao\.com\/gw\/mtop\.fliggy\.crm\.screen\.allresource data-type=text data="" status-code=200
+#!REQUIREMENT "NOT ('|{{{exclude_apps}}}|' CONTAINS '|Fliggy|') AND NOT ('|{{{exclude_apps}}}|' CONTAINS '|TaobaoTravel_remove_ads|')" ^https:\/\/acs\.m\.taobao\.com\/gw\/mtop\.fliggy\.crm\.screen\.allresource data-type=text data="" status-code=200
 # feizhu
-^https:\/\/acs\.m\.taobao\.com\/gw\/mtop\.fliggy\.crm\.screen\.availablesplashstrategies data-type=text data="" status-code=200
+#!REQUIREMENT "NOT ('|{{{exclude_apps}}}|' CONTAINS '|Fliggy|') AND NOT ('|{{{exclude_apps}}}|' CONTAINS '|TaobaoTravel_remove_ads|')" ^https:\/\/acs\.m\.taobao\.com\/gw\/mtop\.fliggy\.crm\.screen\.availablesplashstrategies data-type=text data="" status-code=200
 # feikechaguan
-#!REQUIREMENT "NOT ('|{{{exclude_apps}}}|' CONTAINS '|FeiKeChaGuan|')" ^https?:\/\/.*flyert.*\/api\/mobile\/index\.php\?module=advis data-type=text data="" status-code=200
+#!REQUIREMENT "NOT ('|{{{exclude_apps}}}|' CONTAINS '|FeiKeChaGuan|') AND NOT ('|{{{exclude_apps}}}|' CONTAINS '|FlyerTea_remove_ads|')" ^https?:\/\/.*flyert.*\/api\/mobile\/index\.php\?module=advis data-type=text data="" status-code=200
 # feikechaguan
-#!REQUIREMENT "NOT ('|{{{exclude_apps}}}|' CONTAINS '|FeiKeChaGuan|')" ^https?:\/\/.*flyert.*\/source\/plugin\/mobile\/mobile\.php\?module=advis data-type=text data="" status-code=200
+#!REQUIREMENT "NOT ('|{{{exclude_apps}}}|' CONTAINS '|FeiKeChaGuan|') AND NOT ('|{{{exclude_apps}}}|' CONTAINS '|FlyerTea_remove_ads|')" ^https?:\/\/.*flyert.*\/source\/plugin\/mobile\/mobile\.php\?module=advis data-type=text data="" status-code=200
 # fengyunxing
 ^https?:\/\/carapp\.gtmc\.com\.cn\/api\/appgtmc\/homePage\/HomePageAction\/queryHomePageImg\.json data-type=text data="" status-code=200
 # feimaoguanjia
@@ -280,7 +280,7 @@
 # hefengtianqi
 ^https?:\/\/hfapp-service\.qweather\.net\/.*\/ad\/ data-type=text data="" status-code=200
 # haoqing
-#!REQUIREMENT "NOT ('|{{{exclude_apps}}}|' CONTAINS '|YunmaiScale_remove_ads|') AND NOT ('|{{{exclude_apps}}}|' CONTAINS '|YunMai|')" ^https?:\/\/restapi\.iyunmai\.com\/ad-api\/ data-type=text data="" status-code=200
+#!REQUIREMENT "NOT ('|{{{exclude_apps}}}|' CONTAINS '|YunMai|') AND NOT ('|{{{exclude_apps}}}|' CONTAINS '|YunmaiScale_remove_ads|')" ^https?:\/\/restapi\.iyunmai\.com\/ad-api\/ data-type=text data="" status-code=200
 # huaerjiejianwen
 #!REQUIREMENT "NOT ('|{{{exclude_apps}}}|' CONTAINS '|FinanceNews_remove_ads|')" ^https?:\/\/api-one-wscn\.awtmt\.com\/apiv\d\/advertising\/ads data-type=text data="" status-code=200
 # hanxiaoquan
@@ -304,7 +304,7 @@
 # jingdong[invalid]
 #!REQUIREMENT "NOT ('|{{{exclude_apps}}}|' CONTAINS '|JD_remove_ads|')" ^https?:\/\/api\.m\.jd\.com\/client\.action\?functionId=(start|queryMaterialAdverts) data-type=text data="" status-code=200
 # jingdong[invalid]
-#!REQUIREMENT "NOT ('|{{{exclude_apps}}}|' CONTAINS '|JDFinance|')" ^https?:\/\/(bdsp-x|dsp-x)\.jd\.com\/adx\/ data-type=text data="" status-code=200
+#!REQUIREMENT "NOT ('|{{{exclude_apps}}}|' CONTAINS '|JDFinance|') AND NOT ('|{{{exclude_apps}}}|' CONTAINS '|JD_remove_ads|')" ^https?:\/\/(bdsp-x|dsp-x)\.jd\.com\/adx\/ data-type=text data="" status-code=200
 # jingdongjinrong
 #!REQUIREMENT "NOT ('|{{{exclude_apps}}}|' CONTAINS '|JDFinance|')" ^https?:\/\/ms\.jr\.jd\.com\/gw\/generic\/aladdin\/(new)?na\/m\/getLoadingPicture data-type=text data="" status-code=200
 # jingdongyun
@@ -346,13 +346,13 @@
 # kfc
 #!REQUIREMENT "NOT ('|{{{exclude_apps}}}|' CONTAINS '|KFC|')" https://dynamicad.kfc.com.cn/api/app5/homepage/ai/popup data-type=text data="" status-code=200
 # kuaikan
-#!REQUIREMENT "NOT ('|{{{exclude_apps}}}|' CONTAINS '|KuaiKanComic_remove_ads|') AND NOT ('|{{{exclude_apps}}}|' CONTAINS '|KuaiKan|')" ^https?:\/\/api.kkmh.com\/v\d\/(ad|advertisement)\/ data-type=text data="" status-code=200
+#!REQUIREMENT "NOT ('|{{{exclude_apps}}}|' CONTAINS '|KuaiKan|') AND NOT ('|{{{exclude_apps}}}|' CONTAINS '|KuaiKanComic_remove_ads|')" ^https?:\/\/api.kkmh.com\/v\d\/(ad|advertisement)\/ data-type=text data="" status-code=200
 # ku'an
 #!REQUIREMENT "NOT ('|{{{exclude_apps}}}|' CONTAINS '|CoolApk_remove_ads|')" ^https?:\/\/api\.coolapk\.com\/v6\/search\?.*type=hotSearch data-type=text data="{}" header="Content-Type:application/json" status-code=200
 # kantianxia
-#!REQUIREMENT "NOT ('|{{{exclude_apps}}}|' CONTAINS '|KanTianXia|')" https://open3.vistastory.com/v3/api/index/loading_ad data-type=text data="" status-code=200
+#!REQUIREMENT "NOT ('|{{{exclude_apps}}}|' CONTAINS '|KanTianXia|') AND NOT ('|{{{exclude_apps}}}|' CONTAINS '|VistaKanTianXia|')" https://open3.vistastory.com/v3/api/index/loading_ad data-type=text data="" status-code=200
 # kantianxia
-#!REQUIREMENT "NOT ('|{{{exclude_apps}}}|' CONTAINS '|KanTianXia|')" https://open3.vistastory.com/v3/api.*get_popup data-type=text data="" status-code=200
+#!REQUIREMENT "NOT ('|{{{exclude_apps}}}|' CONTAINS '|KanTianXia|') AND NOT ('|{{{exclude_apps}}}|' CONTAINS '|VistaKanTianXia|')" https://open3.vistastory.com/v3/api.*get_popup data-type=text data="" status-code=200
 # kudi
 ^https?:\/\/gateway\.abite\.com\/cotti-capi\/customer\/position\/list\?code=cotti-launch-window data-type=text data="" status-code=200
 # kudi
@@ -478,7 +478,7 @@
 # makeshuiyinxiangji
 #!REQUIREMENT "NOT ('|{{{exclude_apps}}}|' CONTAINS '|marki_remove_ads|')" ^https?:\/\/marki\.markiapp\.com\/mkg\/Advertising data-type=text data="" status-code=200
 # maidanba
-#!REQUIREMENT "NOT ('|{{{exclude_apps}}}|' CONTAINS '|WexinMiniPrograms_Remove_ads|')" ^https?:\/\/creditcardapp\.bankcomm\.com\/mappweb.*(Advert|Ads).do data-type=text data="" status-code=200
+#!REQUIREMENT "NOT ('|{{{exclude_apps}}}|' CONTAINS '|MaiDanBa|')" ^https?:\/\/creditcardapp\.bankcomm\.com\/mappweb.*(Advert|Ads).do data-type=text data="" status-code=200
 # meilixiuxing
 #!REQUIREMENT "NOT ('|{{{exclude_apps}}}|' CONTAINS '|Meizhixiuxing_remove_ads|')" ^https?:\/\/api\.bevol\.com\/appmain\/app\/home\/launch data-type=text data="" status-code=200
 # nanfanghangkong
@@ -498,7 +498,7 @@
 # ocleancare*
 ^https?:\/\/careapi\.oclean\.com\/mall\/v\d\/Temporary\/SafetyGetStartAdvert data-type=text data="" status-code=200
 # pinduoduo
-#!REQUIREMENT "NOT ('|{{{exclude_apps}}}|' CONTAINS '|Remove_ads_by_keli|')" ^https?:\/\/api\.(pinduoduo|yangkeduo)\.com\/api\/cappuccino\/splash data-type=text data="" status-code=200
+#!REQUIREMENT "NOT ('|{{{exclude_apps}}}|' CONTAINS '|PinDuoDuo_remove_ads|')" ^https?:\/\/api\.(pinduoduo|yangkeduo)\.com\/api\/cappuccino\/splash data-type=text data="" status-code=200
 # PiaoGen
 #!REQUIREMENT "NOT ('|{{{exclude_apps}}}|' CONTAINS '|PiaoGen|')" ^https?:\/\/pss\.txffp\.com\/piaogen\/images\/launchScreen/ data-type=text data="" status-code=200
 # pengpainews
@@ -652,7 +652,7 @@
 # WangYiYanXuan
 #!REQUIREMENT "NOT ('|{{{exclude_apps}}}|' CONTAINS '|NetEaseYanxuan|')" https://support.you.163.com/appversync/check.do data-type=text data="" status-code=200
 # WangYiYanXuan
-#!REQUIREMENT "NOT ('|{{{exclude_apps}}}|' CONTAINS '|JDFinance|')" ^https?:\/\/support\.you\.163\.com\/xhr\/boot\/getBootMedia\.json data-type=text data="" status-code=200
+#!REQUIREMENT "NOT ('|{{{exclude_apps}}}|' CONTAINS '|NetEaseYanxuan|')" ^https?:\/\/support\.you\.163\.com\/xhr\/boot\/getBootMedia\.json data-type=text data="" status-code=200
 # WangYiYanXuan
 #!REQUIREMENT "NOT ('|{{{exclude_apps}}}|' CONTAINS '|NetEaseYanxuan|')" ^https?:\/\/m\.you\.163\.com\/activity\/popWindow data-type=text data="" status-code=200
 # WangYiYanXuan
@@ -836,13 +836,13 @@ https?:\/\/m\.sd\.10086\.cn\/zapi\/app_common\/homeWelcome\/welcome.do data-type
 # zhuanzhuan
 #!REQUIREMENT "NOT ('|{{{exclude_apps}}}|' CONTAINS '|ZhuanZhuan_remove_ads|')" ^https?:\/\/app\.zhuanzhuan\.com\/zzx\/transfer\/getConfigInfo data-type=text data="" status-code=200
 # zhiboba
-#!REQUIREMENT "NOT ('|{{{exclude_apps}}}|' CONTAINS '|Zhibo8_remove_ads|') AND NOT ('|{{{exclude_apps}}}|' CONTAINS '|QiuMiBao|')" ^https?:\/\/a\.qiumibao\.com\/activities\/config\.php$ data-type=text data="" status-code=200
+#!REQUIREMENT "NOT ('|{{{exclude_apps}}}|' CONTAINS '|QiuMiBao|') AND NOT ('|{{{exclude_apps}}}|' CONTAINS '|Zhibo8_remove_ads|')" ^https?:\/\/a\.qiumibao\.com\/activities\/config\.php$ data-type=text data="" status-code=200
 # zhiboba
-#!REQUIREMENT "NOT ('|{{{exclude_apps}}}|' CONTAINS '|Zhibo8_remove_ads|') AND NOT ('|{{{exclude_apps}}}|' CONTAINS '|QiuMiBao|')" ^https?:\/\/a\.qiumibao\.com\/ios\/config\/\?version_code= data-type=text data="" status-code=200
+#!REQUIREMENT "NOT ('|{{{exclude_apps}}}|' CONTAINS '|QiuMiBao|') AND NOT ('|{{{exclude_apps}}}|' CONTAINS '|Zhibo8_remove_ads|')" ^https?:\/\/a\.qiumibao\.com\/ios\/config\/\?version_code= data-type=text data="" status-code=200
 # zuoyebang
 #!REQUIREMENT "NOT ('|{{{exclude_apps}}}|' CONTAINS '|ZuoYeBang|')" ^https?:\/\/syh\.zybang\.com\/com\/adx\/ data-type=text data="" status-code=200
 # ZuiYou
-#!REQUIREMENT "NOT ('|{{{exclude_apps}}}|' CONTAINS '|PiPiGaoXiao|')" ^https?:\/\/adapi\.izuiyou\.com\/ data-type=text data="" status-code=200
+#!REQUIREMENT "NOT ('|{{{exclude_apps}}}|' CONTAINS '|ZuiYou_remove_ads|')" ^https?:\/\/adapi\.izuiyou\.com\/ data-type=text data="" status-code=200
 # ZuiYou
 #!REQUIREMENT "NOT ('|{{{exclude_apps}}}|' CONTAINS '|ZuiYou_remove_ads|')" ^https?:\/\/api\.izuiyou\.com\/ad\/ data-type=text data="" status-code=200
 # zhuishushenqi
@@ -925,10 +925,10 @@ qx-5fbb5e7f-78 = type=http-response, pattern=^https?:\/\/.*(xbwpys|ahhhhfs)\.com
 #!REQUIREMENT "NOT ('|{{{exclude_apps}}}|' CONTAINS '|KanDongFang|')" qx-5fbb5e7f-122 = type=http-response, pattern=^https?:\/\/bp-api\.bestv\.com\.cn\/cms\/api\/audit\/home\/getCommonMixData, script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/adapted/1e9c5d03252a4c45.js, requires-body=true, max-size=-1, timeout=60
 # caixin
 # QX action: script-response-body
-#!REQUIREMENT "NOT ('|{{{exclude_apps}}}|' CONTAINS '|CaiXin|')" qx-5fbb5e7f-149 = type=http-response, pattern=^https?:\/\/gg\.caixin\.com\/s\?z=caixin&op=1&c=3362, script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/adapted/b02f31dc85f4fe61.js, requires-body=true, max-size=-1, timeout=60
+#!REQUIREMENT "NOT ('|{{{exclude_apps}}}|' CONTAINS '|CaiXin|') AND NOT ('|{{{exclude_apps}}}|' CONTAINS '|CaixinMedia_remove_ads|')" qx-5fbb5e7f-149 = type=http-response, pattern=^https?:\/\/gg\.caixin\.com\/s\?z=caixin&op=1&c=3362, script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/adapted/b02f31dc85f4fe61.js, requires-body=true, max-size=-1, timeout=60
 # feikechaguan
 # QX action: script-response-body
-#!REQUIREMENT "NOT ('|{{{exclude_apps}}}|' CONTAINS '|FeiKeChaGuan|')" qx-5fbb5e7f-246 = type=http-response, pattern=^https?:\/\/.*flyert.*\/source\/plugin\/mobile\/mobile\.php\?module=threadpost&.+?&page=1, script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/adapted/6f8292e083c77d6b.js, requires-body=true, max-size=-1, timeout=60
+#!REQUIREMENT "NOT ('|{{{exclude_apps}}}|' CONTAINS '|FeiKeChaGuan|') AND NOT ('|{{{exclude_apps}}}|' CONTAINS '|FlyerTea_remove_ads|')" qx-5fbb5e7f-246 = type=http-response, pattern=^https?:\/\/.*flyert.*\/source\/plugin\/mobile\/mobile\.php\?module=threadpost&.+?&page=1, script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/adapted/6f8292e083c77d6b.js, requires-body=true, max-size=-1, timeout=60
 # hanglvzongheng
 # QX action: script-response-header
 #!REQUIREMENT "NOT ('|{{{exclude_apps}}}|' CONTAINS '|Umetrip_remove_ads|')" qx-5fbb5e7f-303 = type=http-response, pattern=^https?:\/\/.*umetrip\.com\.cn\/gateway\/api\/umetrip\/native$, script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/adapted/2994373cf1434f33.js, timeout=60
@@ -988,7 +988,7 @@ qx-5fbb5e7f-687 = type=http-response, pattern=^https?:\/\/api\.shenyin\.name\/st
 # dingdongmaicai
 #!REQUIREMENT "NOT ('|{{{exclude_apps}}}|' CONTAINS '|DingdongMaicai_remove_ads|')" http-response ^https?:\/\/maicai\.api\.ddxq\.mobi\/advert\/getAd 'rt_time":\d{2}' 'rt_time":40'
 # feikechaguan
-#!REQUIREMENT "NOT ('|{{{exclude_apps}}}|' CONTAINS '|FeiKeChaGuan|')" http-response ^https?:\/\/.*flyert.*\/api\/mobile\/index\.php\?version=\d&mobile=yes&module=basicdata&type=forumlist 'adv' 'ddgksf2013'
+#!REQUIREMENT "NOT ('|{{{exclude_apps}}}|' CONTAINS '|FeiKeChaGuan|') AND NOT ('|{{{exclude_apps}}}|' CONTAINS '|FlyerTea_remove_ads|')" http-response ^https?:\/\/.*flyert.*\/api\/mobile\/index\.php\?version=\d&mobile=yes&module=basicdata&type=forumlist 'adv' 'ddgksf2013'
 # jingdonglite
 #!REQUIREMENT "NOT ('|{{{exclude_apps}}}|' CONTAINS '|JingXi|')" http-response ^https?:\/\/api\.m\.jd\.com\/client\.action\?functionId=lite_advertising 'jdLiteAdvertisingVO' 'ddgksf2013'
 # jingdonglite
@@ -1006,7 +1006,7 @@ http-response ^https?:\/\/careapi\.oclean\.com\/mall\/v\d\/User\/GetUserCenter '
 # shihuo
 #!REQUIREMENT "NOT ('|{{{exclude_apps}}}|' CONTAINS '|ShiHuo|')" http-response ^https?:\/\/sh-gateway\.shihuo\.cn\/v\d\/services\/sh-adapi\/home\/screen 'egin_time":"\d{4}' 'egin_time":"2099'
 # tianfutong
-#!REQUIREMENT "NOT ('|{{{exclude_apps}}}|' CONTAINS '|TianFuShiMinYun|')" http-response ^https?:\/\/tft-app\.cdtft\.cn\/gateway-customer\/tftapp\/tft-ams\/api\/appAd 'officialAdvertResultVo' 'ddgksf2013'
+#!REQUIREMENT "NOT ('|{{{exclude_apps}}}|' CONTAINS '|TianFuShiMinYun|') AND NOT ('|{{{exclude_apps}}}|' CONTAINS '|TianFuTong|')" http-response ^https?:\/\/tft-app\.cdtft\.cn\/gateway-customer\/tftapp\/tft-ams\/api\/appAd 'officialAdvertResultVo' 'ddgksf2013'
 # tianmaojingling
 http-response-jq ^https?:\/\/acs\.m\.taobao\.com\/gw\/mtop\.alibaba.*mytab '.data.model.children |= map(select(.name | contains("营销") | not))'
 # WeChat

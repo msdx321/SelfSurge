@@ -12,6 +12,10 @@
 # Adapted from Loon LPX to Surge module by SelfSurge.
 # Upstream LPX license: CC BY-NC-SA 4.0 https://creativecommons.org/licenses/by-nc-sa/4.0/
 
+[URL Rewrite]
+# 首页小广告 · fmz200 https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partY/YiKaoBang.sgmodule
+^https://api\.yikaobang\.com\.cn/client/main/homePageSmallAd(?:[/?]|$) _ reject
+
 [Map Local]
 (?i)^https:\/\/api\.yikaobang\.com\.cn\/index\.php\/client\/main\/ads\? data-type=text data="{}" header="Content-Type:application/json" status-code=200
 (?i)^https:\/\/api\.yikaobang\.com\.cn\/index\.php\/client\/Main\/startPage\? data-type=text data="{}" header="Content-Type:application/json" status-code=200

@@ -12,6 +12,10 @@
 # Adapted from Loon LPX to Surge module by SelfSurge.
 # Upstream LPX license: CC BY-NC-SA 4.0 https://creativecommons.org/licenses/by-nc-sa/4.0/
 
+[URL Rewrite]
+# 活动广告 · fmz200 https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partB/BaiduInputMethod.sgmodule
+^https://mime\.baidu\.com/v5/activity/advertisementnonrealtime(?:[/?]|$) _ reject
+
 [Map Local]
 (?i)^https?:\/\/mime\.baidu\.com\/v5\/start_screen_ads\/list data-type=text data="{}" header="Content-Type:application/json" status-code=200
 (?i)^https?:\/\/mime\.baidu\.com\/sapi\/v1\/lccorpus\/(applist|pannellist) data-type=text data="{}" header="Content-Type:application/json" status-code=200

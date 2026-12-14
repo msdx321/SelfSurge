@@ -9,7 +9,7 @@ from urllib.parse import quote, urlsplit
 
 from converters.adapters import ADAPTERS, adapt_loon_script, adapted_url
 from converters.quantumult import adapt_script
-from converters.scripts import REPLACE_BODY
+from converters.scripts import REPLACE_BODY, native_body_rule
 from fetch import PUBLISHED_PREFIX, fetch_bytes, resource_urls
 from upstreams import Candidate, DOUYIN_ROOT
 
@@ -67,9 +67,14 @@ def _download_resource(url: str) -> tuple[str, bytes | None]:
 
 def preload(candidates: list[Candidate]) -> dict[str, bytes | None]:
     """Loon script arguments depend on how the upstream script reads them."""
-    urls = {url for candidate in candidates
-            if candidate.format == "loon" and candidate.name != YOUTUBE_MODULE_NAME
-            for url in resource_urls(candidate.text) if url != REPLACE_BODY}
+    urls = set()
+    for candidate in candidates:
+        if candidate.format != "loon" or candidate.name == YOUTUBE_MODULE_NAME:
+            continue
+        for line in candidate.text.splitlines():
+            if REPLACE_BODY in line and native_body_rule(line.strip(), {}):
+                continue
+            urls.update(resource_urls(line))
     with concurrent.futures.ThreadPoolExecutor(max_workers=8) as executor:
         return dict(executor.map(_download_resource, sorted(urls)))
 

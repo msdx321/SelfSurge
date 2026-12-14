@@ -13,8 +13,9 @@
 # Upstream LPX license: CC BY-NC-SA 4.0 https://creativecommons.org/licenses/by-nc-sa/4.0/
 
 [URL Rewrite]
-# Additional endpoints from fmz200: https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partB/BaiduNetdisk.sgmodule
+# 网盘广告接口 · fmz200 https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partB/BaiduNetdisk.sgmodule
 ^https://pan\.baidu\.com/rest/\d\.\d/pcs/adx(?:[/?]|$) _ reject
+^https://pan\.baidu\.com/rest/2\.0/pcs/ad(?:[/?]|$) _ reject
 
 [Map Local]
 (?i)^https:\/\/pan\.baidu\.com\/api\/getconfig\? data-type=text data="{}" header="Content-Type:application/json" status-code=200

@@ -16,6 +16,9 @@
 DOMAIN, saad.ms.zhangyue.net, REJECT-DROP
 
 [Map Local]
+# 开屏与旧版广告 · fmz200 https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partZ/iReader.sgmodule
+^https://ih2\.ireader\.com/zyapi/self/screen/ad(?:[/?]|$) data-type=text data=" " status-code=200
+^https://ih2\.ireader\.com/zycl/api/ad/ data-type=text data=" " status-code=200
 (?i)^https:\/\/(webboot\.zhangyue\.com|ih2\.ireader\.com)\/zyapi\/bookstore\/ad\/ data-type=text data="{}" header="Content-Type:application/json" status-code=200
 (?i)^https:\/\/(webboot\.zhangyue\.com|ih2\.ireader\.com)\/bookstore\/ad\/ data-type=text data="{}" header="Content-Type:application/json" status-code=200
 (?i)^https:\/\/(webboot\.zhangyue\.com|ih2\.ireader\.com)\/zybk\/api\/pop\/index\? data-type=text data="{}" header="Content-Type:application/json" status-code=200

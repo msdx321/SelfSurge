@@ -13,12 +13,17 @@
 # Upstream LPX license: CC BY-NC-SA 4.0 https://creativecommons.org/licenses/by-nc-sa/4.0/
 
 [Map Local]
-(?i)^https:\/\/api\.xiaoyuzhoufm\.com\/v\d\/flash data-type=text data="{}" header="Content-Type:application/json" status-code=200
+# 开屏、搜索预设和每日推荐 · ddgksf2013 https://raw.githubusercontent.com/ddgksf2013/Rewrite/master/AdBlock/XiaoYuZhouAds.conf
+^https://api\.xiaoyuzhoufm\.com/v\d/flash-screen/list(?:[/?]|$) data-type=text data="" status-code=200
+^https://api\.xiaoyuzhoufm\.com/v\d/search/get-express(?:[/?]|$) data-type=text data="" status-code=200
+^https://api\.xiaoyuzhoufm\.com/v\d/search/get-preset(?:[/?]|$) data-type=text data="" status-code=200
+^https://api\.xiaoyuzhoufm\.com/v\d/category/list-daily-suggestion(?:[/?]|$) data-type=text data="" status-code=200
+
 (?i)^https:\/\/api\.xiaoyuzhoufm\.com\/v\d\/ai data-type=text data="{}" header="Content-Type:application/json" status-code=200
-(?i)^https:\/\/api\.xiaoyuzhoufm\.com\/v\d\/search\/get data-type=text data="{}" header="Content-Type:application/json" status-code=200
-(?i)^https?:\/\/api\.xiaoyuzhoufm\.com\/v\d\/category data-type=text data="{}" header="Content-Type:application/json" status-code=200
 
 [Body Rewrite]
+# 运营资源列表 · fmz200 https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partX/XiaoYuZhou.sgmodule
+http-response-jq ^https://api\.xiaoyuzhoufm\.com/v1/operation-resource/list(?:[/?]|$) '. as $original | try (if (.data | type) == "array" then .data = [] else . end) catch $original'
 http-response-jq (?i)^https:\/\/api\.xiaoyuzhoufm\.com\/v1\/discovery-feed\/list '.data |= map(select(.type != "DISCOVERY_HEADER" and .type != "DISCOVERY_BANNER"))'
 
 [MITM]

@@ -13,7 +13,7 @@
 # Upstream LPX license: CC BY-NC-SA 4.0 https://creativecommons.org/licenses/by-nc-sa/4.0/
 
 [Rule]
-# Additional endpoints from fmz200: https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partH/Hupu.sgmodule
+# 广告交易 · fmz200 https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partH/Hupu.sgmodule
 DOMAIN, adx.hupu.com, REJECT-DROP
 DOMAIN, adx-api.hupu.com, REJECT-DROP
 

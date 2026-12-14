@@ -13,7 +13,7 @@
 # Upstream LPX license: CC BY-NC-SA 4.0 https://creativecommons.org/licenses/by-nc-sa/4.0/
 
 [Rule]
-# Additional endpoints from fmz200: https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partY/Youku.sgmodule
+# 移动端广告 · fmz200 https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partY/Youku.sgmodule
 DOMAIN, ad.mobile.youku.com, REJECT-DROP
 DOMAIN, ad.api.3g.youku.com, REJECT-DROP
 DOMAIN, ad.api.mobile.youku.com, REJECT-DROP
@@ -26,9 +26,7 @@ DOMAIN, adx-open-service.youku.com, REJECT-DROP
 DOMAIN, yk-ssp.ad.youku.com, REJECT-DROP
 DOMAIN, cad.youku.com, REJECT-DROP
 DOMAIN, ykad-data.youku.com, REJECT-DROP
-DOMAIN, yk-ssp.ad.youku.com, REJECT-DROP
 DOMAIN, amdc.m.youku.com, REJECT-DROP
-DOMAIN, cad.youku.com, REJECT-DROP
 DOMAIN, nbsdk-baichuan.alicdn.com, REJECT-DROP
 DOMAIN, youku-crm-product.youku.com, REJECT-DROP
 DOMAIN, dr-danmu.youku.com, REJECT-DROP

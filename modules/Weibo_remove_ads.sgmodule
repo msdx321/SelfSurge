@@ -13,7 +13,7 @@
 # Upstream LPX license: CC BY-NC-SA 4.0 https://creativecommons.org/licenses/by-nc-sa/4.0/
 
 [Rule]
-# Additional endpoints from fmz200: https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partW/WeiBo.sgmodule
+# 广告素材、混合评论和详情评论 · fmz200 https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partW/WeiBo.sgmodule
 DOMAIN, ad.weibo.com, REJECT-DROP
 DOMAIN, adimg.vue.weibo.com, REJECT-DROP
 DOMAIN, adpinpai.video.weibocdn.com, REJECT-DROP
@@ -22,6 +22,8 @@ DOMAIN, huodong.weibo.cn, REJECT-DROP
 DOMAIN-SUFFIX, biz.weibo.com, REJECT-DROP
 
 [Map Local]
+# 广告预加载和签到页卡片 · ddgksf2013 https://raw.githubusercontent.com/ddgksf2013/Rewrite/master/AdBlock/WeiboAds.conf
+^https://api\.weibo\.cn/2/ad/preload(?:[/?]|$) data-type=text data="{}" header="Content-Type:application/json" status-code=200
 (?i)^https:\/\/api\.weibo\.cn\/2\/(?:ug\/checkin\/list|push\/daily|push\/info) data-type=text data="{}" header="Content-Type:application/json" status-code=200
 (?i)^https:\/\/api\.weibo\.cn\/2\/!\/live\/media_homelist\? data-type=text data="{}" header="Content-Type:application/json" status-code=200
 (?i)^https:\/\/api\.weibo\.cn\/2\/comments\/bullet_screens\? data-type=text data="{}" header="Content-Type:application/json" status-code=200
@@ -42,7 +44,12 @@ DOMAIN-SUFFIX, biz.weibo.com, REJECT-DROP
 (?i)^https:\/\/weibo\.com\/ttarticle\/x\/m\/aj\/(?:reward|uvead) data-type=text data="{}" header="Content-Type:application/json" status-code=200
 
 [Body Rewrite]
-http-response-jq (?i)^https:\/\/api\.weibo\.cn\/2\/groups\/allgroups\/v2\? 'if (.pageDatas? | type) == "array" then .pageDatas |= (map(select(.pageDataType? == "homeFeed" or .pageDataType? == "homeHot")) as $tabs | if ($tabs | map(.pageDataType) | sort) == ["homeFeed","homeHot"] then $tabs else . end) else . end'
+# 广告预加载和签到页卡片 · ddgksf2013 https://raw.githubusercontent.com/ddgksf2013/Rewrite/master/AdBlock/WeiboAds.conf
+http-response-jq ^https://api\.weibo\.cn/2/ug/checkin/stream(?:[/?]|$) '. as $original | try (if (.items | type) == "array" then .items |= map(select(if type == "object" then (.category != "card" or (.data.ad_state != 1 and .data.mblogtypename != "广告")) else true end)) else . end) catch $original'
+# 广告素材、混合评论和详情评论 · fmz200 https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partW/WeiBo.sgmodule
+http-response-jq ^https://api\.weibo\.cn/2/comments/mix_comments\? '. as $original | try (if (.datas | type) == "array" then .datas |= map(select(if type == "object" then (.adType != "广告") else true end)) else . end) catch $original'
+http-response-jq ^https://api\.weibo\.cn/2/statuses/container_detail_mix\? '. as $original | try (if (.items | type) == "array" then .items |= map(select(if type == "object" then ((.commentAdType | not) or .commentAdType == 0 or .commentAdType == "") else true end)) else . end) catch $original'
+http-response-jq (?i)^https:\/\/api\.weibo\.cn\/2\/groups\/allgroups\/v2\? 'if type == "object" and (.pageDatas | type) == "array" and all(.pageDatas[]; type == "object" and (.pageDataType | type) == "string") then .pageDatas |= (map(select(.pageDataType == "homeFeed" or .pageDataType == "homeHot")) as $tabs | if ($tabs | map(.pageDataType) | sort) == ["homeFeed","homeHot"] then $tabs else . end) else . end'
 
 [Script]
 移除首页推广 = type=http-response,pattern=(?i)^https:\/\/api\.weibo\.cn\/2\/(?:checkin\/show|client\/publisher_list|push\/active),script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/Weibo/Weibo_remove_ads.js,requires-body=true

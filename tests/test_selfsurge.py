@@ -105,6 +105,10 @@ class CatalogConversionTest(unittest.TestCase):
                 if manifest["selection"][name].get("alias_of", name) == WEIBO_MODULE_NAME:
                     # SelfSurge replaces the home tabs script with one jq rewrite.
                     source_jq_count += 1
+                parts = manifest["selection"][name].get("parts", [])
+                source_jq_count += sum(
+                    rule.startswith("http-response-jq ") for part in parts for rule in part["rules"]
+                )
                 converted_jq_count += len(
                     re.findall(
                         r"^http-(?:request|response)-jq ",
@@ -123,16 +127,12 @@ class CatalogConversionTest(unittest.TestCase):
                     source_proxy,
                     name,
                 )
-                supplement = manifest["selection"][name].get("supplement", {})
                 source_reject_count = sum(
-                    rule.endswith(", REJECT-DROP") for rule in supplement.get("rules", [])
-                ) + len(
-                    re.findall(
-                        r"^[^#\n]+,\s*REJECT(?:-DROP)?(?:\s*(?:,|//|$))",
-                        source,
-                        re.MULTILINE,
-                    )
-                )
+                    rule.endswith(", REJECT-DROP") for part in parts for rule in part["rules"]
+                ) + len({
+                    line.strip() for line in source.splitlines()
+                    if re.search(r"^[^#]+,\s*REJECT(?:-DROP)?(?:\s*(?:,|//|$))", line)
+                })
                 self.assertEqual(
                     len(
                         re.findall(

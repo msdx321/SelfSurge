@@ -13,9 +13,8 @@
 # License: GPL-3.0; see resources/licenses/fmz200-wool_scripts-LICENSE.
 #############################################
 
-
 [Rule]
-# Additional endpoints from Kelee: https://kelee.one/Tool/Loon/Lpx/SnailSleep_remove_ads.lpx
+# 专用广告服务 · Kelee https://kelee.one/Tool/Loon/Lpx/SnailSleep_remove_ads.lpx
 DOMAIN, ad.snailsleep.net, REJECT-DROP
 
 [URL Rewrite]

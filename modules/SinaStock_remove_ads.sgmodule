@@ -15,7 +15,6 @@
 [Map Local]
 (?i)^https:\/\/news\.cj\.sina\.cn\/search\/tips\? data-type=text data="{}" header="Content-Type:application/json" status-code=200
 (?i)^https:\/\/search\.cj\.sina\.cn\/stock\/get_index_new\? data-type=text data="{}" header="Content-Type:application/json" status-code=200
-(?i)^https:\/\/news\.cj\.sina\.cn\/search\/tips\? data-type=text data="{}" header="Content-Type:application/json" status-code=200
 (?i)^https:\/\/recommend\.cj\.sina\.cn\/app\/v2\/search\/discovery$ data-type=text data="{}" header="Content-Type:application/json" status-code=200
 (?i)^https:\/\/quotes\.sina\.com\.cn\/cn\/api\/openapi\.php\/PriceChangeService\.getSearchList\? data-type=text data="{}" header="Content-Type:application/json" status-code=200
 

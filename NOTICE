@@ -9,15 +9,15 @@ when the original application icon could not be verified, or for multi-app tools
 These are added to both Surge module metadata and the web catalog during
 generation. Icon artwork and trademarks remain with their respective owners.
 
-Selection matches app editions by their names and reviewed aliases. The
-decisions in curation.py take priority over the fallback ranking by active
-script, rewrite and domain coverage. sources.json records the primary source
-and any additional endpoints, including the donor URL and source checksum.
-Only reviewed, still-present ad hosts or paths may supplement a module.
-No donor script or new MITM hostname is imported by this step. Domain-only
-fragments can supply endpoints without becoming standalone modules. Retired
-plugins are excluded. Older addresses remain available, including variants
-that keep their original set of intercepted hosts.
+Rules are reviewed per application and feature in curation.py. The generator
+matches editions by name and known aliases, and checks each added endpoint
+against its upstream action. Overlapping handlers can be replaced by a narrower
+match or by a field-level response rewrite. sources.json records the files,
+checksums, adopted rules, replaced matches, and any reference scripts.
+The integration step does not install additional scripts or extend the set
+of MITM hosts. Domain lists can contribute rules to existing modules. The
+published filename is independent of the selected implementation. Older
+addresses remain available, including editions that retain their own rules.
 
 Kelee modules are adaptations of Loon templates from https://hub.kelee.one/
 and retain supplied author metadata and source URLs. SelfSurge translates
@@ -66,9 +66,9 @@ TestFlight/membership tweaks are excluded. Upstream terms and attribution
 remain applicable; SelfSurge does not relicense these sources.
 
 Files under scripts/ and resources/ are unmodified mirrors except for
-scripts/adapted/: these retain upstream scripts inside a small adapter for
-Quantumult X status strings and mock responses. sources.json records the
-transformation and both original and adapted checksums. Copyright and license
+scripts/adapted/. These adapters translate Quantumult X status strings
+and mock responses or supply Loon arguments and panel APIs in Surge.
+sources.json records each transformation and both checksums. Copyright and license
 terms remain with the respective upstream authors.
 
 Script-Hub was studied as a behavioral reference. Its GPL-3.0 source code was

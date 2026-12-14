@@ -52,7 +52,6 @@ DOMAIN-SUFFIX, appsad.cn, REJECT-DROP
 DOMAIN-SUFFIX, beizi.biz, REJECT-DROP
 DOMAIN-SUFFIX, ad-scope.com.cn, REJECT-DROP
 DOMAIN-SUFFIX, adn-plus.com.cn, REJECT-DROP
-DOMAIN-SUFFIX, beizi.biz, REJECT-DROP
 DOMAIN-SUFFIX, adhub.com.cn, REJECT-DROP
 DOMAIN-SUFFIX, adnplus.com.cn, REJECT-DROP
 DOMAIN-SUFFIX, adscope.com.cn, REJECT-DROP
@@ -91,7 +90,6 @@ DOMAIN, mobads.baidu.com, REJECT-DROP
 DOMAIN, nadvideo2.baidu.com, REJECT-DROP
 DOMAIN, wn.pos.baidu.com, REJECT-DROP
 DOMAIN, miniapp-ad.cdn.bcebos.com, REJECT-DROP
-DOMAIN, mobads-pre-config.cdn.bcebos.com, REJECT-DROP
 DOMAIN, hm.baidu.com, REJECT-DROP
 DOMAIN, dlswbr.baidu.com, REJECT-DROP
 DOMAIN, miao.baidu.com, REJECT-DROP
@@ -120,7 +118,6 @@ DOMAIN, tmeadcomm.y.qq.com, REJECT-DROP
 DOMAIN, tpns.qq.com, REJECT-DROP
 DOMAIN, wup.imtt.qq.com, REJECT-DROP
 DOMAIN, tpstelemetry.tencent.com, REJECT-DROP
-DOMAIN, otheve.beacon.qq.com, REJECT-DROP
 DOMAIN, stat.y.qq.com, REJECT-DROP
 DOMAIN, stat6.y.qq.com, REJECT-DROP
 DOMAIN, oth.str.mdt.qq.com, REJECT-DROP
@@ -171,7 +168,6 @@ DOMAIN-SUFFIX, rhinokeen.com, REJECT-DROP
 DOMAIN-SUFFIX, lydaas.com, REJECT-DROP
 DOMAIN-SUFFIX, xixikf.com, REJECT-DROP
 DOMAIN-SUFFIX, wrating.com, REJECT-DROP
-DOMAIN-SUFFIX, puata.info, REJECT-DROP
 DOMAIN-SUFFIX, mobmore.com, REJECT-DROP
 DOMAIN-SUFFIX, um0.cn, REJECT-DROP
 DOMAIN-SUFFIX, umv0.com, REJECT-DROP
@@ -180,16 +176,11 @@ DOMAIN-SUFFIX, eshiqi.com, REJECT-DROP
 DOMAIN-SUFFIX, umv5.com, REJECT-DROP
 DOMAIN-SUFFIX, dratio.com, REJECT-DROP
 DOMAIN-SUFFIX, umtrack0.com, REJECT-DROP
-DOMAIN-SUFFIX, uyunad.com, REJECT-DROP
 DOMAIN-SUFFIX, whalecloud.com, REJECT-DROP
 DOMAIN-SUFFIX, umtrack2.com, REJECT-DROP
 DOMAIN-SUFFIX, umengcloud.com, REJECT-DROP
-DOMAIN-SUFFIX, umeng.com, REJECT-DROP
-DOMAIN-SUFFIX, umtrack.com, REJECT-DROP
 DOMAIN-SUFFIX, um1.cn, REJECT-DROP
-DOMAIN-SUFFIX, umsns.com, REJECT-DROP
 DOMAIN-SUFFIX, adfunlink.com, REJECT-DROP
-DOMAIN-SUFFIX, tianmu.mobi, REJECT-DROP
 DOMAIN-SUFFIX, ubixioe.com, REJECT-DROP
 DOMAIN, ossgw.alicdn.com, REJECT-DROP
 DOMAIN, ems.youku.com, REJECT-DROP
@@ -220,7 +211,6 @@ DOMAIN, arms-retcode.aliyuncs.com, REJECT-DROP
 DOMAIN-SUFFIX, iytcdn.com, REJECT-DROP
 DOMAIN, huichuan.sm.cn, REJECT-DROP
 DOMAIN, huichuan-mc.sm.cn, REJECT-DROP
-DOMAIN, api.sm.cn, REJECT-DROP
 DOMAIN, nex.163.com, REJECT-DROP
 DOMAIN, iad.g.163.com, REJECT-DROP
 DOMAIN, gorgon.youdao.com, REJECT-DROP
@@ -255,10 +245,7 @@ DOMAIN-SUFFIX, lnk0.com, REJECT-DROP
 DOMAIN-SUFFIX, bridgeoos.com, REJECT-DROP
 DOMAIN-SUFFIX, anythinktech.com, REJECT-DROP
 DOMAIN-SUFFIX, birdgesdk.com, REJECT-DROP
-DOMAIN-SUFFIX, toponadss.com, REJECT-DROP
-DOMAIN-SUFFIX, bridgeoos.com, REJECT-DROP
 DOMAIN-SUFFIX, anyrtb.com, REJECT-DROP
-DOMAIN-SUFFIX, anythinktech.com, REJECT-DROP
 DOMAIN-SUFFIX, combocn.com, REJECT-DROP
 DOMAIN-SUFFIX, beanxin.com, REJECT-DROP
 DOMAIN-SUFFIX, letway.cn, REJECT-DROP
@@ -286,11 +273,9 @@ DOMAIN-SUFFIX, doubleclick-cn.net, REJECT-DROP
 DOMAIN-SUFFIX, googlesyndication.com, REJECT-DROP
 DOMAIN-SUFFIX, googlesyndication-cn.com, REJECT-DROP
 DOMAIN-SUFFIX, xinduoad.com, REJECT-DROP
-DOMAIN-SUFFIX, kuaiyiad.com, REJECT-DROP
 DOMAIN, statis.miwuad.com, REJECT-DROP
 DOMAIN-SUFFIX, sigmob.cn, REJECT-DROP
 DOMAIN-SUFFIX, richmob.cn, REJECT-DROP
-DOMAIN-SUFFIX, 66mobi.com, REJECT-DROP
 DOMAIN, ad.shunchangzhixing.com, REJECT-DROP
 DOMAIN, redirect.shunchangzhixing.com, REJECT-DROP
 DOMAIN, api.touch-moblie.com, REJECT-DROP
@@ -301,7 +286,6 @@ DOMAIN-SUFFIX, domob.cn, REJECT-DROP
 DOMAIN-SUFFIX, adwangmai.com, REJECT-DROP
 DOMAIN-SUFFIX, bxsnews.com, REJECT-DROP
 DOMAIN-SUFFIX, ranfenghd.com, REJECT-DROP
-DOMAIN-SUFFIX, miaozhen.com, REJECT-DROP
 DOMAIN-SUFFIX, qchannel01.cn, REJECT-DROP
 DOMAIN-SUFFIX, ad.xelements.cn, REJECT-DROP
 DOMAIN-SUFFIX, adsrvr.cn, REJECT-DROP

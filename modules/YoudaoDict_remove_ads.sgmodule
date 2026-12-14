@@ -16,6 +16,8 @@
 DOMAIN, ad-sdk-config.youdao.com, REJECT-DROP
 
 [Map Local]
+# 优惠券推广 · fmz200 https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partW/NetEaseYoudaoDictionary.sgmodule
+^https://dict\.youdao\.com/vip/activity/couponinfo(?:[/?]|$) data-type=text data="{}" header="Content-Type:application/json" status-code=200
 (?i)^https:\/\/dict\.youdao\.com\/vip\/activity\/startup\/ data-type=text data="{}" header="Content-Type:application/json" status-code=200
 (?i)^https:\/\/dict\.youdao\.com\/vip\/activity\/retention\/configs\? data-type=text data="{}" header="Content-Type:application/json" status-code=200
 (?i)^https:\/\/dict\.youdao\.com\/vip\/activity\/retention\/match\? data-type=text data="{}" header="Content-Type:application/json" status-code=200

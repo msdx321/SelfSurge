@@ -12,6 +12,10 @@
 # Adapted from Loon LPX to Surge module by SelfSurge.
 # Upstream LPX license: CC BY-NC-SA 4.0 https://creativecommons.org/licenses/by-nc-sa/4.0/
 
+[URL Rewrite]
+# 开屏广告 · fmz200 https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partP/Pinduoduo.sgmodule
+^https://api\.pinduoduo\.com/api/cappuccino/splash(?:[/?]|$) _ reject
+
 [Rule]
 AND, ((URL-REGEX, "^http:\/\/((25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.){3}(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\/d(\d)?"), (USER-AGENT, "*com.xunmeng.pinduoduo*")), REJECT-DROP
 AND, ((URL-REGEX, "^http:\/\/\[[0-9a-fA-F:]+\]\/d(\d)?\?"), (USER-AGENT, "*com.xunmeng.pinduoduo*")), REJECT-DROP
@@ -19,7 +23,6 @@ AND, ((DOMAIN, api.pinduoduo.com), (PROTOCOL, QUIC)), REJECT-DROP
 DOMAIN, titan.pinduoduo.com, REJECT-DROP
 DOMAIN, xg.pinduoduo.com, REJECT-DROP
 DOMAIN, cdl-1.pddpic.com, REJECT-DROP
-DOMAIN, titan.pinduoduo.com, REJECT-DROP
 DOMAIN, cdl-p2.pddpic.com, REJECT-DROP
 DOMAIN, cd-1.pddpic.com, REJECT-DROP
 DOMAIN, apm.pinduoduo.com, REJECT-DROP

@@ -28,6 +28,8 @@
 # Surge 参数 PRCN：默认 false，可选 false | true，[隐藏首页]你的专属歌单
 
 [Rule]
+# 云音乐广告图片 · fmz200 https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partW/NetEase.sgmodule
+DOMAIN, admusicpic.music.126.net, REJECT-DROP
 DOMAIN, iadmat.nosdn.127.net, REJECT-DROP
 DOMAIN, iadmatapk.nosdn.127.net, REJECT-DROP
 DOMAIN, iadmusicmat.music.126.net, REJECT-DROP

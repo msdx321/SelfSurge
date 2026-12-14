@@ -12,8 +12,16 @@
 # Adapted from Loon LPX to Surge module by SelfSurge.
 # Upstream LPX license: CC BY-NC-SA 4.0 https://creativecommons.org/licenses/by-nc-sa/4.0/
 
+[URL Rewrite]
+# 旧版开屏和广告归因 · ddgksf2013 https://raw.githubusercontent.com/ddgksf2013/Rewrite/master/AdBlock/AmapAds.conf
+^https://m5\.amap\.com/ws/asa/ads_attribution(?:[/?]|$) _ reject
+
+[Rule]
+# 独立广告素材服务 · fmz200 https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partG/AutoNavi.sgmodule
+DOMAIN, optimus-ads.amap.com, REJECT-DROP
+
 [Map Local]
-# Additional endpoints from ddgksf2013: https://raw.githubusercontent.com/ddgksf2013/Rewrite/master/AdBlock/AmapAds.conf
+# 旧版开屏和广告归因 · ddgksf2013 https://raw.githubusercontent.com/ddgksf2013/Rewrite/master/AdBlock/AmapAds.conf
 ^https://m5\.amap\.com/ws/aos/alimama/splash_screen(?:[/?]|$) data-type=text data="" status-code=200
 (?i)^https:\/\/m5\.amap\.com\/ws\/valueadded\/alimama\/splash_screen\? data-type=text data="{}" header="Content-Type:application/json" status-code=200
 (?i)^https:\/\/m5\.amap\.com\/ws\/faas\/amap-navigation\/main-page-assets\? data-type=text data="{}" header="Content-Type:application/json" status-code=200

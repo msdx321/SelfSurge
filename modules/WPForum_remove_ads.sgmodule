@@ -12,6 +12,10 @@
 # Adapted from Loon LPX to Surge module by SelfSurge.
 # Upstream LPX license: CC BY-NC-SA 4.0 https://creativecommons.org/licenses/by-nc-sa/4.0/
 
+[URL Rewrite]
+# 消息中心广告 · fmz200 https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partW/WeiPhone.sgmodule
+^https://api\.wfdata\.club/v\d/yesfeng/infoCenterAd(?:[/?]|$) _ reject
+
 [Map Local]
 (?i)^https:\/\/api\.wfdata\.club\/v2\/yesfeng\/yesList\? data-type=text data="{}" header="Content-Type:application/json" status-code=200
 

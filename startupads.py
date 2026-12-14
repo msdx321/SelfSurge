@@ -21,7 +21,7 @@ LABEL_ALIASES = {
     "wangyiyouxiang": "mailmaster", "xiangrikui": "oraysunlogin",
     "xiaomishangcheng": "xiaomimall", "xiaoaiyinxiang": "小爱音箱",
     "yingshiyun": "ezviz", "zhongguoliantong": "chinaunicom",
-    "zhangyue": "ireader",
+    "zhangyue": "ireader", "feizhu": "fliggy", "wangyiyanxuan": "neteaseyanxuan",
 }
 
 
@@ -60,14 +60,15 @@ def configure_fallback(module: str, app_modules: dict[str, str], decisions: dict
     patterns = defaultdict(set)
     authorities = defaultdict(set)
     domains = defaultdict(set)
-    keys = {}
+    keys = defaultdict(list)
+    for name, decision in decisions.items():
+        owner = decision.get("alias_of", name)
+        keys[owner].append(PurePosixPath(name).stem)
     for name, source in app_modules.items():
         decision = decisions[name]
         if not decision.get("adblock"):
             continue
         name = decision.get("alias_of", name)
-        key = PurePosixPath(name).stem
-        keys[name] = key
         for alias in decision["app_aliases"]:
             aliases[alias].add(name)
         section = ""
@@ -131,22 +132,20 @@ def configure_fallback(module: str, app_modules: dict[str, str], decisions: dict
             if forced_owners is None:
                 owners.update(patterns.get(pattern.replace(r"\/", "/"), ()))
                 host_owners = authorities.get(_authority(pattern), set())
-                if not owners and len(host_owners) == 1:
-                    owners.update(host_owners)
+                # A labelled app and an exact copy of its endpoint can each
+                # replace the fallback. Shared hosts alone are weaker evidence.
+                if len(label_owners) == 1:
+                    owners.update(label_owners)
                 if section == "[Rule]":
                     fields = [field.strip() for field in variant.split(",")]
                     owners.update(domains.get(tuple(fields[:2]), ()))
-                if not owners:
-                    owners.update(label_owners)
+                if not owners and len(host_owners) == 1:
+                    owners.update(host_owners)
             if owners:
                 conditions = []
                 for name in sorted(owners):
                     counts[name] += 1
-                    accepted = [keys[name], *[
-                        PurePosixPath(alias).stem for alias, decision in decisions.items()
-                        if decision.get("alias_of") == name
-                    ]]
-                    conditions.extend(f"NOT ('|{{{{{{exclude_apps}}}}}}|' CONTAINS '|{key}|')" for key in accepted)
+                    conditions.extend(f"NOT ('|{{{{{{exclude_apps}}}}}}|' CONTAINS '|{key}|')" for key in sorted(keys[name]))
                 variant = '#!REQUIREMENT "' + " AND ".join(conditions) + '" ' + variant
             output.append(variant)
     return "\n".join(output) + "\n", dict(counts)

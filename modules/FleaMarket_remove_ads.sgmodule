@@ -13,15 +13,23 @@
 # Upstream LPX license: CC BY-NC-SA 4.0 https://creativecommons.org/licenses/by-nc-sa/4.0/
 
 [Map Local]
+# 商品推荐、购买页和广告曝光 · ddgksf2013 https://raw.githubusercontent.com/ddgksf2013/Rewrite/master/AdBlock/GoofishAds.conf
+^https://acs\.m\.goofish\.com/gw/mtop\.idle\.ad\.expose(?:[/?]|$) data-type=text data="" status-code=200
 (?i)^https:\/\/acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idlecommerce\.splash\.ads\/ data-type=text data="{}" header="Content-Type:application/json" status-code=200
 (?i)^https:\/\/acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idle\.user\.strategy\.list\/ data-type=text data="{}" header="Content-Type:application/json" status-code=200
-(?i)^https:\/\/acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idle\.item\.recommend\.list\/ data-type=text data="{}" header="Content-Type:application/json" status-code=200
+
 (?i)^https:\/\/acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idle\.local\.near\.by\.corner\.info\/ data-type=text data="{}" header="Content-Type:application/json" status-code=200
-(?i)^https:\/\/acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idle\.item\.buy\.feeds\/ data-type=text data="{}" header="Content-Type:application/json" status-code=200
+
 (?i)^https:\/\/acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idlemtopsearch\.search\.shade\/ data-type=text data="{}" header="Content-Type:application/json" status-code=200
 (?i)^https:\/\/acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idle\.playboy\.recommend\/ data-type=text data="{}" header="Content-Type:application/json" status-code=200
 
 [Body Rewrite]
+# 商品推荐、购买页和广告曝光 · ddgksf2013 https://raw.githubusercontent.com/ddgksf2013/Rewrite/master/AdBlock/GoofishAds.conf
+http-response-jq ^https://acs\.m\.goofish\.com/gw/mtop\.taobao\.idle\.item\.recommend\.list/ '. as $original | try (if (.data.cardList | type) == "array" then .data.cardList |= map(select(if type == "object" then (.cardData.bizType != "mamaAD") else true end)) else . end) catch $original'
+http-response-jq ^https://acs\.m\.goofish\.com/gw/mtop\.taobao\.idle\.item\.buy\.feeds/ '. as $original | try (if (.data.sections | type) == "array" then del(.data.sections) else . end) catch $original'
+# 群组和圈子的横幅 · fmz200 https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partX/XianYu.sgmodule
+http-response-jq ^https://acs\.m\.goofish\.com/gw/mtop\.taobao\.idle\.group\.myself\.banner/ '. as $original | try (if (.data.bannerList | type) == "array" then .data.bannerList = [] else . end) catch $original'
+http-response-jq ^https://acs\.m\.goofish\.com/gw/mtop\.taobao\.idle\.circle\.myself\.banner/1\.0(?:[/?]|$) '. as $original | try (if (.data.bannerList | type) == "array" then .data.bannerList = [] else . end) catch $original'
 http-response-jq (?i)^https:\/\/acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idlehome\.home\.nextfresh\/ '.data.homeTopList |= map(select(.sectionType == "kingkongDo")) | .data.sections |= map(select(.data.clickParam.args.cardType as $ct | $ct != "homeMultiBanner" and $ct != "mamaAD")) | .data.sections |= map(select((.template.name|type=="string") and (.template.name=="idlefish_home_new_commodity_card" or (.template.name|contains("fish_home_tags_item_card")))))'
 http-response-jq (?i)^https:\/\/acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idlehome\.widget\.refresh\.get\/ '.data.homeTopList |= map(select(.sectionType == "kingkongDo"))'
 http-response-jq (?i)^https:\/\/acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idle\.home\.whale\.modulet\/ '.data.container.sections |= map(select(.template.name == "fish_home_miniapp"))'

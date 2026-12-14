@@ -12,7 +12,13 @@
 # Adapted from Loon LPX to Surge module by SelfSurge.
 # Upstream LPX license: CC BY-NC-SA 4.0 https://creativecommons.org/licenses/by-nc-sa/4.0/
 
+[URL Rewrite]
+# 用户中心付费引导和弹窗 · fmz200 https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partX/XiaoAiSpeaker.sgmodule
+^https://marketing\-aibox\.v\.mitvos\.com/payGuide/userCenter(?:[/?]|$) _ reject
+
 [Map Local]
+# 用户中心付费引导和弹窗 · fmz200 https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partX/XiaoAiSpeaker.sgmodule
+^https://marketing\-aibox\.v\.mitvos\.com/popup(?:[/?]|$) data-type=text data="{}" header="Content-Type:application/json" status-code=200
 (?i)^https:\/\/marketing-aibox\.v\.mitvos\.com\/advertise\/ data-type=text data="{}" header="Content-Type:application/json" status-code=200
 (?i)^https:\/\/marketing-aibox\.v\.mitvos\.com\/payGuide\/halfScreenMulti\/(home|cache)\? data-type=text data="{}" header="Content-Type:application/json" status-code=200
 (?i)^https:\/\/marketing-aibox\.v\.mitvos\.com\/payGuide\/tabPage\? data-type=text data="{}" header="Content-Type:application/json" status-code=200

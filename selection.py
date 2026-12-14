@@ -9,8 +9,6 @@ from curation import review_for
 from upstreams import Candidate, DOUYIN_LITE_URL, DOUYIN_URL
 
 
-SOURCE_ORDER = {"Kelee": 0, "fmz200": 1, "ddgksf2013": 2, "Minis": 3}
-
 # Different product names that cannot be inferred from filenames and titles.
 # Editions and mini programs remain distinct unless their scope is the same.
 ALIASES = {
@@ -26,6 +24,8 @@ ALIASES = {
     "菜鸟裹裹": "菜鸟", "cainiaoguoguo": "菜鸟", "cainiao": "菜鸟",
     "优酷视频": "优酷", "youkuvideo": "youku",
     "萤石云视频": "萤石", "videogo": "ezviz",
+    "财新网": "财新", "飞客茶馆": "飞客", "飞猪旅行": "飞猪",
+    "游戏时光": "vgtime", "vista看天下": "看天下",
     "小米音箱": "小爱音箱", "xiaomispeaker": "xiaoaispeaker",
 }
 
@@ -38,25 +38,43 @@ def _identity(value: str) -> str:
 
 
 def _aliases(candidate: Candidate) -> set[str]:
+    if candidate.name == "WeiboAds.sgmodule" and candidate.upstream == "ddgksf2013":
+        # Only reviewed main-app endpoints are eligible from this mixed bundle.
+        return {"weibo"}
     return {_identity(value) for value in (candidate.title, PurePosixPath(candidate.name).stem) if value}
 
 
 def _coverage(candidate: Candidate) -> int:
-    text = "\n".join(line for line in candidate.text.splitlines() if not line.lstrip().startswith(("#", "//")))
-    if re.search(r"\[Script\]|\[Body Rewrite\]|\b(?:script-(?:request|response)|(?:request|response)[.-](?:body|json))", text):
-        return 2
-    if re.search(r"\[(?:Rewrite|URL Rewrite|Map Local|Header Rewrite)\]| url ", text):
-        return 1
-    return 0
+    section = ""
+    score = 0
+    for raw in candidate.text.splitlines():
+        line = raw.strip()
+        if not line or line.startswith(("#", "//", ";")):
+            continue
+        if line.startswith("[") and line.endswith("]"):
+            section = line
+            continue
+        if section in {"[Script]", "[Body Rewrite]"} or re.search(
+            r"\b(?:script-(?:request|response)|(?:request|response)[.-](?:body|json)|jsonjq-response-body)", line
+        ):
+            return 2
+        if section in {"[Rewrite]", "[URL Rewrite]", "[Map Local]", "[Header Rewrite]"} or " url " in line:
+            score = 1
+    return score
 
 
 # The old WiFi slug and duplicated Kelee entry follow the canonical content.
-# Independently published fmz200 variants keep their own MITM scope on update.
+# Independently published editions keep their own MITM scope on update.
 LEGACY_NAMES = {
     "WIFIwannengyuechi.sgmodule": "WiFiMasterKey.sgmodule",
     "Wacai_remove_ads.sgmodule": "WaCaiJiZhang_remove_ads.sgmodule",
 }
 LEGACY_VARIANTS = {
+    "CaiXin.sgmodule": "CaixinMedia_remove_ads.sgmodule",
+    "FeiKeChaGuan.sgmodule": "FlyerTea_remove_ads.sgmodule",
+    "Fliggy.sgmodule": "TaobaoTravel_remove_ads.sgmodule",
+    "VistaKanTianXia.sgmodule": "KanTianXia.sgmodule",
+    "vgTime.sgmodule": "GameTime.sgmodule",
     "DiDiChuxing.sgmodule": "DiDi_remove_ads.sgmodule",
     "DouyuLive.sgmodule": "Douyu_remove_ads.sgmodule",
     "YunMai.sgmodule": "YunmaiScale_remove_ads.sgmodule",
@@ -73,8 +91,6 @@ def _excluded(candidate: Candidate) -> str:
         "AdAlliance.sgmodule", "WeChatUnlockLinkRestrict.sgmodule", "Alibaba.sgmodule",
     }:
         return "shared network or utility, outside individual ad modules"
-    if candidate.upstream == "ddgksf2013" and candidate.name == "WeiboAds.sgmodule":
-        return "combines Weibo editions, handled separately"
     return ""
 
 
@@ -114,46 +130,58 @@ def select(candidates: list[Candidate]) -> tuple[list[Candidate], dict, list[dic
     selected = []
     decisions = {}
     excluded = []
-    legacy_names = {item.name for item in candidates if item.upstream == "Kelee"}
+    legacy_names = {c.name for c in candidates if c.format == "loon"}
     for group in _groups(candidates, excluded):
-        legacy = next((c for c in group if c.upstream == "Kelee" and c.name not in LEGACY_NAMES), None)
-        ranked = sorted(group, key=lambda c: (-_coverage(c), SOURCE_ORDER[c.upstream], c.url))
-        name = legacy.name if legacy else ranked[0].name
+        # Published names are independent of which upstream implements a feature.
+        published = [c for c in group if c.name not in LEGACY_NAMES and c.name not in LEGACY_VARIANTS]
+        if not published:
+            raise ValueError(f"legacy subscription lacks its current edition: {group[0].name}")
+        legacy = next((c for c in published if c.format == "loon"), None)
+        ranked = sorted(published, key=lambda c: (-_coverage(c), c.url))
+        name = (legacy or ranked[0]).name
         if not legacy and name in legacy_names:
             name = PurePosixPath(name).stem + "_remove_ads.sgmodule"
         if name in decisions or name in LEGACY_NAMES or name in LEGACY_VARIANTS:
             raise ValueError(f"unrelated applications share filename: {name}")
 
         review = review_for(name)
-        winner = ranked[0]
-        if name == "YouTube_remove_ads.sgmodule":
-            winner = legacy  # The published version uses Maasea's native Surge module.
-        elif review:
-            winner = next((c for c in ranked if c.upstream == review.primary), None)
-            if not winner:
-                raise ValueError(f"{name}: reviewed primary {review.primary} is missing")
+        reference = ranked[0]
         reason = "仅此来源提供该功能。"
         if review:
+            matches = [c for c in group if PurePosixPath(c.url).name == review.file]
+            if len(matches) != 1:
+                raise ValueError(f"{name}: missing or ambiguous reviewed file {review.file}")
+            reference = matches[0]
             reason = review.reason
-        elif winner.url == DOUYIN_URL:
+        elif reference.url == DOUYIN_URL:
             reason = "国内版同时处理广告域名与应用内接口。"
-        elif winner.url == DOUYIN_LITE_URL:
+        elif reference.url == DOUYIN_LITE_URL:
             reason = "国内精简版仅按域名拦截，无需 HTTPS 解密。"
         elif len(group) > 1:
-            reason = "保留当前主模块的完整处理，备选来源仅作对照。"
+            reason = "新发现同类规则，尚未进行接口比对。"
+        aliases = sorted(set().union(*(_aliases(c) for c in group)))
+        # A handful of bundles contain rules for a different app. Only the
+        # specific reviewed endpoints are used, without merging the identities.
+        if review:
+            for part in review.parts:
+                if not any(PurePosixPath(c.url).name == part.file for c in group):
+                    matches = [c for c in candidates if PurePosixPath(c.url).name == part.file]
+                    if len(matches) != 1:
+                        raise ValueError(f"{name}: missing or ambiguous rule source {part.file}")
+                    group = [*group, matches[0]]
         decisions[name] = {
-            "upstream": winner.upstream,
-            "format": winner.format,
-            "adblock": winner.adblock,
-            "app_aliases": sorted(set().union(*(_aliases(c) for c in group))),
-            "coverage": ("domains", "rewrites", "body-or-script")[_coverage(winner)],
-            "source_sha256": hashlib.sha256(winner.text.encode()).hexdigest(),
+            "upstream": reference.upstream,
+            "format": reference.format,
+            "adblock": reference.adblock,
+            "app_aliases": aliases,
+            "coverage": ("domains", "rewrites", "body-or-script")[_coverage(reference)],
+            "source_sha256": hashlib.sha256(reference.text.encode()).hexdigest(),
             "reason": reason,
             "alternatives": [
-                {"upstream": c.upstream, "url": c.url, "name": c.title} for c in ranked if c is not winner
+                {"upstream": c.upstream, "url": c.url, "name": c.title} for c in sorted(group, key=lambda c: c.url) if c is not reference
             ],
         }
-        selected.append(replace(winner, name=name))
+        selected.append(replace(reference, name=name))
         for variant in group:
             if LEGACY_VARIANTS.get(variant.name) != name:
                 continue

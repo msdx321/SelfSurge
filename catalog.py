@@ -50,11 +50,20 @@ DESCRIPTIONS = {
     "Weibo_remove_ads.sgmodule": "过滤开屏和信息流广告，首页只保留「关注」和「推荐」。",
     "Weixin_Official_Accounts_remove_ads.sgmodule": "过滤文章广告、商品推广和相关阅读中的搜索词。",
     "EasyBike_remove_ads.sgmodule": "过滤哈啰应用内的广告。上游脚本不可用时请暂缓安装。",
+    "OraySunlogin_remove_ads.sgmodule": "过滤向日葵开屏广告和设备页推广。",
+    "GameTime.sgmodule": "清除开屏广告字段，关闭文章页广告。",
+    "NetEaseYanxuan.sgmodule": "过滤网易严选的开屏素材和活动弹窗。",
+    "ChinaUnicomAds.sgmodule": "过滤欢迎页和首页广告，精简搜索推荐和个人页，保留钱包与积分。",
+    "BingSimplify.sgmodule": "精简 Bing 首页，移除资讯流和天气组件。",
+    "FakeiOSAds.sgmodule": "过滤部分影视应用的启动广告、公告和推荐。",
+    "QQMusic_remove_ads.sgmodule": "拦截 QQ 音乐广告服务，过滤开屏和播放页广告。",
     "Taobao_remove_ads.sgmodule": "过滤开屏和本地生活广告，保留购物与搜索功能。",
 }
 
 
 def prepare_module(name: str, module: str, decision: dict, icons: dict) -> str:
+    if name == "OraySunlogin_remove_ads.sgmodule":
+        module = re.sub(r"^#!name=.*", "#!name=向日葵去广告", module)
     if name in DESCRIPTIONS:
         module = re.sub(r"(?m)^#!desc=.*$", "#!desc=" + DESCRIPTIONS[name], module)
     # Keep each legacy subscription pinned to its own address on refresh.
@@ -102,8 +111,9 @@ def catalog_entry(
     if decision["alternatives"]:
         item["alternatives"] = decision["alternatives"]
         item["reason"] = decision["reason"]
-    if supplement := decision.get("supplement"):
-        item["supplement"] = supplement
+    if parts := decision.get("parts"):
+        item["feature"] = decision["feature"]
+        item["parts"] = parts
     if "arguments" in fields:
         item["arguments"] = fields["arguments"]
         item["help"] = fields.get("arguments-desc", "")

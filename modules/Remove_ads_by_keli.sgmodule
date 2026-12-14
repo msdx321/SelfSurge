@@ -18,7 +18,6 @@ DOMAIN, sin3-ib.adnxs.com, REJECT-DROP
 DOMAIN, sdkconfig.ad.xiaomi.com, REJECT-DROP
 DOMAIN, data.mistat.xiaomi.com, REJECT-DROP
 DOMAIN, tracking.intl.miui.com, REJECT-DROP
-DOMAIN, sdkconfig.ad.xiaomi.com, REJECT-DROP
 DOMAIN-SUFFIX, doubleclick-cn.net, REJECT-DROP
 DOMAIN-SUFFIX, doubleclick.net, REJECT-DROP
 DOMAIN, business.msstatic.com, REJECT-DROP

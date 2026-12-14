@@ -85,7 +85,7 @@
         "name": "12306"
       }
     ],
-    "reason": "保留当前主模块的完整处理，备选来源仅作对照。",
+    "reason": "广告列表保留返回结构，还可处理购票网关。未采用按广告位伪造素材的脚本。",
     "requirement": "CORE_VERSION>=20",
     "general_exclusion_key": "12306_remove_ads",
     "general_exclusion_rules": 1
@@ -285,7 +285,7 @@
         "name": "前程无忧 51Job"
       }
     ],
-    "reason": "保留当前主模块的完整处理，备选来源仅作对照。",
+    "reason": "保留职位详情与首页广告过滤，避免整批拦截招聘图片及市场活动接口。",
     "requirement": "CORE_VERSION>=20"
   },
   {
@@ -490,7 +490,7 @@
         "name": "爱企查"
       }
     ],
-    "reason": "保留当前主模块的完整处理，备选来源仅作对照。",
+    "reason": "按横幅和弹窗接口过滤，保留设备配置请求。",
     "requirement": "CORE_VERSION>=20"
   },
   {
@@ -642,7 +642,7 @@
         "name": "阿里云盘"
       }
     ],
-    "reason": "保留当前主模块的完整处理，备选来源仅作对照。",
+    "reason": "两份方案覆盖相同的首页组件和新手引导，沿用同一路径的单个脚本。",
     "requirement": "CORE_VERSION>=20"
   },
   {
@@ -676,6 +676,8 @@
     "warnings": [],
     "source": "https://kelee.one/Tool/Loon/Lpx/Amap_remove_ads.lpx",
     "sections": {
+      "URL Rewrite": 1,
+      "Rule": 1,
       "Map Local": 8,
       "Body Rewrite": 16,
       "MITM": 1
@@ -692,15 +694,29 @@
         "name": "高德地图"
       }
     ],
-    "reason": "保留地图和打车页的定向处理，只在已有解密范围内补另一条开屏请求。",
-    "supplement": {
-      "upstream": "ddgksf2013",
-      "url": "https://raw.githubusercontent.com/ddgksf2013/Rewrite/master/AdBlock/AmapAds.conf",
-      "source_sha256": "d0c1caf909e3e9151ec890eb31bc14dc28b34c49d6c8a1ef42c147cd949564b3",
-      "rules": [
-        "^https://m5\\.amap\\.com/ws/aos/alimama/splash_screen(?:[/?]|$) data-type=text data=\"\" status-code=200"
-      ]
-    },
+    "reason": "地图、打车和地点详情按字段处理。开屏和广告归因仅在已有的高德域名生效，保留导航资源与定位服务。",
+    "feature": "地图首页、搜索、打车和地点详情",
+    "parts": [
+      {
+        "feature": "独立广告素材服务",
+        "upstream": "fmz200",
+        "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partG/AutoNavi.sgmodule",
+        "source_sha256": "a61db2136f7f6e1fcdef990e997f6dc611e04a00da6254a24263a776fbdfdbb1",
+        "rules": [
+          "DOMAIN, optimus-ads.amap.com, REJECT-DROP"
+        ]
+      },
+      {
+        "feature": "旧版开屏和广告归因",
+        "upstream": "ddgksf2013",
+        "url": "https://raw.githubusercontent.com/ddgksf2013/Rewrite/master/AdBlock/AmapAds.conf",
+        "source_sha256": "d0c1caf909e3e9151ec890eb31bc14dc28b34c49d6c8a1ef42c147cd949564b3",
+        "rules": [
+          "^https://m5\\.amap\\.com/ws/aos/alimama/splash_screen(?:[/?]|$) data-type=text data=\"\" status-code=200",
+          "^https://m5\\.amap\\.com/ws/asa/ads_attribution(?:[/?]|$) _ reject"
+        ]
+      }
+    ],
     "requirement": "CORE_VERSION>=20"
   },
   {
@@ -863,18 +879,22 @@
         "name": "汽车之家"
       }
     ],
-    "reason": "补汽车之家广告素材域名，避免按关键词屏蔽整个图片服务。",
-    "supplement": {
-      "upstream": "fmz200",
-      "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partQ/Autohome.sgmodule",
-      "source_sha256": "dec68591755323ef80945db1be65377b5786f2a550c53de1032bc00f555f2a7f",
-      "rules": [
-        "DOMAIN, adm0.autoimg.cn, REJECT-DROP",
-        "DOMAIN, adm1.autoimg.cn, REJECT-DROP",
-        "DOMAIN, adm2.autoimg.cn, REJECT-DROP",
-        "DOMAIN, adm3.autoimg.cn, REJECT-DROP"
-      ]
-    },
+    "reason": "过滤汽车之家广告素材域名，避免按关键词屏蔽整个图片服务。",
+    "feature": "首页、社区和报价页",
+    "parts": [
+      {
+        "feature": "广告素材",
+        "upstream": "fmz200",
+        "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partQ/Autohome.sgmodule",
+        "source_sha256": "dec68591755323ef80945db1be65377b5786f2a550c53de1032bc00f555f2a7f",
+        "rules": [
+          "DOMAIN, adm0.autoimg.cn, REJECT-DROP",
+          "DOMAIN, adm1.autoimg.cn, REJECT-DROP",
+          "DOMAIN, adm2.autoimg.cn, REJECT-DROP",
+          "DOMAIN, adm3.autoimg.cn, REJECT-DROP"
+        ]
+      }
+    ],
     "requirement": "CORE_VERSION>=20",
     "general_exclusion_key": "AutoHome_remove_ads",
     "general_exclusion_rules": 2
@@ -918,16 +938,16 @@
     "alternatives": [
       {
         "upstream": "fmz200",
-        "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partB/BabyTreeParenting.sgmodule",
-        "name": "宝宝树孕育"
+        "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partB/BabyTree.sgmodule",
+        "name": "宝宝树"
       },
       {
         "upstream": "fmz200",
-        "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partB/BabyTree.sgmodule",
-        "name": "宝宝树"
+        "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partB/BabyTreeParenting.sgmodule",
+        "name": "宝宝树孕育"
       }
     ],
-    "reason": "保留当前主模块的完整处理，备选来源仅作对照。",
+    "reason": "按首页活动、搜索和信息流处理，避免拦截整组育儿图片与统计服务。",
     "requirement": "CORE_VERSION>=20"
   },
   {
@@ -965,6 +985,7 @@
     "warnings": [],
     "source": "https://kelee.one/Tool/Loon/Lpx/Baidu_input_method_remove_ads.lpx",
     "sections": {
+      "URL Rewrite": 1,
       "Map Local": 6,
       "Script": 1,
       "MITM": 1
@@ -976,7 +997,19 @@
         "name": "百度输入法"
       }
     ],
-    "reason": "保留当前主模块的完整处理，备选来源仅作对照。",
+    "reason": "开屏、词库和面板分别处理。另拦截活动广告，保留热更新与通用图片服务。",
+    "feature": "开屏、词库和键盘面板",
+    "parts": [
+      {
+        "feature": "活动广告",
+        "upstream": "fmz200",
+        "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partB/BaiduInputMethod.sgmodule",
+        "source_sha256": "abc8dc8b46d935a48edba08e1f29b57860ab0a9bbbdd025046d7dab375c005e9",
+        "rules": [
+          "^https://mime\\.baidu\\.com/v5/activity/advertisementnonrealtime(?:[/?]|$) _ reject"
+        ]
+      }
+    ],
     "requirement": "CORE_VERSION>=20",
     "general_exclusion_key": "Baidu_input_method_remove_ads",
     "general_exclusion_rules": 2
@@ -1005,7 +1038,7 @@
         "name": "百度地图"
       }
     ],
-    "reason": "保留当前主模块的完整处理，备选来源仅作对照。",
+    "reason": "广告入口、打车弹窗和用户页分别处理。跳过整个地图服务域名和按尺寸匹配图片的规则。",
     "requirement": "CORE_VERSION>=20",
     "general_exclusion_key": "BaiduMap_remove_ads",
     "general_exclusion_rules": 1
@@ -1023,7 +1056,7 @@
     "warnings": [],
     "source": "https://kelee.one/Tool/Loon/Lpx/BaiduNetDisk_remove_ads.lpx",
     "sections": {
-      "URL Rewrite": 1,
+      "URL Rewrite": 2,
       "Map Local": 7,
       "Body Rewrite": 1,
       "MITM": 1
@@ -1035,15 +1068,20 @@
         "name": "百度网盘"
       }
     ],
-    "reason": "保留网盘活动和开屏处理，单独拦截带版本号的广告交易请求。",
-    "supplement": {
-      "upstream": "fmz200",
-      "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partB/BaiduNetdisk.sgmodule",
-      "source_sha256": "b1b587732f8645ed43ba91eaff179c4bad82d9588c18a525f60b8c5f4403da00",
-      "rules": [
-        "^https://pan\\.baidu\\.com/rest/\\d\\.\\d/pcs/adx(?:[/?]|$) _ reject"
-      ]
-    },
+    "reason": "保留网盘活动和开屏处理，广告交易与旧版广告接口分别匹配，避免误伤其他文件请求。",
+    "feature": "开屏、首页卡片和传输页",
+    "parts": [
+      {
+        "feature": "网盘广告接口",
+        "upstream": "fmz200",
+        "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partB/BaiduNetdisk.sgmodule",
+        "source_sha256": "b1b587732f8645ed43ba91eaff179c4bad82d9588c18a525f60b8c5f4403da00",
+        "rules": [
+          "^https://pan\\.baidu\\.com/rest/\\d\\.\\d/pcs/adx(?:[/?]|$) _ reject",
+          "^https://pan\\.baidu\\.com/rest/2\\.0/pcs/ad(?:[/?]|$) _ reject"
+        ]
+      }
+    ],
     "requirement": "CORE_VERSION>=20",
     "general_exclusion_key": "BaiduNetDisk_remove_ads",
     "general_exclusion_rules": 3
@@ -1072,7 +1110,7 @@
         "name": "一刻相册"
       }
     ],
-    "reason": "保留当前主模块的完整处理，备选来源仅作对照。",
+    "reason": "保留相册配置的字段过滤，不扩大到其他网盘域名。",
     "requirement": "CORE_VERSION>=20"
   },
   {
@@ -1116,7 +1154,7 @@
         "name": "百度翻译"
       }
     ],
-    "reason": "保留当前主模块的完整处理，备选来源仅作对照。",
+    "reason": "只处理翻译应用的启动和课程推荐，输入法的活动广告归入独立模块。",
     "requirement": "CORE_VERSION>=20"
   },
   {
@@ -1143,7 +1181,7 @@
         "name": "百度文库"
       }
     ],
-    "reason": "保留当前主模块的完整处理，备选来源仅作对照。",
+    "reason": "文库广告接口已经覆盖，另有热词、弹窗与推荐过滤。",
     "requirement": "CORE_VERSION>=20",
     "general_exclusion_key": "BaiduWenku_remove_ads",
     "general_exclusion_rules": 1
@@ -1298,7 +1336,7 @@
         "name": "贝壳找房"
       }
     ],
-    "reason": "保留当前主模块的完整处理，备选来源仅作对照。",
+    "reason": "开屏和活动配置已经覆盖，同时保留个人页与房源推荐处理。",
     "requirement": "CORE_VERSION>=20",
     "general_exclusion_key": "Beike_remove_ads",
     "general_exclusion_rules": 1
@@ -1383,23 +1421,23 @@
     "warnings": [],
     "source": "https://kelee.one/Tool/Loon/Lpx/BiliComic_remove_ads.lpx",
     "sections": {
-      "Map Local": 11,
+      "Map Local": 10,
       "Script": 2,
       "MITM": 1
     },
     "alternatives": [
       {
-        "upstream": "fmz200",
-        "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partB/BilibiliComics.sgmodule",
-        "name": "哔哩哔哩漫画"
-      },
-      {
         "upstream": "ddgksf2013",
         "url": "https://raw.githubusercontent.com/ddgksf2013/Rewrite/master/AdBlock/BiliBiliComicsAds.conf",
         "name": "哔哩哔哩漫画净化[墨鱼版]"
+      },
+      {
+        "upstream": "fmz200",
+        "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partB/BilibiliComics.sgmodule",
+        "name": "哔哩哔哩漫画"
       }
     ],
-    "reason": "保留当前主模块的完整处理，备选来源仅作对照。",
+    "reason": "保留漫画开屏、活动入口和漫画列表的定向处理，避免按图片尺寸拒绝封面。",
     "requirement": "CORE_VERSION>=20"
   },
   {
@@ -1423,7 +1461,7 @@
   {
     "category": "去广告",
     "date": "2023-12-18",
-    "description": "如果有需要的去除广告的APP，可自行在共享表格中添加需求",
+    "description": "精简 Bing 首页，移除资讯流和天气组件。",
     "file": "BingSimplify.sgmodule",
     "icon": "https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/Bing.png",
     "name": "Bing首页简化[墨鱼版]",
@@ -1444,7 +1482,7 @@
         "name": "Bing"
       }
     ],
-    "reason": "保留当前主模块的完整处理，备选来源仅作对照。",
+    "reason": "精简首页资讯和天气组件，跳过整个统计域名的拦截。",
     "requirement": "CORE_VERSION>=20"
   },
   {
@@ -1487,7 +1525,7 @@
         "name": "比特球云盘"
       }
     ],
-    "reason": "保留当前主模块的完整处理，备选来源仅作对照。",
+    "reason": "推广引导接口已覆盖，还处理活动链接与引导页。",
     "requirement": "CORE_VERSION>=20",
     "general_exclusion_key": "BitqiuPan_remove_ads",
     "general_exclusion_rules": 1
@@ -1525,7 +1563,7 @@
     "warnings": [],
     "source": "https://kelee.one/Tool/Loon/Lpx/Block_HTTPDNS.lpx",
     "sections": {
-      "Rule": 162,
+      "Rule": 159,
       "Map Local": 6,
       "MITM": 1
     },
@@ -1544,7 +1582,7 @@
     "warnings": [],
     "source": "https://kelee.one/Tool/Loon/Lpx/BlockAdvertisers.lpx",
     "sections": {
-      "Rule": 346,
+      "Rule": 330,
       "Map Local": 4,
       "MITM": 1
     },
@@ -1631,7 +1669,7 @@
         "name": "波点音乐"
       }
     ],
-    "reason": "保留当前主模块的完整处理，备选来源仅作对照。",
+    "reason": "处理首页、播放广告和会员横幅，跳过带固定活动年份的网页规则。",
     "requirement": "CORE_VERSION>=20"
   },
   {
@@ -1678,7 +1716,7 @@
         "name": "薄荷健康"
       }
     ],
-    "reason": "保留当前主模块的完整处理，备选来源仅作对照。",
+    "reason": "首页气泡和搜索接口重合，优先保留可直接处理的响应字段，避免多次运行脚本。",
     "requirement": "CORE_VERSION>=20"
   },
   {
@@ -1816,39 +1854,19 @@
     },
     "alternatives": [
       {
-        "upstream": "fmz200",
-        "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partC/CaiNiaoGuoGuo.sgmodule",
-        "name": "菜鸟裹裹"
-      },
-      {
         "upstream": "ddgksf2013",
         "url": "https://raw.githubusercontent.com/ddgksf2013/Rewrite/master/AdBlock/CainiaoAds.conf",
         "name": "菜鸟[菜鸟裹裹](支付宝小程序)净化[墨鱼版]"
+      },
+      {
+        "upstream": "fmz200",
+        "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partC/CaiNiaoGuoGuo.sgmodule",
+        "name": "菜鸟裹裹"
       }
     ],
     "reason": "保留菜鸟客户端的页面处理。支付宝小程序的脚本与客户端网关重叠，未叠加。",
     "requirement": "CORE_VERSION>=20",
     "general_exclusion_key": "Cainiao_remove_ads",
-    "general_exclusion_rules": 2
-  },
-  {
-    "category": "去广告",
-    "date": "2026-11-11 21:17:23",
-    "description": "清理财新网页面中的广告与推广。",
-    "file": "CaiXin.sgmodule",
-    "icon": "https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/CaixinMedia.png",
-    "name": "财新网",
-    "url": "https://raw.githubusercontent.com/msdx321/SelfSurge/main/modules/CaiXin.sgmodule",
-    "upstream": "fmz200",
-    "kind": "individual",
-    "warnings": [],
-    "source": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partC/CaiXin.sgmodule",
-    "sections": {
-      "Rule": 3,
-      "Script": 1,
-      "MITM": 1
-    },
-    "general_exclusion_key": "CaiXin",
     "general_exclusion_rules": 2
   },
   {
@@ -1864,11 +1882,40 @@
     "warnings": [],
     "source": "https://kelee.one/Tool/Loon/Lpx/CaixinMedia_remove_ads.lpx",
     "sections": {
+      "Rule": 1,
       "Map Local": 5,
       "Script": 6,
       "MITM": 1
     },
-    "requirement": "CORE_VERSION>=20"
+    "alternatives": [
+      {
+        "upstream": "fmz200",
+        "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partC/CaiXin.sgmodule",
+        "name": "财新网"
+      }
+    ],
+    "reason": "财新网与财新的开屏脚本命中同一请求。保留新闻正文和音频页的处理，另外屏蔽专用推广域名。",
+    "feature": "开屏、新闻正文和财新 FM",
+    "parts": [
+      {
+        "feature": "专用推广域名",
+        "upstream": "fmz200",
+        "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partC/CaiXin.sgmodule",
+        "source_sha256": "72406767f8b179e1d31e2202a28df8984372ee0f8df096b8bd15b3c7ac59ea7d",
+        "rules": [
+          "DOMAIN, promote.caixin.com, REJECT-DROP"
+        ]
+      }
+    ],
+    "requirement": "CORE_VERSION>=20",
+    "general_exclusion_key": "CaixinMedia_remove_ads",
+    "general_exclusion_rules": 2,
+    "aliases": [
+      "CaiXin.sgmodule"
+    ],
+    "alias_names": [
+      "财新网"
+    ]
   },
   {
     "category": "去广告",
@@ -1913,7 +1960,7 @@
         "name": "猫耳FM"
       }
     ],
-    "reason": "保留当前主模块的完整处理，备选来源仅作对照。",
+    "reason": "启动页已有规则，同时处理横幅、弹窗与推荐。",
     "requirement": "CORE_VERSION>=20"
   },
   {
@@ -2121,6 +2168,9 @@
     "general_exclusion_rules": 1,
     "aliases": [
       "ChaoXingXueXiTong.sgmodule"
+    ],
+    "alias_names": [
+      "超星学习通"
     ]
   },
   {
@@ -2172,15 +2222,19 @@
         "name": "车来了"
       }
     ],
-    "reason": "在车来了客户端的现有域名下补广告目录，保留到站和线路请求。",
-    "supplement": {
-      "upstream": "fmz200",
-      "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partC/CheLaiLe.sgmodule",
-      "source_sha256": "e562e80e3901937c7ab549185e52954a4a26205635d44ab3fd7dff74ccdd5fd5",
-      "rules": [
-        "^https://api\\.chelaile\\.net\\.cn/goocity/advert/ _ reject"
-      ]
-    },
+    "reason": "在车来了客户端的现有域名下过滤广告目录，保留到站和线路请求。",
+    "feature": "开屏、首页和文章推荐",
+    "parts": [
+      {
+        "feature": "广告请求",
+        "upstream": "fmz200",
+        "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partC/CheLaiLe.sgmodule",
+        "source_sha256": "e562e80e3901937c7ab549185e52954a4a26205635d44ab3fd7dff74ccdd5fd5",
+        "rules": [
+          "^https://api\\.chelaile\\.net\\.cn/goocity/advert/ _ reject"
+        ]
+      }
+    ],
     "requirement": "CORE_VERSION>=20"
   },
   {
@@ -2412,7 +2466,7 @@
   {
     "category": "去广告",
     "date": "2025-12-11",
-    "description": "如果有需要的去除开屏广告的APP，可自行在共享表格中添加需求",
+    "description": "过滤欢迎页和首页广告，精简搜索推荐和个人页，保留钱包与积分。",
     "file": "ChinaUnicomAds.sgmodule",
     "icon": "https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/ChinaUnicom.png",
     "name": "中国联通净化[墨鱼版]",
@@ -2422,8 +2476,9 @@
     "warnings": [],
     "source": "https://raw.githubusercontent.com/ddgksf2013/Rewrite/master/AdBlock/ChinaUnicomAds.conf",
     "sections": {
+      "Map Local": 1,
       "Rule": 1,
-      "Body Rewrite": 7,
+      "Body Rewrite": 5,
       "URL Rewrite": 3,
       "MITM": 1
     },
@@ -2434,7 +2489,19 @@
         "name": "中国联通"
       }
     ],
-    "reason": "保留当前主模块的完整处理，备选来源仅作对照。",
+    "reason": "分别处理首页推荐、搜索和欢迎页广告。跳过客户配置、账户列表、钱包和积分接口。",
+    "feature": "首页推荐、搜索和个人页",
+    "parts": [
+      {
+        "feature": "欢迎页与首页广告",
+        "upstream": "fmz200",
+        "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partZ/ChinaUnicom.sgmodule",
+        "source_sha256": "a40c61139735f8e4ca0cbf6f173fac270b3b3c259733aedd6cc5aa08719f08ea",
+        "rules": [
+          "^https://m\\.client\\.10010\\.com/uniAdmsInterface/(getHomePageAd|getWelcomeAd)(?:[/?]|$) data-type=tiny-gif status-code=200"
+        ]
+      }
+    ],
     "requirement": "CORE_VERSION>=20",
     "general_exclusion_key": "ChinaUnicomAds",
     "general_exclusion_rules": 2
@@ -2563,6 +2630,7 @@
     "warnings": [],
     "source": "https://kelee.one/Tool/Loon/Lpx/ColorfulClouds_remove_ads.lpx",
     "sections": {
+      "Body Rewrite": 1,
       "Rule": 3,
       "Map Local": 2,
       "Script": 1,
@@ -2580,7 +2648,22 @@
         "name": "彩云天气"
       }
     ],
-    "reason": "保留当前主模块的完整处理，备选来源仅作对照。",
+    "reason": "活动与消息沿用原有处理。配置响应仅清空弹窗，保留天气预警、操作入口和会员信息。",
+    "feature": "首页、消息和工具栏",
+    "parts": [
+      {
+        "feature": "天气页配置弹窗",
+        "upstream": "ddgksf2013",
+        "url": "https://raw.githubusercontent.com/ddgksf2013/Rewrite/master/AdBlock/CaiYunAds.conf",
+        "source_sha256": "8ba68f9affa24bf759d157d1ab88c9920e1ea25b2cfc36720d0966ceb9220842",
+        "rules": [
+          "http-response-jq ^https://starplucker\\.cyapi\\.cn/v\\d/config/cypage(?:[/?]|$) '. as $original | try (if (.popups | type) == \"array\" then .popups = [] else . end) catch $original'"
+        ],
+        "reference_scripts": {
+          "https://raw.githubusercontent.com/ddgksf2013/Scripts/refs/heads/master/caiyun_json.js": "1a165112aac24bf3830fa47b77d223d85beffdeaf91ee96eef05ab9429b36844"
+        }
+      }
+    ],
     "requirement": "CORE_VERSION>=20"
   },
   {
@@ -2607,7 +2690,7 @@
         "name": "酷安"
       }
     ],
-    "reason": "保留当前主模块的完整处理，备选来源仅作对照。",
+    "reason": "帖子、回复和首页按字段清理。链接跳转与去广告分开处理。",
     "requirement": "CORE_VERSION>=20",
     "general_exclusion_key": "CoolApk_remove_ads",
     "general_exclusion_rules": 3
@@ -2625,23 +2708,52 @@
     "warnings": [],
     "source": "https://kelee.one/Tool/Loon/Lpx/CosmosPodcast_remove_ads.lpx",
     "sections": {
-      "Map Local": 4,
-      "Body Rewrite": 1,
+      "Map Local": 5,
+      "Body Rewrite": 2,
       "MITM": 1
     },
     "alternatives": [
       {
-        "upstream": "fmz200",
-        "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partX/XiaoYuZhou.sgmodule",
-        "name": "小宇宙"
-      },
-      {
         "upstream": "ddgksf2013",
         "url": "https://raw.githubusercontent.com/ddgksf2013/Rewrite/master/AdBlock/XiaoYuZhouAds.conf",
         "name": "小宇宙FM去广告[墨鱼版]"
+      },
+      {
+        "upstream": "fmz200",
+        "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partX/XiaoYuZhou.sgmodule",
+        "name": "小宇宙"
       }
     ],
-    "reason": "保留当前主模块的完整处理，备选来源仅作对照。",
+    "reason": "发现页按类型去横幅。开屏、分类和搜索只匹配推广接口，保留正常分类与相关单集。运营位只清空列表。",
+    "feature": "发现页横幅和单集摘要",
+    "parts": [
+      {
+        "feature": "开屏、搜索预设和每日推荐",
+        "upstream": "ddgksf2013",
+        "url": "https://raw.githubusercontent.com/ddgksf2013/Rewrite/master/AdBlock/XiaoYuZhouAds.conf",
+        "source_sha256": "99fb43e0eab706d199cec15e265fd7e9da50125cc4f248d2ee714e98b688c181",
+        "rules": [
+          "^https://api\\.xiaoyuzhoufm\\.com/v\\d/flash-screen/list(?:[/?]|$) data-type=text data=\"\" status-code=200",
+          "^https://api\\.xiaoyuzhoufm\\.com/v\\d/search/get-express(?:[/?]|$) data-type=text data=\"\" status-code=200",
+          "^https://api\\.xiaoyuzhoufm\\.com/v\\d/search/get-preset(?:[/?]|$) data-type=text data=\"\" status-code=200",
+          "^https://api\\.xiaoyuzhoufm\\.com/v\\d/category/list-daily-suggestion(?:[/?]|$) data-type=text data=\"\" status-code=200"
+        ],
+        "replaced": [
+          "api.xiaoyuzhoufm.com/v\\d/flash",
+          "api.xiaoyuzhoufm.com/v\\d/search/get",
+          "api.xiaoyuzhoufm.com/v\\d/category"
+        ]
+      },
+      {
+        "feature": "运营资源列表",
+        "upstream": "fmz200",
+        "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partX/XiaoYuZhou.sgmodule",
+        "source_sha256": "9029eeda17ee409d0feb5b5f405a7b43d0a6a2461dba02e3ffe420477a0558e2",
+        "rules": [
+          "http-response-jq ^https://api\\.xiaoyuzhoufm\\.com/v1/operation-resource/list(?:[/?]|$) '. as $original | try (if (.data | type) == \"array\" then .data = [] else . end) catch $original'"
+        ]
+      }
+    ],
     "requirement": "CORE_VERSION>=20"
   },
   {
@@ -2783,7 +2895,7 @@
         "name": "推栏"
       }
     ],
-    "reason": "保留当前主模块的完整处理，备选来源仅作对照。",
+    "reason": "推栏只删除启动配置里的两项开屏字段，保留服务器地址映射。",
     "requirement": "CORE_VERSION>=20"
   },
   {
@@ -2810,7 +2922,7 @@
         "name": "大麦"
       }
     ],
-    "reason": "保留当前主模块的完整处理，备选来源仅作对照。",
+    "reason": "欢迎页已有处理，不干预淘宝共享的网络调度。",
     "requirement": "CORE_VERSION>=20",
     "general_exclusion_key": "Damai_remove_ads",
     "general_exclusion_rules": 2
@@ -2924,7 +3036,7 @@
     "warnings": [],
     "source": "https://kelee.one/Tool/Loon/Lpx/Dewu_remove_ads.lpx",
     "sections": {
-      "Map Local": 8,
+      "Map Local": 7,
       "Body Rewrite": 3,
       "MITM": 1
     },
@@ -2935,7 +3047,7 @@
         "name": "得物"
       }
     ],
-    "reason": "保留当前主模块的完整处理，备选来源仅作对照。",
+    "reason": "广告接口已覆盖，保留商品图片所在的资源目录。",
     "requirement": "CORE_VERSION>=20",
     "general_exclusion_key": "Dewu_remove_ads",
     "general_exclusion_rules": 1
@@ -3105,6 +3217,9 @@
     "general_exclusion_rules": 2,
     "aliases": [
       "DiDiChuxing.sgmodule"
+    ],
+    "alias_names": [
+      "滴滴出行"
     ]
   },
   {
@@ -3225,7 +3340,7 @@
         "name": "叮咚买菜"
       }
     ],
-    "reason": "保留当前主模块的完整处理，备选来源仅作对照。",
+    "reason": "首页弹窗和会员广告已有规则，不扩展到其他网关和下单请求。",
     "requirement": "CORE_VERSION>=20",
     "general_exclusion_key": "DingdongMaicai_remove_ads",
     "general_exclusion_rules": 2
@@ -3342,7 +3457,7 @@
         "name": "DLabel云标签"
       }
     ],
-    "reason": "保留当前主模块的完整处理，备选来源仅作对照。",
+    "reason": "在启动配置阶段移除推广，避免额外解密对象存储域名。",
     "requirement": "CORE_VERSION>=20"
   },
   {
@@ -3432,15 +3547,19 @@
         "name": "豆瓣"
       }
     ],
-    "reason": "保留豆瓣电影和开屏处理，补专用广告图片域名，保留普通图片。",
-    "supplement": {
-      "upstream": "fmz200",
-      "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partD/Douban.sgmodule",
-      "source_sha256": "01db85fb45ba430023026d0bd928b054c79080f2298c2f50883f4825f76a92cc",
-      "rules": [
-        "DOMAIN, ad.doubanio.com, REJECT-DROP"
-      ]
-    },
+    "reason": "保留豆瓣电影和开屏处理，过滤专用广告图片域名，保留普通图片。",
+    "feature": "开屏、信息流和搜索",
+    "parts": [
+      {
+        "feature": "广告图片",
+        "upstream": "fmz200",
+        "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partD/Douban.sgmodule",
+        "source_sha256": "01db85fb45ba430023026d0bd928b054c79080f2298c2f50883f4825f76a92cc",
+        "rules": [
+          "DOMAIN, ad.doubanio.com, REJECT-DROP"
+        ]
+      }
+    ],
     "requirement": "CORE_VERSION>=20",
     "general_exclusion_key": "DouBan_remove_ads",
     "general_exclusion_rules": 2
@@ -3531,6 +3650,9 @@
     "general_exclusion_rules": 2,
     "aliases": [
       "DouyuLive.sgmodule"
+    ],
+    "alias_names": [
+      "斗鱼直播"
     ]
   },
   {
@@ -3659,7 +3781,7 @@
         "name": "e充电"
       }
     ],
-    "reason": "保留当前主模块的完整处理，备选来源仅作对照。",
+    "reason": "优先处理广告接口，避免拦截仅对应一批历史素材的固定路径。",
     "requirement": "CORE_VERSION>=20",
     "general_exclusion_key": "EasyCharge_remove_ads",
     "general_exclusion_rules": 2
@@ -3769,7 +3891,7 @@
         "name": "中华万年历"
       }
     ],
-    "reason": "保留当前主模块的完整处理，备选来源仅作对照。",
+    "reason": "保留日历页面的定向处理，不引入其他日历应用及通用统计域名。",
     "requirement": "CORE_VERSION>=20"
   },
   {
@@ -3795,7 +3917,7 @@
   {
     "category": "去广告",
     "date": "2025-10-26",
-    "description": "去广告配置（自用，持续更新...）",
+    "description": "过滤部分影视应用的启动广告、公告和推荐。",
     "file": "FakeiOSAds.sgmodule",
     "icon": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/icons/apps/AppStore.png",
     "name": "IOS伪装影视APP净化[墨鱼版]",
@@ -3930,39 +4052,20 @@
         "name": "丰巢"
       }
     ],
-    "reason": "补丰巢客户端的广告接口，保留取件和微信小程序请求。",
-    "supplement": {
-      "upstream": "fmz200",
-      "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partF/FengChao.sgmodule",
-      "source_sha256": "b651877c53b9a8de59ea7eb5dc172bc8f7fd244d028028ce1abb359dbda9b88a",
-      "rules": [
-        "^https://consumer\\.fcbox\\.com/v\\d/ad/ _ reject"
-      ]
-    },
+    "reason": "过滤丰巢客户端的广告接口，保留取件和微信小程序请求。",
+    "feature": "弹窗、首页和生活服务",
+    "parts": [
+      {
+        "feature": "客户端广告",
+        "upstream": "fmz200",
+        "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partF/FengChao.sgmodule",
+        "source_sha256": "b651877c53b9a8de59ea7eb5dc172bc8f7fd244d028028ce1abb359dbda9b88a",
+        "rules": [
+          "^https://consumer\\.fcbox\\.com/v\\d/ad/ _ reject"
+        ]
+      }
+    ],
     "requirement": "CORE_VERSION>=20"
-  },
-  {
-    "category": "去广告",
-    "date": "2026-11-11 21:17:23",
-    "description": "清理飞客茶馆页面中的广告与推广。",
-    "file": "FeiKeChaGuan.sgmodule",
-    "icon": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/icons/apps/FeiKeChaGuan.png",
-    "name": "飞客茶馆",
-    "url": "https://raw.githubusercontent.com/msdx321/SelfSurge/main/modules/FeiKeChaGuan.sgmodule",
-    "upstream": "fmz200",
-    "kind": "individual",
-    "warnings": [],
-    "source": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partF/FeiKeChaGuan.sgmodule",
-    "sections": {
-      "URL Rewrite": 1,
-      "Body Rewrite": 1,
-      "Map Local": 4,
-      "Script": 2,
-      "MITM": 1
-    },
-    "requirement": "CORE_VERSION>=20",
-    "general_exclusion_key": "FeiKeChaGuan",
-    "general_exclusion_rules": 4
   },
   {
     "category": "去广告",
@@ -4007,7 +4110,7 @@
         "name": "粉笔"
       }
     ],
-    "reason": "保留当前主模块的完整处理，备选来源仅作对照。",
+    "reason": "覆盖课程与首页横幅。不引入依靠固定日期隐藏素材的旧版题库脚本。",
     "requirement": "CORE_VERSION>=20",
     "general_exclusion_key": "FenBi_remove_ads",
     "general_exclusion_rules": 1
@@ -4108,7 +4211,7 @@
         "name": "华尔街见闻"
       }
     ],
-    "reason": "保留当前主模块的完整处理，备选来源仅作对照。",
+    "reason": "按广告与热搜接口处理，保留共享素材下载。",
     "requirement": "CORE_VERSION>=20",
     "general_exclusion_key": "FinanceNews_remove_ads",
     "general_exclusion_rules": 1
@@ -4126,45 +4229,54 @@
     "warnings": [],
     "source": "https://kelee.one/Tool/Loon/Lpx/FleaMarket_remove_ads.lpx",
     "sections": {
-      "Map Local": 7,
-      "Body Rewrite": 17,
+      "Map Local": 6,
+      "Body Rewrite": 21,
       "MITM": 1
     },
     "alternatives": [
       {
-        "upstream": "fmz200",
-        "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partX/XianYu.sgmodule",
-        "name": "闲鱼"
-      },
-      {
         "upstream": "ddgksf2013",
         "url": "https://raw.githubusercontent.com/ddgksf2013/Rewrite/master/AdBlock/GoofishAds.conf",
         "name": "小黄鱼净化[墨鱼版]"
+      },
+      {
+        "upstream": "fmz200",
+        "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partX/XianYu.sgmodule",
+        "name": "闲鱼"
       }
     ],
-    "reason": "保留闲鱼的页面级处理，跳过可能影响支付宝、优酷和其他应用的通用规则。",
+    "reason": "首页和搜索保留按卡片过滤。商品推荐只移除 mamaAD，购买页保留其他字段。圈子横幅单独清理，不影响其他阿里应用。",
+    "feature": "开屏、商品信息流和搜索",
+    "parts": [
+      {
+        "feature": "群组和圈子的横幅",
+        "upstream": "fmz200",
+        "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partX/XianYu.sgmodule",
+        "source_sha256": "80d7796e58e7f0fdb1a2cb3db81aaf56db4cae122120449e0eed64f9ecbccaed",
+        "rules": [
+          "http-response-jq ^https://acs\\.m\\.goofish\\.com/gw/mtop\\.taobao\\.idle\\.group\\.myself\\.banner/ '. as $original | try (if (.data.bannerList | type) == \"array\" then .data.bannerList = [] else . end) catch $original'",
+          "http-response-jq ^https://acs\\.m\\.goofish\\.com/gw/mtop\\.taobao\\.idle\\.circle\\.myself\\.banner/1\\.0(?:[/?]|$) '. as $original | try (if (.data.bannerList | type) == \"array\" then .data.bannerList = [] else . end) catch $original'"
+        ]
+      },
+      {
+        "feature": "商品推荐、购买页和广告曝光",
+        "upstream": "ddgksf2013",
+        "url": "https://raw.githubusercontent.com/ddgksf2013/Rewrite/master/AdBlock/GoofishAds.conf",
+        "source_sha256": "6112a98d133ccd602b6906e05c811f402ee1902a15b56397db9ebdde8d4321d1",
+        "rules": [
+          "http-response-jq ^https://acs\\.m\\.goofish\\.com/gw/mtop\\.taobao\\.idle\\.item\\.recommend\\.list/ '. as $original | try (if (.data.cardList | type) == \"array\" then .data.cardList |= map(select(if type == \"object\" then (.cardData.bizType != \"mamaAD\") else true end)) else . end) catch $original'",
+          "http-response-jq ^https://acs\\.m\\.goofish\\.com/gw/mtop\\.taobao\\.idle\\.item\\.buy\\.feeds/ '. as $original | try (if (.data.sections | type) == \"array\" then del(.data.sections) else . end) catch $original'",
+          "^https://acs\\.m\\.goofish\\.com/gw/mtop\\.idle\\.ad\\.expose(?:[/?]|$) data-type=text data=\"\" status-code=200"
+        ],
+        "replaced": [
+          "acs.m.goofish.com/gw/mtop.taobao.idle.item.recommend.list/",
+          "acs.m.goofish.com/gw/mtop.taobao.idle.item.buy.feeds/"
+        ]
+      }
+    ],
     "requirement": "CORE_VERSION>=20",
     "general_exclusion_key": "FleaMarket_remove_ads",
     "general_exclusion_rules": 1
-  },
-  {
-    "category": "去广告",
-    "date": "2026-11-11 21:17:23",
-    "description": "拦截飞猪的广告请求。",
-    "file": "Fliggy.sgmodule",
-    "icon": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/icons/apps/Fliggy.png",
-    "name": "飞猪",
-    "url": "https://raw.githubusercontent.com/msdx321/SelfSurge/main/modules/Fliggy.sgmodule",
-    "upstream": "fmz200",
-    "kind": "individual",
-    "warnings": [],
-    "source": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partF/Fliggy.sgmodule",
-    "sections": {
-      "URL Rewrite": 2,
-      "Map Local": 2,
-      "MITM": 1
-    },
-    "requirement": "CORE_VERSION>=20"
   },
   {
     "category": "去广告",
@@ -4183,7 +4295,23 @@
       "Script": 2,
       "MITM": 1
     },
-    "requirement": "CORE_VERSION>=20"
+    "alternatives": [
+      {
+        "upstream": "fmz200",
+        "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partF/FeiKeChaGuan.sgmodule",
+        "name": "飞客茶馆"
+      }
+    ],
+    "reason": "飞客茶馆和飞客的广告接口重合。用论坛和签到页的定向处理，跳过旧 IP 与共享图片目录。",
+    "requirement": "CORE_VERSION>=20",
+    "general_exclusion_key": "FlyerTea_remove_ads",
+    "general_exclusion_rules": 4,
+    "aliases": [
+      "FeiKeChaGuan.sgmodule"
+    ],
+    "alias_names": [
+      "飞客茶馆"
+    ]
   },
   {
     "category": "签到",
@@ -4317,7 +4445,7 @@
   {
     "category": "去广告",
     "date": "2026-11-11 21:17:23",
-    "description": "拦截游戏时光的广告请求。",
+    "description": "清除开屏广告字段，关闭文章页广告。",
     "file": "GameTime.sgmodule",
     "icon": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/icons/apps/GameTime.png",
     "name": "游戏时光",
@@ -4327,11 +4455,43 @@
     "warnings": [],
     "source": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partY/GameTime.sgmodule",
     "sections": {
+      "Body Rewrite": 1,
       "URL Rewrite": 1,
-      "Map Local": 1,
       "MITM": 1
     },
-    "requirement": "CORE_VERSION>=20"
+    "alternatives": [
+      {
+        "upstream": "fmz200",
+        "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partV/vgTime.sgmodule",
+        "name": "vgTime"
+      }
+    ],
+    "reason": "保留游戏时光的文章去广告。启动接口只清除广告字段，保留配置和返回状态。",
+    "feature": "文章页广告开关",
+    "parts": [
+      {
+        "feature": "开屏广告字段",
+        "upstream": "fmz200",
+        "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partV/vgTime.sgmodule",
+        "source_sha256": "74c08063cbece8d24480d052a28fa2f29bb97de8fcb8d6b30e2110eaa9d379d6",
+        "rules": [
+          "http-response-jq ^https?://app02\\.vgtime\\.com:8080/vgtime-app/api/v2/init/ad\\.json(?:[/?]|$) '. as $original | try (if (.data | type) == \"object\" and (.data | has(\"ad\")) then .data.ad = null else . end) catch $original'"
+        ],
+        "replaced": [
+          "app02.vgtime.com:8080/vgtime-app/api/v2/init/ad.json$"
+        ],
+        "reference_scripts": {
+          "https://raw.githubusercontent.com/app2smile/rules/master/js/vgtime.js": "489f711e41734a6c9a8749d79923c3dc3930c63239fc7e97cb3e25a29c9eafd3"
+        }
+      }
+    ],
+    "requirement": "CORE_VERSION>=20",
+    "aliases": [
+      "vgTime.sgmodule"
+    ],
+    "alias_names": [
+      "vgTime"
+    ]
   },
   {
     "category": "去广告",
@@ -4357,7 +4517,7 @@
         "name": "稿定设计"
       }
     ],
-    "reason": "保留当前主模块的完整处理，备选来源仅作对照。",
+    "reason": "按开屏、对话框和模板页面处理，避免增加独立投放域名的解密。",
     "requirement": "CORE_VERSION>=20"
   },
   {
@@ -4578,7 +4738,8 @@
     "warnings": [],
     "source": "https://kelee.one/Tool/Loon/Lpx/GuideRank_remove_ads.lpx",
     "sections": {
-      "Map Local": 9,
+      "URL Rewrite": 1,
+      "Map Local": 8,
       "Body Rewrite": 2,
       "MITM": 1
     },
@@ -4589,7 +4750,19 @@
         "name": "盖得排行"
       }
     ],
-    "reason": "保留当前主模块的完整处理，备选来源仅作对照。",
+    "reason": "将地区开屏、活动弹窗和榜单推广分开处理，保留城市信息。",
+    "feature": "分类横幅和榜单推广",
+    "parts": [
+      {
+        "feature": "按城市投放的开屏广告",
+        "upstream": "fmz200",
+        "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partG/GaiDePaiHang.sgmodule",
+        "source_sha256": "78714e0f44136e87e9444484988271644ec63fe05c0f3f70bc6fcd5ae0337dc9",
+        "rules": [
+          "^https://zone\\.guiderank\\-app\\.com/guiderank-web/app/ad/listLaunchADByCity\\.do(?:[/?]|$) _ reject"
+        ]
+      }
+    ],
     "requirement": "CORE_VERSION>=20",
     "general_exclusion_key": "GuideRank_remove_ads",
     "general_exclusion_rules": 1
@@ -4781,7 +4954,7 @@
         "name": "华住会"
       }
     ],
-    "reason": "保留当前主模块的完整处理，备选来源仅作对照。",
+    "reason": "使用当前首页和酒店列表的规则，跳过旧域名的任意端口匹配。",
     "requirement": "CORE_VERSION>=20",
     "general_exclusion_key": "HantingHotels_remove_ads",
     "general_exclusion_rules": 1
@@ -4866,7 +5039,7 @@
         "name": "小睡眠"
       }
     ],
-    "reason": "保留当前主模块的完整处理，备选来源仅作对照。",
+    "reason": "启动配置已有处理，并覆盖助眠、发现和个人页广告。",
     "requirement": "CORE_VERSION>=20",
     "general_exclusion_key": "HeartideBrainWave_remove_ads",
     "general_exclusion_rules": 1
@@ -4966,26 +5139,30 @@
     },
     "alternatives": [
       {
-        "upstream": "fmz200",
-        "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partX/Ximalaya.sgmodule",
-        "name": "喜马拉雅"
-      },
-      {
         "upstream": "ddgksf2013",
         "url": "https://raw.githubusercontent.com/ddgksf2013/Rewrite/master/AdBlock/Ximalaya.conf",
         "name": "喜马拉雅净化[墨鱼版]"
+      },
+      {
+        "upstream": "fmz200",
+        "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partX/Ximalaya.sgmodule",
+        "name": "喜马拉雅"
       }
     ],
-    "reason": "保留播放与首页响应处理，补喜马拉雅的两处广告服务，避免重叠脚本。",
-    "supplement": {
-      "upstream": "fmz200",
-      "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partX/Ximalaya.sgmodule",
-      "source_sha256": "4c5ed1aa77f86715ed360795148771c1a532f945e103fb65f5902cd3b480045c",
-      "rules": [
-        "DOMAIN, ad.ximalaya.com, REJECT-DROP",
-        "DOMAIN, adse-v2.ximalaya.com, REJECT-DROP"
-      ]
-    },
+    "reason": "保留播放与首页响应处理，过滤喜马拉雅的两处广告服务，避免重叠脚本。",
+    "feature": "开屏、播放器和首页",
+    "parts": [
+      {
+        "feature": "广告投放",
+        "upstream": "fmz200",
+        "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partX/Ximalaya.sgmodule",
+        "source_sha256": "4c5ed1aa77f86715ed360795148771c1a532f945e103fb65f5902cd3b480045c",
+        "rules": [
+          "DOMAIN, ad.ximalaya.com, REJECT-DROP",
+          "DOMAIN, adse-v2.ximalaya.com, REJECT-DROP"
+        ]
+      }
+    ],
     "requirement": "CORE_VERSION>=20"
   },
   {
@@ -5234,16 +5411,20 @@
         "name": "虎扑"
       }
     ],
-    "reason": "保留赛事和社区页面处理，补虎扑广告交易域名，保留承载其他内容的 goblin 接口。",
-    "supplement": {
-      "upstream": "fmz200",
-      "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partH/Hupu.sgmodule",
-      "source_sha256": "b1ffc17fe0d75a2ffc226c83dad97ebd49e0872111494b623e50aadc9f456815",
-      "rules": [
-        "DOMAIN, adx.hupu.com, REJECT-DROP",
-        "DOMAIN, adx-api.hupu.com, REJECT-DROP"
-      ]
-    },
+    "reason": "保留赛事和社区页面处理，过滤虎扑广告交易域名，保留承载其他内容的 goblin 接口。",
+    "feature": "开屏、首页和个人页",
+    "parts": [
+      {
+        "feature": "广告交易",
+        "upstream": "fmz200",
+        "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partH/Hupu.sgmodule",
+        "source_sha256": "b1ffc17fe0d75a2ffc226c83dad97ebd49e0872111494b623e50aadc9f456815",
+        "rules": [
+          "DOMAIN, adx.hupu.com, REJECT-DROP",
+          "DOMAIN, adx-api.hupu.com, REJECT-DROP"
+        ]
+      }
+    ],
     "requirement": "CORE_VERSION>=20",
     "general_exclusion_key": "HUPU_remove_ads",
     "general_exclusion_rules": 5
@@ -5273,7 +5454,7 @@
         "name": "虎嗅"
       }
     ],
-    "reason": "保留当前主模块的完整处理，备选来源仅作对照。",
+    "reason": "保留广告配置和文章相关推荐处理，不增加其他业务域名。",
     "requirement": "CORE_VERSION>=20",
     "general_exclusion_key": "Huxiu_remove_ads",
     "general_exclusion_rules": 1
@@ -5455,7 +5636,7 @@
         "name": "小象超市"
       }
     ],
-    "reason": "保留当前主模块的完整处理，备选来源仅作对照。",
+    "reason": "开屏与运营接口重合，保留分类横幅和个人页推广处理。",
     "requirement": "CORE_VERSION>=20"
   },
   {
@@ -5537,15 +5718,19 @@
         "name": "爱奇艺"
       }
     ],
-    "reason": "补爱奇艺移动广告域名，保留主模块对 cupid 的直连和响应处理。",
-    "supplement": {
-      "upstream": "fmz200",
-      "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partA/iQIYI.sgmodule",
-      "source_sha256": "ee022be1e1d7eb739d330b2e665d148ac9487600ebd50ddc9ce35e1edd9b5514",
-      "rules": [
-        "DOMAIN, ad.m.iqiyi.com, REJECT-DROP"
-      ]
-    },
+    "reason": "过滤爱奇艺移动广告域名，保留播放器对 cupid 的直连和响应处理。",
+    "feature": "开屏、焦点图和搜索页",
+    "parts": [
+      {
+        "feature": "移动端广告",
+        "upstream": "fmz200",
+        "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partA/iQIYI.sgmodule",
+        "source_sha256": "ee022be1e1d7eb739d330b2e665d148ac9487600ebd50ddc9ce35e1edd9b5514",
+        "rules": [
+          "DOMAIN, ad.m.iqiyi.com, REJECT-DROP"
+        ]
+      }
+    ],
     "requirement": "CORE_VERSION>=20",
     "general_exclusion_key": "iQiYi_Video_remove_ads",
     "general_exclusion_rules": 1
@@ -5564,7 +5749,7 @@
     "source": "https://kelee.one/Tool/Loon/Lpx/iReader_remove_ads.lpx",
     "sections": {
       "Rule": 1,
-      "Map Local": 6,
+      "Map Local": 8,
       "Body Rewrite": 2,
       "MITM": 1
     },
@@ -5575,7 +5760,20 @@
         "name": "掌阅"
       }
     ],
-    "reason": "保留当前主模块的完整处理，备选来源仅作对照。",
+    "reason": "书城和频道配置按字段过滤，开屏和旧版广告单独处理，不影响封面图。",
+    "feature": "书城、朗读页和弹窗",
+    "parts": [
+      {
+        "feature": "开屏与旧版广告",
+        "upstream": "fmz200",
+        "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partZ/iReader.sgmodule",
+        "source_sha256": "1b3f3fd114b810dbaa983337f0bc73467feb1120ca3c034363195768d5cab2c8",
+        "rules": [
+          "^https://ih2\\.ireader\\.com/zyapi/self/screen/ad(?:[/?]|$) data-type=text data=\" \" status-code=200",
+          "^https://ih2\\.ireader\\.com/zycl/api/ad/ data-type=text data=\" \" status-code=200"
+        ]
+      }
+    ],
     "requirement": "CORE_VERSION>=20",
     "general_exclusion_key": "iReader_remove_ads",
     "general_exclusion_rules": 5
@@ -5644,7 +5842,7 @@
         "name": "IT之家"
       }
     ],
-    "reason": "保留当前主模块的完整处理，备选来源仅作对照。",
+    "reason": "保留可单独控制横幅和置顶的脚本，避免重复修改首页列表。",
     "arguments": "removePinnedArticles:false,removeAllBanners:false",
     "help": "removePinnedArticles 移除置顶文章。removeAllBanners 移除全部横幅。",
     "requirement": "CORE_VERSION>=20",
@@ -5713,18 +5911,22 @@
         "name": "京东"
       }
     ],
-    "reason": "保留京东客户端处理，只补独立广告域名，避免影响商品图片。",
-    "supplement": {
-      "upstream": "fmz200",
-      "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partJ/JD.com.sgmodule",
-      "source_sha256": "e5b46299921125cea2634da25d84bc2db4ec7c8a05e282812cabf202c7061898",
-      "rules": [
-        "DOMAIN, ad.3.cn, REJECT-DROP"
-      ]
-    },
+    "reason": "保留京东客户端处理，仅过滤独立广告域名，避免影响商品图片。",
+    "feature": "开屏和个人页推广",
+    "parts": [
+      {
+        "feature": "独立广告服务",
+        "upstream": "fmz200",
+        "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partJ/JD.com.sgmodule",
+        "source_sha256": "e5b46299921125cea2634da25d84bc2db4ec7c8a05e282812cabf202c7061898",
+        "rules": [
+          "DOMAIN, ad.3.cn, REJECT-DROP"
+        ]
+      }
+    ],
     "requirement": "CORE_VERSION>=20",
     "general_exclusion_key": "JD_remove_ads",
-    "general_exclusion_rules": 2
+    "general_exclusion_rules": 3
   },
   {
     "category": "去广告",
@@ -5759,13 +5961,13 @@
     "warnings": [],
     "source": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partJ/JDFinance.sgmodule",
     "sections": {
-      "URL Rewrite": 3,
+      "URL Rewrite": 1,
       "Map Local": 3,
       "MITM": 1
     },
     "requirement": "CORE_VERSION>=20",
     "general_exclusion_key": "JDFinance",
-    "general_exclusion_rules": 3
+    "general_exclusion_rules": 2
   },
   {
     "category": "去广告",
@@ -5847,7 +6049,7 @@
         "name": "驾考宝典"
       }
     ],
-    "reason": "保留当前主模块的完整处理，备选来源仅作对照。",
+    "reason": "按广告接口和首页推荐位处理，不按文件名片段过滤共享素材。",
     "requirement": "CORE_VERSION>=20",
     "general_exclusion_key": "JiaKaoBaoDian_remove_ads",
     "general_exclusion_rules": 1
@@ -5896,7 +6098,7 @@
         "name": "驾校一点通"
       }
     ],
-    "reason": "保留当前主模块的完整处理，备选来源仅作对照。",
+    "reason": "保留当前广告竞价与弹窗规则，不扩展到历史域名的跳转服务。",
     "requirement": "CORE_VERSION>=20",
     "general_exclusion_key": "JiaXiaoDrive_remove_ads",
     "general_exclusion_rules": 1
@@ -6016,7 +6218,7 @@
         "name": "金十数据"
       }
     ],
-    "reason": "保留当前主模块的完整处理，备选来源仅作对照。",
+    "reason": "按版本处理广告和搜索热词，避免过宽的广告前缀。",
     "requirement": "CORE_VERSION>=20"
   },
   {
@@ -6153,8 +6355,22 @@
       "URL Rewrite": 2,
       "MITM": 1
     },
+    "alternatives": [
+      {
+        "upstream": "fmz200",
+        "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partV/VistaKanTianXia.sgmodule",
+        "name": "Vista看天下"
+      }
+    ],
+    "reason": "采用完整的 index 开屏路径和弹窗请求，跳过旧版缺少字母的 inde 路径。",
     "general_exclusion_key": "KanTianXia",
-    "general_exclusion_rules": 2
+    "general_exclusion_rules": 2,
+    "aliases": [
+      "VistaKanTianXia.sgmodule"
+    ],
+    "alias_names": [
+      "Vista看天下"
+    ]
   },
   {
     "category": "去广告",
@@ -6189,31 +6405,48 @@
     "source": "https://kelee.one/Tool/Loon/Lpx/Keep_remove_ads.lpx",
     "sections": {
       "Rule": 1,
-      "Map Local": 9,
-      "Body Rewrite": 5,
+      "Map Local": 10,
+      "Body Rewrite": 6,
       "MITM": 1
     },
     "alternatives": [
       {
-        "upstream": "fmz200",
-        "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partK/Keep.sgmodule",
-        "name": "Keep"
-      },
-      {
         "upstream": "ddgksf2013",
         "url": "https://raw.githubusercontent.com/ddgksf2013/Rewrite/master/AdBlock/KeepAds.conf",
         "name": "Keep应用净化[墨鱼版]"
+      },
+      {
+        "upstream": "fmz200",
+        "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partK/Keep.sgmodule",
+        "name": "Keep"
       }
     ],
-    "reason": "两个备选来源都覆盖广告预加载。沿用空响应，保留跑步页与训练页面的其余请求。",
-    "supplement": {
-      "upstream": "ddgksf2013",
-      "url": "https://raw.githubusercontent.com/ddgksf2013/Rewrite/master/AdBlock/KeepAds.conf",
-      "source_sha256": "a9d5ec743aed3d7fedc2874d3cefd2d623b7fcd290647f70cf7fec7ff83aa41e",
-      "rules": [
-        "^https://api\\.gotokeep\\.com/ads/v\\d/ads/preload(?:[/?]|$) data-type=text data=\"\" status-code=200"
-      ]
-    },
+    "reason": "信息流和训练页保留现有筛选。单独清理个人页浮层、广告预加载和会员引导，不拦截升级与训练配置。",
+    "feature": "开屏、训练首页和搜索",
+    "parts": [
+      {
+        "feature": "个人页浮层",
+        "upstream": "fmz200",
+        "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partK/Keep.sgmodule",
+        "source_sha256": "48fa4bbe4ee0cd8c318dfad54decffacb84f07d8cd0766a7abca0c9ab95056be",
+        "rules": [
+          "http-response-jq ^https://api\\.gotokeep\\.com/athena/v\\d/people/my$ '. as $original | try (if (.data.floatingInfo | type) == \"object\" then .data.floatingInfo = {} else . end) catch $original'"
+        ],
+        "reference_scripts": {
+          "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Scripts/keep.js": "4efaba25017ff63e2e39e7fa55fac425e38262576bb31fe487b98ce5fce37f92"
+        }
+      },
+      {
+        "feature": "预加载和会员弹窗",
+        "upstream": "ddgksf2013",
+        "url": "https://raw.githubusercontent.com/ddgksf2013/Rewrite/master/AdBlock/KeepAds.conf",
+        "source_sha256": "a9d5ec743aed3d7fedc2874d3cefd2d623b7fcd290647f70cf7fec7ff83aa41e",
+        "rules": [
+          "^https://api\\.gotokeep\\.com/ads/v\\d/ads/preload(?:[/?]|$) data-type=text data=\"\" status-code=200",
+          "^https://api\\.gotokeep\\.com/kprime/v\\d/popups/primeGuide(?:[/?]|$) data-type=text data=\"\" status-code=200"
+        ]
+      }
+    ],
     "requirement": "CORE_VERSION>=20",
     "general_exclusion_key": "Keep_remove_ads",
     "general_exclusion_rules": 1
@@ -6356,7 +6589,7 @@
         "name": "快递100"
       }
     ],
-    "reason": "保留当前主模块的完整处理，备选来源仅作对照。",
+    "reason": "按快递页面处理，跳过共享营销域名与跨应用的小程序规则。",
     "requirement": "CORE_VERSION>=20"
   },
   {
@@ -6393,7 +6626,7 @@
     "source": "https://kelee.one/Tool/Loon/Lpx/KuaiKanComic_remove_ads.lpx",
     "sections": {
       "Rule": 3,
-      "Map Local": 20,
+      "Map Local": 19,
       "Script": 4,
       "MITM": 1
     },
@@ -6405,19 +6638,26 @@
       }
     ],
     "reason": "快看与快看漫画的广告接口重合。保留客户端页面处理，再覆盖另一条广告路径。",
-    "supplement": {
-      "upstream": "fmz200",
-      "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partK/KuaiKan.sgmodule",
-      "source_sha256": "c3d9cb636fb0101563f2452b3ea3f793d6dd9a04e8ab2d6c18989e72ac2fd973",
-      "rules": [
-        "^https://api\\.kkmh\\.com/v\\d/advertisement/ data-type=text data=\" \" status-code=200"
-      ]
-    },
+    "feature": "开屏、漫画和社区",
+    "parts": [
+      {
+        "feature": "漫画广告",
+        "upstream": "fmz200",
+        "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partK/KuaiKan.sgmodule",
+        "source_sha256": "c3d9cb636fb0101563f2452b3ea3f793d6dd9a04e8ab2d6c18989e72ac2fd973",
+        "rules": [
+          "^https://api\\.kkmh\\.com/v\\d/advertisement/ data-type=text data=\" \" status-code=200"
+        ]
+      }
+    ],
     "requirement": "CORE_VERSION>=20",
     "general_exclusion_key": "KuaiKanComic_remove_ads",
     "general_exclusion_rules": 1,
     "aliases": [
       "KuaiKan.sgmodule"
+    ],
+    "alias_names": [
+      "快看"
     ]
   },
   {
@@ -6445,16 +6685,20 @@
         "name": "快手"
       }
     ],
-    "reason": "补快手商业下载和广告服务，跳过整个第三方下载域名。",
-    "supplement": {
-      "upstream": "fmz200",
-      "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partK/Kuaishou.sgmodule",
-      "source_sha256": "e0d130d2dd277b366991eef9f1679fceca3c070a34b5a72c2c1cd819965b3952",
-      "rules": [
-        "DOMAIN, cm.downloader.commercial.kuaishou.com, REJECT-DROP",
-        "DOMAIN, cm.ad.gifshow.com, REJECT-DROP"
-      ]
-    },
+    "reason": "过滤快手商业下载和广告服务，跳过整个第三方下载域名。",
+    "feature": "开屏、视频流和底栏",
+    "parts": [
+      {
+        "feature": "商业下载和广告服务",
+        "upstream": "fmz200",
+        "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partK/Kuaishou.sgmodule",
+        "source_sha256": "e0d130d2dd277b366991eef9f1679fceca3c070a34b5a72c2c1cd819965b3952",
+        "rules": [
+          "DOMAIN, cm.downloader.commercial.kuaishou.com, REJECT-DROP",
+          "DOMAIN, cm.ad.gifshow.com, REJECT-DROP"
+        ]
+      }
+    ],
     "requirement": "CORE_VERSION>=20"
   },
   {
@@ -6482,15 +6726,19 @@
         "name": "酷狗音乐"
       }
     ],
-    "reason": "已有酷狗广告服务拦截，补专用素材域名，保留音乐下载域名。",
-    "supplement": {
-      "upstream": "fmz200",
-      "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partK/KuGouMusic.sgmodule",
-      "source_sha256": "c9de3669e2003928f110cf15bdf275558312ad2ea51d39d5faebe3bb4cdefbae",
-      "rules": [
-        "DOMAIN, adsfile.bssdlbig.kugou.com, REJECT-DROP"
-      ]
-    },
+    "reason": "已有酷狗广告服务拦截，过滤专用素材域名，保留音乐下载域名。",
+    "feature": "开屏、评论区和播放器",
+    "parts": [
+      {
+        "feature": "广告素材",
+        "upstream": "fmz200",
+        "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partK/KuGouMusic.sgmodule",
+        "source_sha256": "c9de3669e2003928f110cf15bdf275558312ad2ea51d39d5faebe3bb4cdefbae",
+        "rules": [
+          "DOMAIN, adsfile.bssdlbig.kugou.com, REJECT-DROP"
+        ]
+      }
+    ],
     "requirement": "CORE_VERSION>=20",
     "general_exclusion_key": "KuGou_remove_ads",
     "general_exclusion_rules": 1
@@ -6559,16 +6807,20 @@
         "name": "酷我音乐"
       }
     ],
-    "reason": "补酷我专用广告服务，跳过匹配范围更大的关键词规则。",
-    "supplement": {
-      "upstream": "fmz200",
-      "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partK/KuwoMusic.sgmodule",
-      "source_sha256": "dc19f5845035ee1da4cdf8e8a3d057983cbd312dc9f02ebb64e065064ba483bf",
-      "rules": [
-        "DOMAIN, mobilead.kuwo.cn, REJECT-DROP",
-        "DOMAIN, ad.kuwo.cn, REJECT-DROP"
-      ]
-    },
+    "reason": "过滤酷我专用广告服务，跳过匹配范围更大的关键词规则。",
+    "feature": "开屏、横幅和信息流",
+    "parts": [
+      {
+        "feature": "专用广告服务",
+        "upstream": "fmz200",
+        "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partK/KuwoMusic.sgmodule",
+        "source_sha256": "dc19f5845035ee1da4cdf8e8a3d057983cbd312dc9f02ebb64e065064ba483bf",
+        "rules": [
+          "DOMAIN, mobilead.kuwo.cn, REJECT-DROP",
+          "DOMAIN, ad.kuwo.cn, REJECT-DROP"
+        ]
+      }
+    ],
     "requirement": "CORE_VERSION>=20"
   },
   {
@@ -6895,7 +7147,7 @@
         "name": "Line"
       }
     ],
-    "reason": "保留当前主模块的完整处理，备选来源仅作对照。",
+    "reason": "过滤广告位与素材，不重复添加已覆盖的广告服务。",
     "requirement": "CORE_VERSION>=20"
   },
   {
@@ -7019,7 +7271,7 @@
         "name": "掌上英雄联盟"
       }
     ],
-    "reason": "保留当前主模块的完整处理，备选来源仅作对照。",
+    "reason": "处理赛事与搜索推广，不按年份屏蔽通用图片。",
     "requirement": "CORE_VERSION>=20",
     "general_exclusion_key": "LOL_Bible_remove_ads",
     "general_exclusion_rules": 1
@@ -7149,7 +7401,7 @@
         "name": "联掌门户去广告"
       }
     ],
-    "reason": "保留当前主模块的完整处理，备选来源仅作对照。",
+    "reason": "漫画广告位和配置已覆盖，保留正常的网络协议协商。",
     "requirement": "CORE_VERSION>=20"
   },
   {
@@ -7195,7 +7447,7 @@
         "name": "马蜂窝"
       }
     ],
-    "reason": "保留当前主模块的完整处理，备选来源仅作对照。",
+    "reason": "保留首页与个人页处理，不拦截版本更新或全部推送设置。",
     "requirement": "CORE_VERSION>=20",
     "general_exclusion_key": "MaFengWo_remove_ads",
     "general_exclusion_rules": 1
@@ -7221,7 +7473,7 @@
     },
     "requirement": "CORE_VERSION>=20",
     "general_exclusion_key": "MaiDanBa",
-    "general_exclusion_rules": 1
+    "general_exclusion_rules": 2
   },
   {
     "category": "去广告",
@@ -7257,7 +7509,7 @@
     "warnings": [],
     "source": "https://kelee.one/Tool/Loon/Lpx/MailMaster_remove_ads.lpx",
     "sections": {
-      "Map Local": 3,
+      "Map Local": 4,
       "Body Rewrite": 2,
       "MITM": 1
     },
@@ -7273,7 +7525,19 @@
         "name": "网易邮箱"
       }
     ],
-    "reason": "保留当前主模块的完整处理，备选来源仅作对照。",
+    "reason": "邮箱配置只改指定字段，另拦截邮件广告。跳过同组文件中属于云音乐、新闻和公开课的规则。",
+    "feature": "侧栏、个人页和签到提醒",
+    "parts": [
+      {
+        "feature": "邮箱大师广告",
+        "upstream": "ddgksf2013",
+        "url": "https://raw.githubusercontent.com/ddgksf2013/Rewrite/master/AdBlock/NeteaseMailAds.conf",
+        "source_sha256": "3b60dfb83759c90263db50310a947324c3760c1d513ba52eb6d0c9d39a12a949",
+        "rules": [
+          "^https://appconf\\.mail\\.163\\.com/mmad/master/get\\.do(?:[/?]|$) data-type=text data=\"\" status-code=200"
+        ]
+      }
+    ],
     "requirement": "CORE_VERSION>=20",
     "general_exclusion_key": "MailMaster_remove_ads",
     "general_exclusion_rules": 2
@@ -7303,7 +7567,7 @@
         "name": "脉脉"
       }
     ],
-    "reason": "保留当前主模块的完整处理，备选来源仅作对照。",
+    "reason": "信息流、评论和礼物提示匹配相同，沿用一套响应处理。",
     "requirement": "CORE_VERSION>=20"
   },
   {
@@ -7474,7 +7738,7 @@
         "name": "美柚"
       }
     ],
-    "reason": "保留当前主模块的完整处理，备选来源仅作对照。",
+    "reason": "专用广告域名已覆盖，跳过共享配置和上报请求的重复脚本。",
     "requirement": "CORE_VERSION>=20",
     "general_exclusion_key": "MeetYou_remove_ads",
     "general_exclusion_rules": 2
@@ -7574,7 +7838,7 @@
         "name": "美图秀秀"
       }
     ],
-    "reason": "保留当前主模块的完整处理，备选来源仅作对照。",
+    "reason": "广告服务已按域名拦截，保留初始化响应中的非广告配置。",
     "requirement": "CORE_VERSION>=20"
   },
   {
@@ -7661,7 +7925,7 @@
         "name": "美颜相机"
       }
     ],
-    "reason": "保留当前主模块的完整处理，备选来源仅作对照。",
+    "reason": "只处理美颜相机首页与弹窗，跳过共享广告标识域名。",
     "requirement": "CORE_VERSION>=20"
   },
   {
@@ -7707,7 +7971,7 @@
         "name": "美丽修行"
       }
     ],
-    "reason": "保留当前主模块的完整处理，备选来源仅作对照。",
+    "reason": "首页接口已覆盖，并处理开屏、搜索和个人页的推广。",
     "requirement": "CORE_VERSION>=20",
     "general_exclusion_key": "Meizhixiuxing_remove_ads",
     "general_exclusion_rules": 1
@@ -7808,7 +8072,7 @@
         "name": "米游社"
       }
     ],
-    "reason": "保留当前主模块的完整处理，备选来源仅作对照。",
+    "reason": "按启动配置和搜索推荐位处理，避免按图片文件名匹配。",
     "requirement": "CORE_VERSION>=20",
     "general_exclusion_key": "miHoYoBBS_remove_ads",
     "general_exclusion_rules": 1
@@ -7866,7 +8130,7 @@
     "warnings": [],
     "source": "https://kelee.one/Tool/Loon/Lpx/MKZ_remove_ads.lpx",
     "sections": {
-      "Map Local": 5,
+      "Map Local": 4,
       "Script": 1,
       "MITM": 1
     },
@@ -7895,7 +8159,7 @@
         "name": "中国移动云盘"
       }
     ],
-    "reason": "保留当前主模块的完整处理，备选来源仅作对照。",
+    "reason": "保留广告投放响应处理，不引入旧端口和用户卡片配置的拦截。",
     "general_exclusion_key": "mobileClouds_remove_ads",
     "general_exclusion_rules": 2
   },
@@ -7964,17 +8228,21 @@
         "name": "墨迹天气"
       }
     ],
-    "reason": "保留天气页面处理，补墨迹开屏和广告素材域名，跳过整站 CDN。",
-    "supplement": {
-      "upstream": "fmz200",
-      "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partM/MojiWeather.sgmodule",
-      "source_sha256": "f355165bf7f71448dcc2bb5a490cd1038ac6cf2066910605635722f27348df2c",
-      "rules": [
-        "DOMAIN, ad.api.moji.com, REJECT-DROP",
-        "DOMAIN, adlaunch.moji.com, REJECT-DROP",
-        "DOMAIN, ads.mojicdn.com, REJECT-DROP"
-      ]
-    },
+    "reason": "保留天气页面处理，过滤墨迹开屏和广告素材域名，跳过整站 CDN。",
+    "feature": "天气页、工具栏和时景",
+    "parts": [
+      {
+        "feature": "广告投放与开屏素材",
+        "upstream": "fmz200",
+        "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partM/MojiWeather.sgmodule",
+        "source_sha256": "f355165bf7f71448dcc2bb5a490cd1038ac6cf2066910605635722f27348df2c",
+        "rules": [
+          "DOMAIN, ad.api.moji.com, REJECT-DROP",
+          "DOMAIN, adlaunch.moji.com, REJECT-DROP",
+          "DOMAIN, ads.mojicdn.com, REJECT-DROP"
+        ]
+      }
+    ],
     "requirement": "CORE_VERSION>=20"
   },
   {
@@ -8021,7 +8289,7 @@
         "name": "盒马"
       }
     ],
-    "reason": "保留当前主模块的完整处理，备选来源仅作对照。",
+    "reason": "保留客户端页面、地址和门店接口的局部处理，不重复改写同一网关。",
     "requirement": "CORE_VERSION>=20",
     "general_exclusion_key": "MrHema_remove_ads",
     "general_exclusion_rules": 2
@@ -8104,17 +8372,12 @@
     "warnings": [],
     "source": "https://kelee.one/Tool/Loon/Lpx/NeteaseCloudMusic_remove_ads.lpx",
     "sections": {
-      "Rule": 6,
+      "Rule": 7,
       "Map Local": 7,
       "Script": 6,
       "MITM": 1
     },
     "alternatives": [
-      {
-        "upstream": "fmz200",
-        "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partW/NetEaseCloudMusic.sgmodule",
-        "name": "网易云音乐"
-      },
       {
         "upstream": "ddgksf2013",
         "url": "https://raw.githubusercontent.com/ddgksf2013/Rewrite/master/AdBlock/NeteaseAds.conf",
@@ -8124,9 +8387,26 @@
         "upstream": "fmz200",
         "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partW/NetEase.sgmodule",
         "name": "网易"
+      },
+      {
+        "upstream": "fmz200",
+        "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partW/NetEaseCloudMusic.sgmodule",
+        "name": "网易云音乐"
       }
     ],
-    "reason": "保留可配置的播放与首页处理，避免重复修改同一批加密接口。",
+    "reason": "播放与首页由一套可配置脚本处理。广告图片按专用域名拦截，避免叠加解密脚本或整站图片规则。",
+    "feature": "播放广告和界面选项",
+    "parts": [
+      {
+        "feature": "云音乐广告图片",
+        "upstream": "fmz200",
+        "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partW/NetEase.sgmodule",
+        "source_sha256": "5a9a534ffc49ec04bba0eeba19292a959ef2b460065326a15ba608316267eab2",
+        "rules": [
+          "DOMAIN, admusicpic.music.126.net, REJECT-DROP"
+        ]
+      }
+    ],
     "arguments": "MY:false,DT:false,FX:false,PRGG:false,PRRK:false,PRDRD:false,PRSCVPT:false,PRST:false,PRRR:false,HMPR:false,PRMST:false,PRCN:false",
     "help": "MY [隐藏底栏]漫游标签。DT [隐藏底部]笔记标签。FX [隐藏底部]发现标签。PRGG [隐藏首页]问候语。PRRK [隐藏首页]排行榜。PRDRD [隐藏首页]每日推荐。PRSCVPT [隐藏首页]推荐歌单。PRST [隐藏首页]最近常听。PRRR [隐藏首页]雷达歌单。HMPR [隐藏首页]音乐合伙人。PRMST [隐藏首页]推荐专属歌单。PRCN [隐藏首页]你的专属歌单。",
     "requirement": "CORE_VERSION>=20"
@@ -8155,7 +8435,7 @@
         "name": "网易大神"
       }
     ],
-    "reason": "保留当前主模块的完整处理，备选来源仅作对照。",
+    "reason": "启动配置由脚本处理，避免用固定数组下标删除可能变化的条目。",
     "requirement": "CORE_VERSION>=20",
     "general_exclusion_key": "NetEaseGodlike_remove_ads",
     "general_exclusion_rules": 1
@@ -8213,7 +8493,7 @@
     "source": "https://kelee.one/Tool/Loon/Lpx/NeteaseNews_remove_ads.lpx",
     "sections": {
       "Rule": 2,
-      "Map Local": 7,
+      "Map Local": 2,
       "Script": 3,
       "MITM": 1
     },
@@ -8224,7 +8504,7 @@
         "name": "网易新闻"
       }
     ],
-    "reason": "保留当前主模块的完整处理，备选来源仅作对照。",
+    "reason": "只保留新闻、开屏与搜索处理，拆出原文件中云音乐、邮箱和严选的规则及解密域名。",
     "requirement": "CORE_VERSION>=20"
   },
   {
@@ -8250,7 +8530,7 @@
   {
     "category": "去广告",
     "date": "2026-11-11 21:17:23",
-    "description": "过滤网易严选的弹窗广告。",
+    "description": "过滤网易严选的开屏素材和活动弹窗。",
     "file": "NetEaseYanxuan.sgmodule",
     "icon": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/icons/apps/NetEaseYanxuan.png",
     "name": "网易严选",
@@ -8260,11 +8540,31 @@
     "warnings": [],
     "source": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partW/NetEaseYanxuan.sgmodule",
     "sections": {
-      "URL Rewrite": 3,
+      "URL Rewrite": 4,
       "MITM": 1
     },
+    "alternatives": [
+      {
+        "upstream": "fmz200",
+        "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partJ/JDFinance.sgmodule",
+        "name": "京东金融"
+      }
+    ],
+    "reason": "开屏素材归入严选模块，不再由京东金融和网易新闻处理同一请求。",
+    "feature": "应用弹窗和活动素材",
+    "parts": [
+      {
+        "feature": "严选开屏素材",
+        "upstream": "fmz200",
+        "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partJ/JDFinance.sgmodule",
+        "source_sha256": "fa29851ca40e1762a993c7e89c9d1e647eaa49b36d6ad675dd60b726186f30fc",
+        "rules": [
+          "^https://support\\.you\\.163\\.com/xhr/boot/getBootMedia\\.json(?:[/?]|$) _ reject"
+        ]
+      }
+    ],
     "general_exclusion_key": "NetEaseYanxuan",
-    "general_exclusion_rules": 3
+    "general_exclusion_rules": 4
   },
   {
     "category": "去广告",
@@ -8526,28 +8826,40 @@
   },
   {
     "category": "去广告",
-    "date": "2026-10-02 13:57:49",
-    "description": "移除开屏广告、广告横幅。",
+    "date": "2026-11-11 21:17:23",
+    "description": "过滤向日葵开屏广告和设备页推广。",
     "file": "OraySunlogin_remove_ads.sgmodule",
-    "icon": "https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/OraySunlogin.png",
+    "icon": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/icons/apps/Sunflower.png",
     "name": "向日葵去广告",
     "url": "https://raw.githubusercontent.com/msdx321/SelfSurge/main/modules/OraySunlogin_remove_ads.sgmodule",
-    "upstream": "Kelee",
+    "upstream": "fmz200",
     "kind": "individual",
     "warnings": [],
-    "source": "https://kelee.one/Tool/Loon/Lpx/OraySunlogin_remove_ads.lpx",
+    "source": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partX/Sunflower.sgmodule",
     "sections": {
-      "Map Local": 1,
+      "Map Local": 4,
       "MITM": 1
     },
     "alternatives": [
       {
-        "upstream": "fmz200",
-        "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partX/Sunflower.sgmodule",
-        "name": "向日葵"
+        "upstream": "Kelee",
+        "url": "https://kelee.one/Tool/Loon/Lpx/OraySunlogin_remove_ads.lpx",
+        "name": "向日葵去广告"
       }
     ],
-    "reason": "保留当前主模块的完整处理，备选来源仅作对照。",
+    "reason": "按素材标识分别处理开屏、设备页和免费版推广，保留远控连接与设备列表。",
+    "feature": "开屏和设备页推广",
+    "parts": [
+      {
+        "feature": "免费版设备页素材",
+        "upstream": "Kelee",
+        "url": "https://kelee.one/Tool/Loon/Lpx/OraySunlogin_remove_ads.lpx",
+        "source_sha256": "11180c9f186c603025b44ae8195be2e95fb6575ee2e69457ccfa48f5f38b2c72",
+        "rules": [
+          "^https://client\\-api\\-v2\\.oray\\.com/materials/SLCC_iOS_DEVICE_FREE\\? data-type=text data=\"{}\" header=\"Content-Type:application/json\" status-code=200"
+        ]
+      }
+    ],
     "requirement": "CORE_VERSION>=20",
     "general_exclusion_key": "OraySunlogin_remove_ads",
     "general_exclusion_rules": 2
@@ -8692,7 +9004,7 @@
         "name": "完美世界电竞"
       }
     ],
-    "reason": "保留当前主模块的完整处理，备选来源仅作对照。",
+    "reason": "推广配置已覆盖，另有热搜处理。",
     "requirement": "CORE_VERSION>=20",
     "general_exclusion_key": "PerfectWorldEsport_remove_ads",
     "general_exclusion_rules": 1
@@ -8759,7 +9071,7 @@
         "name": "中国人保"
       }
     ],
-    "reason": "保留当前主模块的完整处理，备选来源仅作对照。",
+    "reason": "头条、开屏和推荐路径已覆盖，同时处理首页与个人页配置。",
     "requirement": "CORE_VERSION>=20"
   },
   {
@@ -8812,7 +9124,8 @@
     "warnings": [],
     "source": "https://kelee.one/Tool/Loon/Lpx/PinDuoDuo_remove_ads.lpx",
     "sections": {
-      "Rule": 17,
+      "URL Rewrite": 1,
+      "Rule": 16,
       "Map Local": 20,
       "Body Rewrite": 8,
       "Script": 1,
@@ -8825,8 +9138,22 @@
         "name": "拼多多"
       }
     ],
-    "reason": "保留当前主模块的完整处理，备选来源仅作对照。",
-    "requirement": "CORE_VERSION>=20"
+    "reason": "在首页和订单处理之外拦截开屏接口，保留活动商品列表。",
+    "feature": "底栏、会场和取件页",
+    "parts": [
+      {
+        "feature": "开屏广告",
+        "upstream": "fmz200",
+        "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partP/Pinduoduo.sgmodule",
+        "source_sha256": "95ded98012fd8fb87ef73213885f491bef06117aecf92dc5d0b88c33ffe461ca",
+        "rules": [
+          "^https://api\\.pinduoduo\\.com/api/cappuccino/splash(?:[/?]|$) _ reject"
+        ]
+      }
+    ],
+    "requirement": "CORE_VERSION>=20",
+    "general_exclusion_key": "PinDuoDuo_remove_ads",
+    "general_exclusion_rules": 1
   },
   {
     "category": "去广告",
@@ -8935,9 +9262,7 @@
       "Map Local": 1,
       "MITM": 1
     },
-    "requirement": "CORE_VERSION>=20",
-    "general_exclusion_key": "PiPiGaoXiao",
-    "general_exclusion_rules": 1
+    "requirement": "CORE_VERSION>=20"
   },
   {
     "category": "去广告",
@@ -9059,7 +9384,7 @@
         "name": "朴朴超市"
       }
     ],
-    "reason": "保留当前主模块的完整处理，备选来源仅作对照。",
+    "reason": "处理横幅和消息中的推广，保留正常的域名解析。",
     "requirement": "CORE_VERSION>=20",
     "general_exclusion_key": "PuPuMall_remove_ads",
     "general_exclusion_rules": 2
@@ -9089,7 +9414,7 @@
         "name": "亲宝宝"
       }
     ],
-    "reason": "保留当前主模块的完整处理，备选来源仅作对照。",
+    "reason": "已处理广告接口和卡片配置，保留原有页面响应脚本。",
     "requirement": "CORE_VERSION>=20",
     "general_exclusion_key": "Qbb_remove_ads",
     "general_exclusion_rules": 1
@@ -9119,16 +9444,20 @@
         "name": "起点读书"
       }
     ],
-    "reason": "补起点客户端与书架广告，保留书籍推荐和阅读接口。",
-    "supplement": {
-      "upstream": "fmz200",
-      "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partQ/QiDianReading.sgmodule",
-      "source_sha256": "565d6f8c645d5636eb868a9bc4d962058000b6859795fbb92eaab87f2c44a61d",
-      "rules": [
-        "^https://magev6\\.if\\.qidian\\.com/argus/api/v1/client/iosad(?:[/?]|$) _ reject",
-        "^https://magev6\\.if\\.qidian\\.com/argus/api/v1/bookshelf/getad(?:[/?]|$) _ reject"
-      ]
-    },
+    "reason": "过滤起点客户端与书架广告，保留书籍推荐和阅读接口。",
+    "feature": "每日导读、文末广告和搜索",
+    "parts": [
+      {
+        "feature": "客户端和书架广告",
+        "upstream": "fmz200",
+        "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partQ/QiDianReading.sgmodule",
+        "source_sha256": "565d6f8c645d5636eb868a9bc4d962058000b6859795fbb92eaab87f2c44a61d",
+        "rules": [
+          "^https://magev6\\.if\\.qidian\\.com/argus/api/v1/client/iosad(?:[/?]|$) _ reject",
+          "^https://magev6\\.if\\.qidian\\.com/argus/api/v1/bookshelf/getad(?:[/?]|$) _ reject"
+        ]
+      }
+    ],
     "requirement": "CORE_VERSION>=20",
     "general_exclusion_key": "QiDian_remove_ads",
     "general_exclusion_rules": 2
@@ -9246,13 +9575,13 @@
         "name": "全民K歌"
       }
     ],
-    "reason": "保留当前主模块的完整处理，备选来源仅作对照。",
+    "reason": "在广告服务与配置阶段处理，不增加对共享图片域名的解密。",
     "requirement": "CORE_VERSION>=20"
   },
   {
     "category": "去广告",
     "date": "2026-11-11 21:17:23",
-    "description": "过滤QQ音乐的开屏广告。",
+    "description": "拦截 QQ 音乐广告服务，过滤开屏和播放页广告。",
     "file": "QQMusic_remove_ads.sgmodule",
     "icon": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/icons/apps/QQMusic.png",
     "name": "QQ音乐",
@@ -9262,8 +9591,8 @@
     "warnings": [],
     "source": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partQ/QQMusic.sgmodule",
     "sections": {
-      "Rule": 31,
-      "URL Rewrite": 5,
+      "Rule": 12,
+      "URL Rewrite": 3,
       "Map Local": 2,
       "MITM": 1
     },
@@ -9274,15 +9603,20 @@
         "name": "QQ音乐去广告"
       }
     ],
-    "reason": "保留 QQ 音乐开屏和播放页处理，补 QUIC 广告请求。",
-    "supplement": {
-      "upstream": "Kelee",
-      "url": "https://kelee.one/Tool/Loon/Lpx/QQMusic_remove_ads.lpx",
-      "source_sha256": "cdf745f6baa1872216ca1a1b1146d97c5f1ee38fd7ce493729dc1fe3c412f80e",
-      "rules": [
-        "DOMAIN, tmeadquic.y.qq.com, REJECT-DROP"
-      ]
-    },
+    "reason": "按音乐广告接口和素材路径处理，补上备用与 QUIC 广告域名。跳过与其他腾讯应用共用的整站拦截和固定 IP。",
+    "feature": "音乐广告接口和开屏素材",
+    "parts": [
+      {
+        "feature": "备用和 QUIC 广告服务",
+        "upstream": "Kelee",
+        "url": "https://kelee.one/Tool/Loon/Lpx/QQMusic_remove_ads.lpx",
+        "source_sha256": "cdf745f6baa1872216ca1a1b1146d97c5f1ee38fd7ce493729dc1fe3c412f80e",
+        "rules": [
+          "DOMAIN, tmeadbak.y.qq.com, REJECT-DROP",
+          "DOMAIN, tmeadquic.y.qq.com, REJECT-DROP"
+        ]
+      }
+    ],
     "requirement": "CORE_VERSION>=20"
   },
   {
@@ -9327,17 +9661,21 @@
         "name": "蜻蜓FM"
       }
     ],
-    "reason": "在 qtfm.cn 规则之外补蜻蜓旧域名下的广告、开屏和广告素材请求。",
-    "supplement": {
-      "upstream": "fmz200",
-      "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partQ/QingTingFM.sgmodule",
-      "source_sha256": "74a04da8a24444d9ef88420e93b452a8eb23265437faa468a40c7fabb25fbad3",
-      "rules": [
-        "DOMAIN, ad.qingting.fm, REJECT-DROP",
-        "DOMAIN, adlaunch.qingting.fm, REJECT-DROP",
-        "DOMAIN, ad-cdn.qingting.fm, REJECT-DROP"
-      ]
-    },
+    "reason": "在 qtfm.cn 规则之外过滤蜻蜓旧域名下的广告、开屏和广告素材请求。",
+    "feature": "开屏、信息流和相关推荐",
+    "parts": [
+      {
+        "feature": "旧版广告和开屏素材",
+        "upstream": "fmz200",
+        "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partQ/QingTingFM.sgmodule",
+        "source_sha256": "74a04da8a24444d9ef88420e93b452a8eb23265437faa468a40c7fabb25fbad3",
+        "rules": [
+          "DOMAIN, ad.qingting.fm, REJECT-DROP",
+          "DOMAIN, adlaunch.qingting.fm, REJECT-DROP",
+          "DOMAIN, ad-cdn.qingting.fm, REJECT-DROP"
+        ]
+      }
+    ],
     "requirement": "CORE_VERSION>=20"
   },
   {
@@ -9400,7 +9738,7 @@
         "name": "夸克"
       }
     ],
-    "reason": "保留当前主模块的完整处理，备选来源仅作对照。",
+    "reason": "首页配置只清理相关字段，不重复运行脚本或扩展到 UC 浏览器。",
     "requirement": "CORE_VERSION>=20",
     "general_exclusion_key": "QuarkBrowser_remove_ads",
     "general_exclusion_rules": 1
@@ -9518,17 +9856,17 @@
     },
     "alternatives": [
       {
-        "upstream": "fmz200",
-        "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partR/Reddit.sgmodule",
-        "name": "Reddit"
-      },
-      {
         "upstream": "ddgksf2013",
         "url": "https://raw.githubusercontent.com/ddgksf2013/Rewrite/master/AdBlock/RedditAds.conf",
         "name": "Reddit增强[墨鱼版]"
+      },
+      {
+        "upstream": "fmz200",
+        "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partR/Reddit.sgmodule",
+        "name": "Reddit"
       }
     ],
-    "reason": "保留当前主模块的完整处理，备选来源仅作对照。",
+    "reason": "两个 GraphQL 域名由一条原生规则处理，省去重复遍历回复和推荐内容的脚本。",
     "requirement": "CORE_VERSION>=20"
   },
   {
@@ -9557,18 +9895,22 @@
         "name": "小红书"
       }
     ],
-    "reason": "保留小红书信息流与开屏处理，补广告图片、视频分发和上报域名。",
-    "supplement": {
-      "upstream": "fmz200",
-      "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partX/Xiaohongshu.sgmodule",
-      "source_sha256": "14ecdb242186f0195c72b27f815832e892f9038368bd2214eac10a1f64cedff5",
-      "rules": [
-        "DOMAIN, ads-img-qc.xhscdn.com, REJECT-DROP",
-        "DOMAIN, ads-video-al.xhscdn.com, REJECT-DROP",
-        "DOMAIN, ads-video-qc.xhscdn.com, REJECT-DROP",
-        "DOMAIN, t-ads.xiaohongshu.com, REJECT-DROP"
-      ]
-    },
+    "reason": "保留小红书信息流与开屏处理，过滤广告图片、视频分发和上报域名。",
+    "feature": "开屏、信息流和图片水印",
+    "parts": [
+      {
+        "feature": "广告图片、视频和上报",
+        "upstream": "fmz200",
+        "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partX/Xiaohongshu.sgmodule",
+        "source_sha256": "14ecdb242186f0195c72b27f815832e892f9038368bd2214eac10a1f64cedff5",
+        "rules": [
+          "DOMAIN, ads-img-qc.xhscdn.com, REJECT-DROP",
+          "DOMAIN, ads-video-al.xhscdn.com, REJECT-DROP",
+          "DOMAIN, ads-video-qc.xhscdn.com, REJECT-DROP",
+          "DOMAIN, t-ads.xiaohongshu.com, REJECT-DROP"
+        ]
+      }
+    ],
     "requirement": "CORE_VERSION>=20"
   },
   {
@@ -9603,14 +9945,14 @@
     "warnings": [],
     "source": "https://kelee.one/Tool/Loon/Lpx/Remove_ads_by_keli.lpx",
     "sections": {
-      "Rule": 22,
+      "Rule": 21,
       "Map Local": 82,
       "Body Rewrite": 2,
       "MITM": 1
     },
     "requirement": "CORE_VERSION>=20",
     "general_exclusion_key": "Remove_ads_by_keli",
-    "general_exclusion_rules": 4
+    "general_exclusion_rules": 3
   },
   {
     "category": "去广告",
@@ -9884,7 +10226,7 @@
         "name": "七猫小说"
       }
     ],
-    "reason": "保留当前主模块的完整处理，备选来源仅作对照。",
+    "reason": "只使用小说应用内的开屏和书城规则，不扩大到共用的激励视频服务。",
     "requirement": "CORE_VERSION>=20"
   },
   {
@@ -9911,7 +10253,7 @@
         "name": "顺丰快递"
       }
     ],
-    "reason": "保留当前主模块的完整处理，备选来源仅作对照。",
+    "reason": "广告目录已覆盖信息流接口，保留原有首页配置与积分商城处理。",
     "requirement": "CORE_VERSION>=20",
     "general_exclusion_key": "SF-Express_remove_ads",
     "general_exclusion_rules": 4
@@ -9977,7 +10319,7 @@
         "name": "闪动校园"
       }
     ],
-    "reason": "保留当前主模块的完整处理，备选来源仅作对照。",
+    "reason": "保留校园应用内的广告位处理，不按固定的广告 SDK 版本匹配。",
     "requirement": "CORE_VERSION>=20"
   },
   {
@@ -10231,7 +10573,7 @@
         "name": "书旗小说"
       }
     ],
-    "reason": "保留当前主模块的完整处理，备选来源仅作对照。",
+    "reason": "阅读页和封面处理限定在书旗，跳过跨应用的广告 SDK 和图片域名。",
     "requirement": "CORE_VERSION>=20"
   },
   {
@@ -10283,7 +10625,7 @@
     "warnings": [],
     "source": "https://kelee.one/Tool/Loon/Lpx/SinaStock_remove_ads.lpx",
     "sections": {
-      "Map Local": 5,
+      "Map Local": 4,
       "Body Rewrite": 6,
       "MITM": 1
     },
@@ -10346,17 +10688,17 @@
     },
     "alternatives": [
       {
-        "upstream": "fmz200",
-        "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partS/SMZDM.sgmodule",
-        "name": "什么值得买"
-      },
-      {
         "upstream": "ddgksf2013",
         "url": "https://raw.githubusercontent.com/ddgksf2013/Rewrite/master/AdBlock/SmzdmAds.conf",
         "name": "什么值得买净化[墨鱼版]"
+      },
+      {
+        "upstream": "fmz200",
+        "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partS/SMZDM.sgmodule",
+        "name": "什么值得买"
       }
     ],
-    "reason": "保留当前主模块的完整处理，备选来源仅作对照。",
+    "reason": "会员页、详情页和推荐流采用字段过滤，不重复执行脚本或屏蔽电商共享域名。",
     "requirement": "CORE_VERSION>=20",
     "general_exclusion_key": "smzdm_remove_ads",
     "general_exclusion_rules": 1
@@ -10385,15 +10727,19 @@
         "name": "蜗牛睡眠去广告"
       }
     ],
-    "reason": "保留睡眠任务页面处理，补蜗牛睡眠独立广告域名。",
-    "supplement": {
-      "upstream": "Kelee",
-      "url": "https://kelee.one/Tool/Loon/Lpx/SnailSleep_remove_ads.lpx",
-      "source_sha256": "bb59c30a449d8b8bfa7a18f9199981cfb9d9638fe3be7329ba853e7c63501f79",
-      "rules": [
-        "DOMAIN, ad.snailsleep.net, REJECT-DROP"
-      ]
-    }
+    "reason": "保留睡眠任务页面处理，过滤蜗牛睡眠独立广告域名。",
+    "feature": "睡眠任务和屏幕广告",
+    "parts": [
+      {
+        "feature": "专用广告服务",
+        "upstream": "Kelee",
+        "url": "https://kelee.one/Tool/Loon/Lpx/SnailSleep_remove_ads.lpx",
+        "source_sha256": "bb59c30a449d8b8bfa7a18f9199981cfb9d9638fe3be7329ba853e7c63501f79",
+        "rules": [
+          "DOMAIN, ad.snailsleep.net, REJECT-DROP"
+        ]
+      }
+    ]
   },
   {
     "category": "去广告",
@@ -10421,14 +10767,18 @@
       }
     ],
     "reason": "保留雪球启动配置处理，另拦截独立广告服务。",
-    "supplement": {
-      "upstream": "fmz200",
-      "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partX/XueQiu.sgmodule",
-      "source_sha256": "dce230eef7e4ca4b6facbc5e4b18a5283479d812d23eb09192505e7d15f727a9",
-      "rules": [
-        "DOMAIN, ad.xueqiu.com, REJECT-DROP"
-      ]
-    },
+    "feature": "开屏、信息流和帖子",
+    "parts": [
+      {
+        "feature": "广告投放",
+        "upstream": "fmz200",
+        "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partX/XueQiu.sgmodule",
+        "source_sha256": "dce230eef7e4ca4b6facbc5e4b18a5283479d812d23eb09192505e7d15f727a9",
+        "rules": [
+          "DOMAIN, ad.xueqiu.com, REJECT-DROP"
+        ]
+      }
+    ],
     "requirement": "CORE_VERSION>=20",
     "general_exclusion_key": "Snowball_remove_ads",
     "general_exclusion_rules": 1
@@ -10469,17 +10819,17 @@
     },
     "alternatives": [
       {
-        "upstream": "fmz200",
-        "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partQ/QiShuiMusic.sgmodule",
-        "name": "汽水音乐"
-      },
-      {
         "upstream": "ddgksf2013",
         "url": "https://raw.githubusercontent.com/ddgksf2013/Rewrite/master/AdBlock/QiShuiMusicAds.conf",
         "name": "汽水音乐净化[墨鱼版]"
+      },
+      {
+        "upstream": "fmz200",
+        "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partQ/QiShuiMusic.sgmodule",
+        "name": "汽水音乐"
       }
     ],
-    "reason": "保留当前主模块的完整处理，备选来源仅作对照。",
+    "reason": "播放页与个人页已按字段清理，不额外删除固定位置的菜单项或拦截通用字节域名。",
     "requirement": "CORE_VERSION>=20"
   },
   {
@@ -10584,15 +10934,19 @@
         "name": "Soul"
       }
     ],
-    "reason": "让精确广告域名优先于整站直连，补广告配置接口，保留聊天入口。",
-    "supplement": {
-      "upstream": "fmz200",
-      "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partS/Soul.sgmodule",
-      "source_sha256": "0b27b0342158ae27676985770e31d258ce13c5803079fd0d9cc8ea6639d92d9d",
-      "rules": [
-        "^https://ssp\\.soulapp\\.cn/api/ad/config(?:[/?]|$) data-type=text data=\"{}\" header=\"Content-Type:application/json\" status-code=200"
-      ]
-    },
+    "reason": "让精确广告域名优先于整站直连，过滤广告配置接口，保留聊天入口。",
+    "feature": "开屏、话题和评论区",
+    "parts": [
+      {
+        "feature": "广告配置",
+        "upstream": "fmz200",
+        "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partS/Soul.sgmodule",
+        "source_sha256": "0b27b0342158ae27676985770e31d258ce13c5803079fd0d9cc8ea6639d92d9d",
+        "rules": [
+          "^https://ssp\\.soulapp\\.cn/api/ad/config(?:[/?]|$) data-type=text data=\"{}\" header=\"Content-Type:application/json\" status-code=200"
+        ]
+      }
+    ],
     "requirement": "CORE_VERSION>=20",
     "general_exclusion_key": "Soul_remove_ads",
     "general_exclusion_rules": 1
@@ -10852,8 +11206,8 @@
     "warnings": [],
     "source": "https://kelee.one/Tool/Loon/Lpx/Taobao_remove_ads.lpx",
     "sections": {
-      "Rule": 6,
-      "Map Local": 12,
+      "Rule": 7,
+      "Map Local": 11,
       "Script": 2,
       "MITM": 1
     },
@@ -10864,15 +11218,19 @@
         "name": "淘宝"
       }
     ],
-    "reason": "保留原有首页和搜索处理，额外清空本地生活广告接口，不拦截整个淘宝网关。",
-    "supplement": {
-      "upstream": "fmz200",
-      "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partT/Taobao.sgmodule",
-      "source_sha256": "092db9ef70197ec0e0ced014e3c640439ef140c067af62a87a5565250bebfe24",
-      "rules": [
-        "^https://acs\\.m\\.taobao\\.com/gw/mtop\\.o2o\\.ad\\.gateway\\.get(?:[/?]|$) data-type=text data=\"{}\" header=\"Content-Type:application/json\" status-code=200"
-      ]
-    },
+    "reason": "本地生活接口只处理一次。另拦截广告投放服务，保留商品跳转和搜索网关。",
+    "feature": "开屏和本地生活",
+    "parts": [
+      {
+        "feature": "淘宝广告投放",
+        "upstream": "fmz200",
+        "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partT/Taobao.sgmodule",
+        "source_sha256": "092db9ef70197ec0e0ced014e3c640439ef140c067af62a87a5565250bebfe24",
+        "rules": [
+          "DOMAIN, dsp.simba.taobao.com, REJECT-DROP"
+        ]
+      }
+    ],
     "requirement": "CORE_VERSION>=20",
     "general_exclusion_key": "Taobao_remove_ads",
     "general_exclusion_rules": 2
@@ -10890,10 +11248,38 @@
     "warnings": [],
     "source": "https://kelee.one/Tool/Loon/Lpx/TaobaoTravel_remove_ads.lpx",
     "sections": {
-      "Map Local": 5,
+      "Map Local": 6,
       "MITM": 1
     },
-    "requirement": "CORE_VERSION>=20"
+    "alternatives": [
+      {
+        "upstream": "fmz200",
+        "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partF/Fliggy.sgmodule",
+        "name": "飞猪"
+      }
+    ],
+    "reason": "飞猪按开屏和推荐接口过滤，活动素材只匹配指定请求，不拦截整个阿里图片目录。",
+    "feature": "开屏、优惠券和个人页推荐",
+    "parts": [
+      {
+        "feature": "旅行活动推广素材",
+        "upstream": "fmz200",
+        "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partF/Fliggy.sgmodule",
+        "source_sha256": "83e1c062caee81d428de5c996ce968bbf677dcc17d3bf821da54bdb2b8437cb3",
+        "rules": [
+          "^https://acs\\.m\\.taobao\\.com/gw/mtop\\.trip\\.activity\\.querytmsresources/1\\.0\\?type=originaljson(?:&|$) data-type=tiny-gif status-code=200"
+        ]
+      }
+    ],
+    "requirement": "CORE_VERSION>=20",
+    "general_exclusion_key": "TaobaoTravel_remove_ads",
+    "general_exclusion_rules": 2,
+    "aliases": [
+      "Fliggy.sgmodule"
+    ],
+    "alias_names": [
+      "飞猪"
+    ]
   },
   {
     "category": "去广告",
@@ -10908,8 +11294,9 @@
     "warnings": [],
     "source": "https://kelee.one/Tool/Loon/Lpx/Taopiaopiao_remove_ads.lpx",
     "sections": {
+      "URL Rewrite": 1,
       "Map Local": 3,
-      "Body Rewrite": 3,
+      "Body Rewrite": 5,
       "MITM": 1
     },
     "alternatives": [
@@ -10924,7 +11311,29 @@
         "name": "淘票票"
       }
     ],
-    "reason": "保留当前主模块的完整处理，备选来源仅作对照。",
+    "reason": "首页保留正常场次和标签。开屏与预加载只改返回值，保留网关状态和错误信息。独立广告查询另行拦截。",
+    "feature": "首页、轮播图和弹窗",
+    "parts": [
+      {
+        "feature": "加载横幅和预加载广告",
+        "upstream": "ddgksf2013",
+        "url": "https://raw.githubusercontent.com/ddgksf2013/Rewrite/master/AdBlock/TaoPiaoPiaoAds.conf",
+        "source_sha256": "c53eeb2abc507bf998e7823efa5547138d00665e44a6bd425ac245e2679830c8",
+        "rules": [
+          "http-response-jq ^https://acs\\.m\\.taobao\\.com/gw/mtop\\.film\\.mtopadvertiseapi\\.queryloadingbanner(?:[/?]|$) '. as $original | try (if (.data.returnValue | type) == \"object\" then .data.returnValue = {} else . end) catch $original'",
+          "http-response-jq ^https://acs\\.m\\.taobao\\.com/gw/mtop\\.film\\.independentadvertiseapi\\.querypreloadadvertise(?:[/?]|$) '. as $original | try (if (.data.returnValue | type) == \"array\" then .data.returnValue = [] else . end) catch $original'"
+        ]
+      },
+      {
+        "feature": "独立广告查询",
+        "upstream": "fmz200",
+        "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partT/Taopiaopiao.sgmodule",
+        "source_sha256": "a5020a7502c6b023a77bf2dfe3073ba1e693072618dc547a02bb63cdaa77651f",
+        "rules": [
+          "^https://acs\\.m\\.taobao\\.com/gw/mtop\\.film\\.mtopadvertiseapi\\.queryadvertise/ _ reject"
+        ]
+      }
+    ],
     "requirement": "CORE_VERSION>=20",
     "general_exclusion_key": "Taopiaopiao_remove_ads",
     "general_exclusion_rules": 1
@@ -11299,7 +11708,9 @@
       "Map Local": 1,
       "MITM": 1
     },
-    "requirement": "CORE_VERSION>=20"
+    "requirement": "CORE_VERSION>=20",
+    "general_exclusion_key": "TianFuTong",
+    "general_exclusion_rules": 1
   },
   {
     "category": "去广告",
@@ -11419,14 +11830,14 @@
     },
     "alternatives": [
       {
-        "upstream": "fmz200",
-        "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partB/BaiduTieba.sgmodule",
-        "name": "百度贴吧"
-      },
-      {
         "upstream": "ddgksf2013",
         "url": "https://raw.githubusercontent.com/ddgksf2013/Rewrite/master/AdBlock/TieBaAds.conf",
         "name": "百度贴吧净化[墨鱼版]"
+      },
+      {
+        "upstream": "fmz200",
+        "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partB/BaiduTieba.sgmodule",
+        "name": "百度贴吧"
       }
     ],
     "reason": "保留可配置的贴吧协议处理，避免多个脚本重复解码相同的帖子和评论。",
@@ -11590,7 +12001,7 @@
         "name": "TubeMax"
       }
     ],
-    "reason": "保留当前主模块的完整处理，备选来源仅作对照。",
+    "reason": "广告素材路径已覆盖，不重复拦截同一服务。",
     "arguments": "proxyPolicy:",
     "help": "proxyPolicy 留空沿用主配置分流，也可填写已有策略或策略组名称。",
     "requirement": "CORE_VERSION>=22"
@@ -11679,7 +12090,7 @@
         "name": "Tumblr"
       }
     ],
-    "reason": "保留当前主模块的完整处理，备选来源仅作对照。",
+    "reason": "过滤应用配置内的广告，保留可能承载用户内容的媒体域名。",
     "requirement": "CORE_VERSION>=20"
   },
   {
@@ -11727,16 +12138,20 @@
         "name": "乐播投屏"
       }
     ],
-    "reason": "乐播投屏保留设备发现与投屏服务，只补两个广告服务域名。",
-    "supplement": {
-      "upstream": "fmz200",
-      "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partL/LeBoScreenCast.sgmodule",
-      "source_sha256": "dbde7a8a547458848fd9ec71dc05d198871f8becd5a24bd489e17b9a3192c310",
-      "rules": [
-        "DOMAIN, ad.hpplay.cn, REJECT-DROP",
-        "DOMAIN, adeng.hpplay.cn, REJECT-DROP"
-      ]
-    },
+    "reason": "乐播投屏保留设备发现与投屏服务，仅过滤两个广告服务域名。",
+    "feature": "开屏、热投榜和底栏",
+    "parts": [
+      {
+        "feature": "投屏广告服务",
+        "upstream": "fmz200",
+        "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partL/LeBoScreenCast.sgmodule",
+        "source_sha256": "dbde7a8a547458848fd9ec71dc05d198871f8becd5a24bd489e17b9a3192c310",
+        "rules": [
+          "DOMAIN, ad.hpplay.cn, REJECT-DROP",
+          "DOMAIN, adeng.hpplay.cn, REJECT-DROP"
+        ]
+      }
+    ],
     "requirement": "CORE_VERSION>=20"
   },
   {
@@ -11836,7 +12251,7 @@
         "name": "航旅纵横"
       }
     ],
-    "reason": "保留当前主模块的完整处理，备选来源仅作对照。",
+    "reason": "保留原生接口脚本，不扩大到其他素材服务。",
     "general_exclusion_key": "Umetrip_remove_ads",
     "general_exclusion_rules": 2
   },
@@ -11896,23 +12311,6 @@
   },
   {
     "category": "去广告",
-    "date": "2026-11-11 21:17:23",
-    "description": "清理vgTime页面中的广告与推广。",
-    "file": "vgTime.sgmodule",
-    "icon": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/icons/apps/vgTime.png",
-    "name": "vgTime",
-    "url": "https://raw.githubusercontent.com/msdx321/SelfSurge/main/modules/vgTime.sgmodule",
-    "upstream": "fmz200",
-    "kind": "individual",
-    "warnings": [],
-    "source": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partV/vgTime.sgmodule",
-    "sections": {
-      "Script": 1,
-      "MITM": 1
-    }
-  },
-  {
-    "category": "去广告",
     "date": "2026-10-02 13:57:49",
     "description": "移除开屏广告、首页推广、我的页面推广。",
     "file": "VideoGo_remove_ads.sgmodule",
@@ -11934,7 +12332,7 @@
         "name": "萤石"
       }
     ],
-    "reason": "保留当前主模块的完整处理，备选来源仅作对照。",
+    "reason": "应用广告接口已覆盖，同时处理横幅与标签配置。",
     "requirement": "CORE_VERSION>=20",
     "general_exclusion_key": "VideoGo_remove_ads",
     "general_exclusion_rules": 3
@@ -11960,24 +12358,6 @@
     "requirement": "CORE_VERSION>=20",
     "general_exclusion_key": "Vipshop",
     "general_exclusion_rules": 4
-  },
-  {
-    "category": "去广告",
-    "date": "2026-11-11 21:17:23",
-    "description": "拦截Vista看天下的广告请求。",
-    "file": "VistaKanTianXia.sgmodule",
-    "icon": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/icons/apps/VistaKanTianXia.png",
-    "name": "Vista看天下",
-    "url": "https://raw.githubusercontent.com/msdx321/SelfSurge/main/modules/VistaKanTianXia.sgmodule",
-    "upstream": "fmz200",
-    "kind": "individual",
-    "warnings": [],
-    "source": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partV/VistaKanTianXia.sgmodule",
-    "sections": {
-      "Map Local": 1,
-      "MITM": 1
-    },
-    "requirement": "CORE_VERSION>=20"
   },
   {
     "category": "功能增强",
@@ -12019,7 +12399,7 @@
         "name": "挖财记账去广告"
       }
     ],
-    "reason": "保留当前主模块的完整处理，备选来源仅作对照。",
+    "reason": "横幅目录覆盖两个旧路径，保留活动过滤。两个历史地址使用同一套规则。",
     "requirement": "CORE_VERSION>=20",
     "general_exclusion_key": "WaCaiJiZhang_remove_ads",
     "general_exclusion_rules": 1,
@@ -12190,29 +12570,53 @@
     "source": "https://kelee.one/Tool/Loon/Lpx/Weibo_remove_ads.lpx",
     "sections": {
       "Rule": 6,
-      "Map Local": 18,
-      "Body Rewrite": 1,
+      "Map Local": 19,
+      "Body Rewrite": 4,
       "Script": 19,
       "MITM": 1
     },
     "alternatives": [
+      {
+        "upstream": "ddgksf2013",
+        "url": "https://raw.githubusercontent.com/ddgksf2013/Rewrite/master/AdBlock/WeiboAds.conf",
+        "name": "微博&微博国际版净化[墨鱼版]"
+      },
       {
         "upstream": "fmz200",
         "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partW/WeiBo.sgmodule",
         "name": "微博去广告&净化"
       }
     ],
-    "reason": "保留关注、推荐与分组。只补广告图片和品牌视频域名，跳过图标修改、轻享版和其他应用的规则。",
-    "supplement": {
-      "upstream": "fmz200",
-      "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partW/WeiBo.sgmodule",
-      "source_sha256": "4c71f3306c1ea89654bea7ddf39b4e17788fc62364e33bc045d6b85608f36ebb",
-      "rules": [
-        "DOMAIN, ad.weibo.com, REJECT-DROP",
-        "DOMAIN, adimg.vue.weibo.com, REJECT-DROP",
-        "DOMAIN, adpinpai.video.weibocdn.com, REJECT-DROP"
-      ]
-    },
+    "reason": "首页只保留关注和推荐。信息流沿用逐页处理，混合评论只过滤广告标记，签到页和预加载单独处理。跳过轻享版、改图标和跨应用规则。",
+    "feature": "开屏、信息流、微博详情和视频",
+    "parts": [
+      {
+        "feature": "广告素材、混合评论和详情评论",
+        "upstream": "fmz200",
+        "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partW/WeiBo.sgmodule",
+        "source_sha256": "4c71f3306c1ea89654bea7ddf39b4e17788fc62364e33bc045d6b85608f36ebb",
+        "rules": [
+          "DOMAIN, ad.weibo.com, REJECT-DROP",
+          "DOMAIN, adimg.vue.weibo.com, REJECT-DROP",
+          "DOMAIN, adpinpai.video.weibocdn.com, REJECT-DROP",
+          "http-response-jq ^https://api\\.weibo\\.cn/2/comments/mix_comments\\? '. as $original | try (if (.datas | type) == \"array\" then .datas |= map(select(if type == \"object\" then (.adType != \"广告\") else true end)) else . end) catch $original'",
+          "http-response-jq ^https://api\\.weibo\\.cn/2/statuses/container_detail_mix\\? '. as $original | try (if (.items | type) == \"array\" then .items |= map(select(if type == \"object\" then ((.commentAdType | not) or .commentAdType == 0 or .commentAdType == \"\") else true end)) else . end) catch $original'"
+        ],
+        "reference_scripts": {
+          "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Scripts/weibo/weibo_ads.js": "0f1f3eba5b2c96f4f089525ad033b578b6a18a2fd99eb95409e5b0816f4a4b34"
+        }
+      },
+      {
+        "feature": "广告预加载和签到页卡片",
+        "upstream": "ddgksf2013",
+        "url": "https://raw.githubusercontent.com/ddgksf2013/Rewrite/master/AdBlock/WeiboAds.conf",
+        "source_sha256": "9cc47e68231ae05324f50eea108e0f1e5175fa2cfeeb6c8bae241db1556b038a",
+        "rules": [
+          "^https://api\\.weibo\\.cn/2/ad/preload(?:[/?]|$) data-type=text data=\"{}\" header=\"Content-Type:application/json\" status-code=200",
+          "http-response-jq ^https://api\\.weibo\\.cn/2/ug/checkin/stream(?:[/?]|$) '. as $original | try (if (.items | type) == \"array\" then .items |= map(select(if type == \"object\" then (.category != \"card\" or (.data.ad_state != 1 and .data.mblogtypename != \"广告\")) else true end)) else . end) catch $original'"
+        ]
+      }
+    ],
     "requirement": "CORE_VERSION>=20"
   },
   {
@@ -12248,7 +12652,7 @@
     "warnings": [],
     "source": "https://kelee.one/Tool/Loon/Lpx/Weidian_remove_ads.lpx",
     "sections": {
-      "Map Local": 12,
+      "Map Local": 11,
       "Script": 2,
       "MITM": 1
     },
@@ -12259,7 +12663,7 @@
         "name": "微店"
       }
     ],
-    "reason": "保留当前主模块的完整处理，备选来源仅作对照。",
+    "reason": "开屏已覆盖，另有弹窗及商品推荐位的处理。",
     "requirement": "CORE_VERSION>=20"
   },
   {
@@ -12310,8 +12714,7 @@
     "warnings": [],
     "source": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partW/WeChatOfficialAccount.sgmodule",
     "sections": {
-      "Body Rewrite": 1,
-      "Map Local": 2,
+      "Map Local": 3,
       "MITM": 1
     },
     "alternatives": [
@@ -12321,15 +12724,23 @@
         "name": "微信公众号去广告"
       }
     ],
-    "reason": "保留公众号文章和商品推广处理，补相关阅读中的搜索词，避免屏蔽整个微信图片域名。",
-    "supplement": {
-      "upstream": "Kelee",
-      "url": "https://kelee.one/Tool/Loon/Lpx/Weixin_Official_Accounts_remove_ads.lpx",
-      "source_sha256": "5fbb442e6178e8647c4a8c5a0c9601a463b4c75f403978e23bc4711f0be3af1b",
-      "rules": [
-        "^https://mp\\.weixin\\.qq\\.com/mp/relatedsearchword(?:[/?]|$) data-type=text data=\"{}\" header=\"Content-Type:application/json\" status-code=200"
-      ]
-    },
+    "reason": "商品推广按请求参数匹配。文章广告接口直接返回空对象，保留相关阅读和微信图片，只过滤相关搜索词。",
+    "feature": "文章中的商品推广",
+    "parts": [
+      {
+        "feature": "文章广告和相关阅读搜索词",
+        "upstream": "Kelee",
+        "url": "https://kelee.one/Tool/Loon/Lpx/Weixin_Official_Accounts_remove_ads.lpx",
+        "source_sha256": "5fbb442e6178e8647c4a8c5a0c9601a463b4c75f403978e23bc4711f0be3af1b",
+        "rules": [
+          "^https://mp\\.weixin\\.qq\\.com/mp/getappmsgad\\? data-type=text data=\"{}\" header=\"Content-Type:application/json\" status-code=200",
+          "^https://mp\\.weixin\\.qq\\.com/mp/relatedsearchword(?:[/?]|$) data-type=text data=\"{}\" header=\"Content-Type:application/json\" status-code=200"
+        ],
+        "replaced": [
+          "mp.weixin.qq.com/mp/getappmsgad"
+        ]
+      }
+    ],
     "requirement": "CORE_VERSION>=20",
     "general_exclusion_key": "Weixin_Official_Accounts_remove_ads",
     "general_exclusion_rules": 3
@@ -12363,7 +12774,7 @@
     "reason": "使用小程序各自的接口，公众号文章处理交给独立模块。",
     "requirement": "CORE_VERSION>=20",
     "general_exclusion_key": "WexinMiniPrograms_Remove_ads",
-    "general_exclusion_rules": 4
+    "general_exclusion_rules": 3
   },
   {
     "category": "去广告",
@@ -12435,6 +12846,7 @@
     "warnings": [],
     "source": "https://kelee.one/Tool/Loon/Lpx/WPForum_remove_ads.lpx",
     "sections": {
+      "URL Rewrite": 1,
       "Map Local": 1,
       "Body Rewrite": 1,
       "MITM": 1
@@ -12446,7 +12858,19 @@
         "name": "威锋"
       }
     ],
-    "reason": "保留当前主模块的完整处理，备选来源仅作对照。",
+    "reason": "威锋首页轮播保留非推广内容，另过滤消息中心广告，避免重复处理信息流。",
+    "feature": "开屏、轮播图和信息流",
+    "parts": [
+      {
+        "feature": "消息中心广告",
+        "upstream": "fmz200",
+        "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partW/WeiPhone.sgmodule",
+        "source_sha256": "7054a6d539d1d4cf5ce97160bccd81bc9f863678734d68774e53c1cc9d8082fc",
+        "rules": [
+          "^https://api\\.wfdata\\.club/v\\d/yesfeng/infoCenterAd(?:[/?]|$) _ reject"
+        ]
+      }
+    ],
     "requirement": "CORE_VERSION>=20",
     "general_exclusion_key": "WPForum_remove_ads",
     "general_exclusion_rules": 1
@@ -12547,7 +12971,7 @@
         "name": "无他相机"
       }
     ],
-    "reason": "保留当前主模块的完整处理，备选来源仅作对照。",
+    "reason": "广告树已处理，不另外解密缓存资源服务器。",
     "requirement": "CORE_VERSION>=20"
   },
   {
@@ -12592,7 +13016,7 @@
         "name": "下厨房"
       }
     ],
-    "reason": "保留当前主模块的完整处理，备选来源仅作对照。",
+    "reason": "广告接口和食谱页分别处理，跳过依赖历史日期的图片规则。",
     "requirement": "CORE_VERSION>=20",
     "general_exclusion_key": "XiaChuFang_remove_ads",
     "general_exclusion_rules": 1
@@ -12712,7 +13136,7 @@
         "name": "小蚕霸王餐"
       }
     ],
-    "reason": "保留当前主模块的完整处理，备选来源仅作对照。",
+    "reason": "广告请求与主题配置重合，保留原有的客户端规则。",
     "requirement": "CORE_VERSION>=20",
     "general_exclusion_key": "XiaoCan_remove_ads",
     "general_exclusion_rules": 1
@@ -12917,7 +13341,8 @@
     "warnings": [],
     "source": "https://kelee.one/Tool/Loon/Lpx/XiaomiSpeaker_remove_ads.lpx",
     "sections": {
-      "Map Local": 3,
+      "URL Rewrite": 1,
+      "Map Local": 4,
       "MITM": 1
     },
     "alternatives": [
@@ -12927,7 +13352,20 @@
         "name": "小爱音箱"
       }
     ],
-    "reason": "保留当前主模块的完整处理，备选来源仅作对照。",
+    "reason": "小爱音箱的首页、用户中心和弹窗按路径分开处理，限定在已有营销域名。",
+    "feature": "开屏和应用内横幅",
+    "parts": [
+      {
+        "feature": "用户中心付费引导和弹窗",
+        "upstream": "fmz200",
+        "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partX/XiaoAiSpeaker.sgmodule",
+        "source_sha256": "8b8aec614fd0e4e787abaad250202e92caa6247a229511e110468decdcc7f3ca",
+        "rules": [
+          "^https://marketing\\-aibox\\.v\\.mitvos\\.com/payGuide/userCenter(?:[/?]|$) _ reject",
+          "^https://marketing\\-aibox\\.v\\.mitvos\\.com/popup(?:[/?]|$) data-type=text data=\"{}\" header=\"Content-Type:application/json\" status-code=200"
+        ]
+      }
+    ],
     "requirement": "CORE_VERSION>=20",
     "general_exclusion_key": "XiaomiSpeaker_remove_ads",
     "general_exclusion_rules": 2
@@ -13325,15 +13763,19 @@
         "name": "迅雷"
       }
     ],
-    "reason": "只补迅雷广告投放域名，保留下载和会员图片服务。",
-    "supplement": {
-      "upstream": "fmz200",
-      "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partX/Thunder.sgmodule",
-      "source_sha256": "3a5dfc069115ed38d65f516cda717f012fe920bb6a0da5e6dd5606f442867764",
-      "rules": [
-        "DOMAIN, adsp.xunlei.com, REJECT-DROP"
-      ]
-    },
+    "reason": "仅过滤迅雷广告投放域名，保留下载和会员图片服务。",
+    "feature": "开屏、首页横幅和个人页",
+    "parts": [
+      {
+        "feature": "广告投放",
+        "upstream": "fmz200",
+        "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partX/Thunder.sgmodule",
+        "source_sha256": "3a5dfc069115ed38d65f516cda717f012fe920bb6a0da5e6dd5606f442867764",
+        "rules": [
+          "DOMAIN, adsp.xunlei.com, REJECT-DROP"
+        ]
+      }
+    ],
     "requirement": "CORE_VERSION>=20"
   },
   {
@@ -13495,6 +13937,7 @@
     "warnings": [],
     "source": "https://kelee.one/Tool/Loon/Lpx/YiKaoBang_remove_ads.lpx",
     "sections": {
+      "URL Rewrite": 1,
       "Map Local": 2,
       "MITM": 1
     },
@@ -13505,7 +13948,19 @@
         "name": "医考帮"
       }
     ],
-    "reason": "保留当前主模块的完整处理，备选来源仅作对照。",
+    "reason": "医考帮的开屏和首页广告分开处理，保留版本检查。",
+    "feature": "横幅、弹窗和首页挂件",
+    "parts": [
+      {
+        "feature": "首页小广告",
+        "upstream": "fmz200",
+        "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partY/YiKaoBang.sgmodule",
+        "source_sha256": "e4c83cda08756b1cd5edb0fb5e4d044f458287a1dbdf969e74df1dac98242244",
+        "rules": [
+          "^https://api\\.yikaobang\\.com\\.cn/client/main/homePageSmallAd(?:[/?]|$) _ reject"
+        ]
+      }
+    ],
     "requirement": "CORE_VERSION>=20",
     "general_exclusion_key": "YiKaoBang_remove_ads",
     "general_exclusion_rules": 2
@@ -13622,7 +14077,7 @@
         "name": "易校园"
       }
     ],
-    "reason": "保留当前主模块的完整处理，备选来源仅作对照。",
+    "reason": "广告目录已包含启动广告，应用列表按字段清理。",
     "requirement": "CORE_VERSION>=20",
     "general_exclusion_key": "YiSchool_remove_ads",
     "general_exclusion_rules": 1
@@ -13735,7 +14190,7 @@
     "source": "https://kelee.one/Tool/Loon/Lpx/YoudaoDict_remove_ads.lpx",
     "sections": {
       "Rule": 1,
-      "Map Local": 4,
+      "Map Local": 5,
       "Body Rewrite": 1,
       "MITM": 1
     },
@@ -13746,7 +14201,19 @@
         "name": "网易有道词典"
       }
     ],
-    "reason": "保留当前主模块的完整处理，备选来源仅作对照。",
+    "reason": "开屏和工具栏单独处理，另过滤优惠券推广，保留词典搜索与课程入口。",
+    "feature": "开屏、弹窗和工具栏",
+    "parts": [
+      {
+        "feature": "优惠券推广",
+        "upstream": "fmz200",
+        "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partW/NetEaseYoudaoDictionary.sgmodule",
+        "source_sha256": "4fbd0ca24e8c8df65cd25c49b99f4898f077dbb52f490f388599190743de6f32",
+        "rules": [
+          "^https://dict\\.youdao\\.com/vip/activity/couponinfo(?:[/?]|$) data-type=text data=\"{}\" header=\"Content-Type:application/json\" status-code=200"
+        ]
+      }
+    ],
     "requirement": "CORE_VERSION>=20"
   },
   {
@@ -13800,7 +14267,7 @@
     "warnings": [],
     "source": "https://kelee.one/Tool/Loon/Lpx/YouKu_Video_remove_ads.lpx",
     "sections": {
-      "Rule": 27,
+      "Rule": 25,
       "Body Rewrite": 2,
       "MITM": 1
     },
@@ -13811,17 +14278,21 @@
         "name": "优酷"
       }
     ],
-    "reason": "补优酷移动广告服务，保留播放接口与其他应用共用的域名。",
-    "supplement": {
-      "upstream": "fmz200",
-      "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partY/Youku.sgmodule",
-      "source_sha256": "7cfe80ad6543b73635e78e4b02fecc9cabeb30f23b06127543789bd40c9cfe5e",
-      "rules": [
-        "DOMAIN, ad.mobile.youku.com, REJECT-DROP",
-        "DOMAIN, ad.api.3g.youku.com, REJECT-DROP",
-        "DOMAIN, ad.api.mobile.youku.com, REJECT-DROP"
-      ]
-    },
+    "reason": "过滤优酷移动广告服务，保留播放接口与其他应用共用的域名。",
+    "feature": "开屏、播放和信息流",
+    "parts": [
+      {
+        "feature": "移动端广告",
+        "upstream": "fmz200",
+        "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partY/Youku.sgmodule",
+        "source_sha256": "7cfe80ad6543b73635e78e4b02fecc9cabeb30f23b06127543789bd40c9cfe5e",
+        "rules": [
+          "DOMAIN, ad.mobile.youku.com, REJECT-DROP",
+          "DOMAIN, ad.api.3g.youku.com, REJECT-DROP",
+          "DOMAIN, ad.api.mobile.youku.com, REJECT-DROP"
+        ]
+      }
+    ],
     "requirement": "CORE_VERSION>=20",
     "general_exclusion_key": "YouKu_Video_remove_ads",
     "general_exclusion_rules": 1
@@ -14074,6 +14545,9 @@
     "general_exclusion_rules": 1,
     "aliases": [
       "YunMai.sgmodule"
+    ],
+    "alias_names": [
+      "云麦"
     ]
   },
   {
@@ -14370,6 +14844,9 @@
     "general_exclusion_rules": 2,
     "aliases": [
       "QiuMiBao.sgmodule"
+    ],
+    "alias_names": [
+      "球迷报"
     ]
   },
   {
@@ -14421,7 +14898,7 @@
     "source": "https://kelee.one/Tool/Loon/Lpx/Zhihu_remove_ads.lpx",
     "sections": {
       "URL Rewrite": 1,
-      "Map Local": 15,
+      "Map Local": 16,
       "Body Rewrite": 15,
       "MITM": 1
     },
@@ -14432,15 +14909,20 @@
         "name": "知乎"
       }
     ],
-    "reason": "保留回答、评论与首页信息流的处理，只补移动网页版横幅，不重复运行信息流脚本。",
-    "supplement": {
-      "upstream": "fmz200",
-      "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partZ/Zhihu.sgmodule",
-      "source_sha256": "bb6beac962a47807eb6ea0344814f025480377cfbe6d554ca5c720f9e2b6b2c2",
-      "rules": [
-        "^https://www\\.zhihu\\.com/commercial_api/banners_v3/mobile_banner(?:[/?]|$) _ reject"
-      ]
-    },
+    "reason": "回答、评论和信息流按字段处理。移动网页版单独拦截横幅，客户端同时拦截气泡展示和配置，保留搜索结果。",
+    "feature": "信息流、回答和评论",
+    "parts": [
+      {
+        "feature": "移动网页版横幅和气泡配置",
+        "upstream": "fmz200",
+        "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partZ/Zhihu.sgmodule",
+        "source_sha256": "bb6beac962a47807eb6ea0344814f025480377cfbe6d554ca5c720f9e2b6b2c2",
+        "rules": [
+          "^https://www\\.zhihu\\.com/commercial_api/banners_v3/mobile_banner(?:[/?]|$) _ reject",
+          "^https://api\\.zhihu\\.com/content-distribution-core/bubble/common/settings(?:[/?]|$) data-type=text data=\"{}\" header=\"Content-Type:application/json\" status-code=200"
+        ]
+      }
+    ],
     "requirement": "CORE_VERSION>=20",
     "general_exclusion_key": "Zhihu_remove_ads",
     "general_exclusion_rules": 1
@@ -14597,7 +15079,7 @@
         "name": "转转"
       }
     ],
-    "reason": "保留当前主模块的完整处理，备选来源仅作对照。",
+    "reason": "保留开屏、弹窗与信息流过滤，不重复改写商品列表。",
     "requirement": "CORE_VERSION>=20",
     "general_exclusion_key": "ZhuanZhuan_remove_ads",
     "general_exclusion_rules": 1
@@ -14759,10 +15241,10 @@
         "name": "最右"
       }
     ],
-    "reason": "保留当前主模块的完整处理，备选来源仅作对照。",
+    "reason": "保留广告目录和横幅配置处理，不额外拦截整个 API 主机。",
     "requirement": "CORE_VERSION>=20",
     "general_exclusion_key": "ZuiYou_remove_ads",
-    "general_exclusion_rules": 1
+    "general_exclusion_rules": 2
   },
   {
     "category": "去广告",

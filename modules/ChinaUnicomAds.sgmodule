@@ -1,5 +1,5 @@
 #!name=中国联通净化[墨鱼版]
-#!desc=如果有需要的去除开屏广告的APP，可自行在共享表格中添加需求
+#!desc=过滤欢迎页和首页广告，精简搜索推荐和个人页，保留钱包与积分。
 #!category=去广告
 #!author=@ddgksf2013
 #!date=2025-12-11
@@ -22,6 +22,10 @@
 # @Version           V1.0.4
 # @ScriptURL         https://raw.githubusercontent.com/ddgksf2013/Rewrite/refs/heads/master/AdBlock/ChinaUnicomAds.conf
 
+[Map Local]
+# 欢迎页与首页广告 · fmz200 https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partZ/ChinaUnicom.sgmodule
+^https://m\.client\.10010\.com/uniAdmsInterface/(getHomePageAd|getWelcomeAd)(?:[/?]|$) data-type=tiny-gif status-code=200
+
 [Rule]
 DOMAIN-SUFFIX, ad.10010.com, REJECT
 
@@ -30,10 +34,7 @@ DOMAIN-SUFFIX, ad.10010.com, REJECT
 http-response-jq ^https?:\/\/m\.client\.10010\.com\/search_service\/search\/searchScrollWord '.["113000004"]=[]'
 # 首页底部ICON@ddgksf2013
 http-response-jq ^https?:\/\/m\.client\.10010\.com\/clientIndex\/homefusion\/fuInter 'del(.["HomeFusion.backGroundQuery"], .["HomeFusion.bottomLabel"].bottomMallKey)'
-# 借钱@ddgksf2013
-http-response-jq ^https?:\/\/m\.client\.10010\.com\/clientMyPage\/v\d\/api\/myWallet '.data={}'
-# 积分@ddgksf2013
-http-response-jq ^https?:\/\/m\.client\.10010\.com\/clientMyPage\/v\d\/api\/myPoints '.data={}'
+
 # 彩铃@ddgksf2013
 http-response-jq ^https?:\/\/m\.client\.10010\.com\/clientMyPage\/v\d\/api\/myColorfulRingtone '.data={}'
 # 横幅@ddgksf2013
