@@ -3,7 +3,7 @@
 import hashlib
 import re
 
-from selfsurge import _convert_rewrite
+from .rewrites import _convert_rewrite
 
 
 def quote_body_field(value: str) -> str:

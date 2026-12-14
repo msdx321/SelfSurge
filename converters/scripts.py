@@ -1,0 +1,257 @@
+import json
+import re
+from urllib.parse import urlsplit
+
+from fetch import fetch_bytes
+from .syntax import (
+    _ArgumentSet, _Variable, _conditional_parts, _split_parameters, _v2_actions, _v2_value,
+)
+
+
+def _replace_placeholders(value: str, arguments: dict[str, str]) -> str:
+    for loon_name, surge_name in arguments.items():
+        value = value.replace(
+            "{" + loon_name + "}", "{{{" + surge_name + "}}}"
+        )
+    return value
+
+
+def _script_argument_style(
+    url: str, script_sources: dict[str, bytes | None]
+) -> str:
+    try:
+        if url not in script_sources:
+            script_sources[url] = fetch_bytes(url)
+        content = script_sources[url]
+        if content is None:
+            raise ValueError(f"cannot inspect script arguments: unavailable script {url}")
+        script = content.decode("utf-8-sig")
+    except (OSError, UnicodeError) as error:
+        raise ValueError(f"cannot inspect script arguments for {url}: {error}") from error
+    if re.search(r"JSON\.parse\(\s*\$argument\s*\)", script):
+        return "json"
+    if re.search(
+        r"\$argument(?:\?\.)?(?:\.split|\[['\"]split['\"]\])"
+        r"\(\s*['\"]&['\"]",
+        script,
+    ):
+        return "query"
+    return "object"
+
+
+def _v2_script(
+    line: str, arguments: dict[str, str]
+) -> tuple[str, str | None, str | None, dict[str, str]] | None:
+    """Parse a Loon v2 script entry into the legacy parameter form."""
+    pattern = cron = None
+    conditional = _conditional_parts(line)
+    if conditional:
+        direction, pattern, _, action = conditional
+        script_type = f"http-{direction}"
+    else:
+        match = re.fullmatch(
+            r"(cron|generic|network-changed)\s+(?:(.+?)\s+)?then\s+(.+)", line
+        )
+        if not match:
+            return None
+        script_type, trigger, action = match.groups()
+        if (script_type == "cron") != (trigger is not None):
+            raise ValueError(f"invalid {script_type} trigger: {line}")
+        if trigger:
+            value, end = _v2_value(trigger, 0)
+            if end != len(trigger):
+                raise ValueError(f"invalid cron expression: {trigger}")
+            if isinstance(value, _Variable):
+                if value.name not in arguments:
+                    raise ValueError(f"undefined cron argument: {value.name}")
+                cron = "{" + value.name + "}"
+            elif isinstance(value, str):
+                cron = value
+            else:
+                raise ValueError(f"invalid cron expression: {trigger}")
+
+    actions, options = _v2_actions(action)
+    if len(actions) != 1 or actions[0][0] != "script":
+        raise ValueError(f"expected a single script action: {action}")
+    values = actions[0][1]
+    if not 1 <= len(values) <= 2 or not isinstance(values[0], str) or not values[0]:
+        raise ValueError(f"invalid script arguments: {values}")
+    parameters = {"script-path": values[0]}
+    if len(values) == 2:
+        argument = values[1]
+        if isinstance(argument, _ArgumentSet):
+            if undefined := set(argument.names) - set(arguments):
+                raise ValueError(f"undefined script arguments: {sorted(undefined)}")
+            parameters["argument"] = (
+                "[" + ",".join("{" + name + "}" for name in argument.names) + "]"
+            )
+        elif isinstance(argument, str):
+            parameters["argument"] = '"' + argument.replace('"', r'\"') + '"'
+        else:
+            raise ValueError(f"invalid script argument: {argument}")
+
+    for key, value in options.items():
+        if key == "enable":
+            if isinstance(value, _Variable):
+                parameters["enable"] = "{" + value.name + "}"
+            elif value is not True:
+                raise ValueError(f"unsupported script enable value: {value}")
+        elif key in {"tag", "img_url"} and isinstance(value, str):
+            parameters[key.replace("_", "-")] = value
+        elif key == "timeout" and type(value) in {int, float} and value > 0:
+            parameters[key] = str(value)
+        elif key in {"requires_body", "binary_body_mode", "debug"} and isinstance(
+            value, bool
+        ):
+            parameters[key.replace("_", "-")] = json.dumps(value)
+        else:
+            raise ValueError(f"unsupported script option: {key}={value!r}")
+    return script_type, pattern, cron, parameters
+
+
+def _legacy_script(
+    line: str,
+) -> tuple[str, str | None, str | None, dict[str, str]]:
+    script_type, separator, remainder = line.partition(" ")
+    if not separator or script_type not in {
+        "http-request",
+        "http-response",
+        "cron",
+        "generic",
+        "network-changed",
+    }:
+        raise ValueError(f"unsupported script rule: {line}")
+
+    pattern = None
+    cron = None
+    if script_type in {"http-request", "http-response"}:
+        pattern, separator, raw_parameters = remainder.partition(" ")
+    elif script_type == "cron":
+        cron, separator, raw_parameters = remainder.partition(" script-path=")
+        raw_parameters = "script-path=" + raw_parameters
+    else:
+        separator = " "
+        raw_parameters = remainder
+    if not separator:
+        raise ValueError(f"invalid script rule: {line}")
+
+    parameters = {}
+    for parameter in _split_parameters(raw_parameters):
+        if not parameter:
+            continue
+        key, found, value = parameter.partition("=")
+        if not found:
+            raise ValueError(f"invalid script parameter: {parameter}")
+        parameters[key.strip()] = value.strip()
+
+    return script_type, pattern, cron, parameters
+
+
+def _convert_script(
+    line: str,
+    arguments: dict[str, str],
+    argument_kinds: dict[str, str],
+    used_names: dict[str, int],
+    script_sources: dict[str, bytes | None],
+) -> tuple[list[str], str, str | None]:
+    v2 = _v2_script(line, arguments)
+    if v2:
+        script_type, pattern, cron, parameters = v2
+    else:
+        script_type, pattern, cron, parameters = _legacy_script(line)
+
+    script_path = parameters.get("script-path")
+    if not script_path:
+        raise ValueError(f"script-path is required: {line}")
+    name = parameters.get("tag") or urlsplit(script_path).path.rsplit("/", 1)[-1]
+    name = name.removesuffix(".js")
+    used_names[name] = used_names.get(name, 0) + 1
+    if used_names[name] > 1:
+        name = f"{name} {used_names[name]}"
+
+    options = (
+        ["type=event", "event-name=network-changed"]
+        if script_type == "network-changed" else [f"type={script_type}"]
+    )
+    if pattern:
+        pattern = f'"{pattern}"' if "," in pattern else pattern
+        options.append(f"pattern={pattern}")
+    if cron:
+        cron = _replace_placeholders(cron.strip('"'), arguments)
+        options.append(f'cronexp="{cron}"')
+    options.append(f"script-path={script_path}")
+    for key in ("requires-body", "binary-body-mode", "timeout", "debug"):
+        if key in parameters:
+            options.append(f"{key}={parameters[key]}")
+
+    notes = []
+    argument = parameters.get("argument")
+    named_arguments = None
+    if argument and argument.startswith("[") and argument.endswith("]"):
+        items = _split_parameters(argument[1:-1])
+        matches = [re.fullmatch(r"\{([^{}]+)\}", item) for item in items]
+        if matches and all(matches):
+            names = [match.group(1) for match in matches if match]
+            if all(name in arguments for name in names):
+                named_arguments = names
+    enable = parameters.get("enable")
+    if enable:
+        enable_name = enable.strip("{}")
+        if enable_name not in arguments:
+            raise ValueError(f"undefined enable argument: {enable_name}")
+        if named_arguments is not None:
+            if enable_name not in named_arguments:
+                named_arguments.append(enable_name)
+        elif not argument and enable_name in arguments:
+            named_arguments = [enable_name]
+        elif argument:
+            argument = _replace_placeholders(argument, arguments)
+            enable = _replace_placeholders(enable, arguments)
+            argument = f"[{argument},{enable}]"
+        else:
+            argument = _replace_placeholders(enable, arguments)
+        notes.append(
+            f"# Loon enable 参数 {arguments.get(enable_name, enable_name)} "
+            "已作为同名脚本参数字段传入；脚本需在 false 时直接退出。"
+        )
+    if named_arguments is not None:
+        style = _script_argument_style(script_path, script_sources)
+        if style == "query":
+            argument = "&".join(
+                f"{loon_name}=" + "{{{" + arguments[loon_name] + "}}}"
+                for loon_name in named_arguments
+            )
+        else:
+            fields = []
+            for loon_name in named_arguments:
+                surge_name = arguments[loon_name]
+                value = "{{{" + surge_name + "}}}"
+                if argument_kinds[loon_name] != "switch":
+                    value = f'"{value}"'
+                fields.append(
+                    f'{json.dumps(loon_name, ensure_ascii=False)}:{value}'
+                )
+            argument = "{" + ",".join(fields) + "}"
+            argument = '"' + argument.replace('"', r'\"') + '"'
+            if style == "object":
+                notes.append(
+                    "# Surge $argument 为字符串；上游脚本需先执行 "
+                    "JSON.parse($argument) 再读取同名字段。"
+                )
+    elif argument:
+        argument = _replace_placeholders(argument, arguments)
+    if argument:
+        if not (argument.startswith('"') and argument.endswith('"')):
+            argument = f'"{argument}"'
+        options.append(f"argument={argument}")
+    panel = None
+    if script_type == "generic":
+        panel_options = [
+            f'title="{name}"',
+            'content="点击刷新"',
+            f"script-name={name}",
+        ]
+        if icon := parameters.get("img-url"):
+            panel_options.extend([f"icon={icon}", "icon-color=#5d84f8"])
+        panel = f"{name} = " + ",".join(panel_options)
+    return notes, f"{name} = " + ",".join(options), panel

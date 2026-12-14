@@ -9,8 +9,9 @@ from dataclasses import dataclass, replace
 from pathlib import PurePosixPath
 from urllib.parse import urlsplit
 
-from selfsurge import _surge_safe_jq, fetch_text, plugin_url
-from quantumult import quote_body_field
+from converters.jq import _surge_safe_jq
+from converters.quantumult import quote_body_field
+from fetch import fetch_text, plugin_url
 
 
 CATALOG_URL = "https://hub.kelee.one/list.json"

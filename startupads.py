@@ -4,7 +4,7 @@ import re
 from collections import defaultdict
 from pathlib import PurePosixPath
 
-from quantumult import convert_qx
+from converters.quantumult import convert_qx
 from upstreams import _identity
 
 

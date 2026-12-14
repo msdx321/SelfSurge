@@ -6,13 +6,9 @@ from pathlib import Path, PurePosixPath
 from urllib.error import HTTPError
 from urllib.parse import quote, urlsplit
 
-from selfsurge import (
-    convert_lpx,
-    fetch_bytes,
-    fetch_text,
-    resource_urls,
-)
-from quantumult import adapt_script, convert_qx
+from converters.loon import convert_lpx
+from converters.quantumult import adapt_script, convert_qx
+from fetch import fetch_bytes, fetch_text, resource_urls
 from upstreams import CATALOG_URL, DOUYIN_ROOT, TREES, discover, select, surge_module
 from startupads import STARTUP_MODULE_NAME, STARTUP_MODULE_URL, configure_fallback, startup_module
 

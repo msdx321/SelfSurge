@@ -20,13 +20,9 @@ from generate import (
     module_warnings,
     youtube_module,
 )
-from selfsurge import (
-    _convert_rewrite,
-    _surge_safe_jq,
-    fetch_bytes,
-    fetch_lpx,
-    fetch_text,
-)
+from converters.jq import _surge_safe_jq
+from converters.rewrites import _convert_rewrite
+from fetch import fetch_bytes, fetch_lpx, fetch_text
 
 
 LIVE_UPSTREAM = os.environ.get("SELFSURGE_LIVE_TESTS") == "1"
@@ -48,7 +44,7 @@ class CatalogConversionTest(unittest.TestCase):
     def test_every_selected_plugin_converts(self) -> None:
         if not LIVE_UPSTREAM:
             self.enterContext(patch(
-                "selfsurge.urlopen",
+                "fetch.urlopen",
                 side_effect=AssertionError("offline validation attempted network access"),
             ))
         manifest = json.loads((ROOT / "sources.json").read_text(encoding="utf-8"))
@@ -287,7 +283,7 @@ class CatalogConversionTest(unittest.TestCase):
     def test_youtube_uses_maasea_surge_module(self) -> None:
         if not LIVE_UPSTREAM:
             self.enterContext(patch(
-                "selfsurge.urlopen",
+                "fetch.urlopen",
                 side_effect=AssertionError("offline validation attempted network access"),
             ))
         module = (ROOT / "modules" / YOUTUBE_MODULE_NAME).read_text(
