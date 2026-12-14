@@ -163,7 +163,7 @@ class CatalogConversionTest(unittest.TestCase):
                     1,
                     f"{name}: duplicate {key}",
                 )
-            if "[Map Local]" in module or "[Body Rewrite]" in module:
+            if "[Map Local]" in lines or "[Body Rewrite]" in lines:
                 self.assertEqual(
                     metadata.get("requirement"),
                     "CORE_VERSION>=22" if name == "StartUpAds.sgmodule" else "CORE_VERSION>=20",
