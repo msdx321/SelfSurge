@@ -3,10 +3,6 @@
   "excluded": [
     {
       "reason": "domain-only fragment; omitted from the individual app catalog",
-      "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/part!!/AffiliateMarketing.sgmodule"
-    },
-    {
-      "reason": "domain-only fragment; omitted from the individual app catalog",
       "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/part1/17173Game.sgmodule"
     },
     {
@@ -208,6 +204,10 @@
     {
       "reason": "domain-only fragment; omitted from the individual app catalog",
       "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partF/Soufun.sgmodule"
+    },
+    {
+      "reason": "domain-only fragment; omitted from the individual app catalog",
+      "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partG/AffiliateMarketing.sgmodule"
     },
     {
       "reason": "domain-only fragment; omitted from the individual app catalog",
@@ -818,7 +818,7 @@
     "modules/BankOfJilin.sgmodule": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partJ/BankOfJilin.sgmodule",
     "modules/BeijingShouQi.sgmodule": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partB/BeijingShouQi.sgmodule",
     "modules/Beike_remove_ads.sgmodule": "https://kelee.one/Tool/Loon/Lpx/Beike_remove_ads.lpx",
-    "modules/BenLaiShengHuo.sgmodule": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partW/BenLaiShengHuo.sgmodule",
+    "modules/BenLaiShengHuo.sgmodule": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partB/BenLaiShengHuo.sgmodule",
     "modules/BettyKitchen.sgmodule": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partB/BettyKitchen.sgmodule",
     "modules/BiShiJie.sgmodule": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partB/BiShiJie.sgmodule",
     "modules/BiliComic_remove_ads.sgmodule": "https://kelee.one/Tool/Loon/Lpx/BiliComic_remove_ads.lpx",
@@ -1064,7 +1064,7 @@
     "modules/LanTouZi.sgmodule": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partL/LanTouZi.sgmodule",
     "modules/LeBaoChaoWanGuan.sgmodule": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partL/LeBaoChaoWanGuan.sgmodule",
     "modules/LeCheng.sgmodule": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partL/LeCheng.sgmodule",
-    "modules/LeKe.sgmodule": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partB/LeKe.sgmodule",
+    "modules/LeKe.sgmodule": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partL/LeKe.sgmodule",
     "modules/Lenovo.sgmodule": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partL/Lenovo.sgmodule",
     "modules/LenovoPrint.sgmodule": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partL/LenovoPrint.sgmodule",
     "modules/LiangBuLu.sgmodule": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partL/LiangBuLu.sgmodule",
@@ -1104,7 +1104,7 @@
     "modules/MeituanPowerBank.sgmodule": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partM/MeituanPowerBank.sgmodule",
     "modules/MeituanZhongBao.sgmodule": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partM/MeituanZhongBao.sgmodule",
     "modules/Meizhixiuxing_remove_ads.sgmodule": "https://kelee.one/Tool/Loon/Lpx/Meizhixiuxing_remove_ads.lpx",
-    "modules/MiDu.sgmodule": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partX/MiDu.sgmodule",
+    "modules/MiDu.sgmodule": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partM/MiDu.sgmodule",
     "modules/MiaoPai.sgmodule": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partM/MiaoPai.sgmodule",
     "modules/MiaoRead_remove_ads.sgmodule": "https://kelee.one/Tool/Loon/Lpx/MiaoRead_remove_ads.lpx",
     "modules/MiguVideo.sgmodule": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partM/MiguVideo.sgmodule",
@@ -1174,7 +1174,7 @@
     "modules/QiuMiBao.sgmodule": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partQ/QiuMiBao.sgmodule",
     "modules/QtingFM_remove_ads.sgmodule": "https://kelee.one/Tool/Loon/Lpx/QtingFM_remove_ads.lpx",
     "modules/QuDa.sgmodule": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partQ/QuDa.sgmodule",
-    "modules/QuanMinShengHuo.sgmodule": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partM/QuanMinShengHuo.sgmodule",
+    "modules/QuanMinShengHuo.sgmodule": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partQ/QuanMinShengHuo.sgmodule",
     "modules/QuanNengBrowser.sgmodule": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partQ/QuanNengBrowser.sgmodule",
     "modules/QuarkBrowser_remove_ads.sgmodule": "https://kelee.one/Tool/Loon/Lpx/QuarkBrowser_remove_ads.lpx",
     "modules/QuarkScanking_remove_ads.sgmodule": "https://kelee.one/Tool/Loon/Lpx/QuarkScanking_remove_ads.lpx",
@@ -1323,6 +1323,7 @@
     "modules/WuKongRemoteControl.sgmodule": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partW/WuKongRemoteControl.sgmodule",
     "modules/WutaCamera_remove_ads.sgmodule": "https://kelee.one/Tool/Loon/Lpx/WutaCamera_remove_ads.lpx",
     "modules/XFuse_remove_ads.sgmodule": "https://kelee.one/Tool/Loon/Lpx/XFuse_remove_ads.lpx",
+    "modules/XWebAds.sgmodule": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partX/XWebAds.sgmodule",
     "modules/XiChuangZhu.sgmodule": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partX/XiChuangZhu.sgmodule",
     "modules/XiFanAnime.sgmodule": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partX/XiFanAnime.sgmodule",
     "modules/XiShiYan.sgmodule": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partX/XiShiYan.sgmodule",
@@ -1406,7 +1407,7 @@
     "modules/ZhangLeCaiFuTong.sgmodule": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partZ/ZhangLeCaiFuTong.sgmodule",
     "modules/ZhangShangDaoJuCheng.sgmodule": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partZ/ZhangShangDaoJuCheng.sgmodule",
     "modules/ZhangShangGongJiao.sgmodule": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partZ/ZhangShangGongJiao.sgmodule",
-    "modules/ZhangShangJingCai.sgmodule": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partB/ZhangShangJingCai.sgmodule",
+    "modules/ZhangShangJingCai.sgmodule": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partZ/ZhangShangJingCai.sgmodule",
     "modules/ZhangShangLuCheng.sgmodule": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partZ/ZhangShangLuCheng.sgmodule",
     "modules/ZhangShangShengHuo.sgmodule": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partZ/ZhangShangShengHuo.sgmodule",
     "modules/ZhaoCaiMaoZhiPin.sgmodule": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partZ/ZhaoCaiMaoZhiPin.sgmodule",
@@ -2104,7 +2105,7 @@
       "url": "https://raw.githubusercontent.com/ddgksf2013/Scripts/refs/heads/master/shunfeng_json.js"
     },
     "scripts/upstream/504806e4bf45ae11.js": {
-      "sha256": "a2cba2970514615da9afbda8611858b75272a35f58e4df6c26c61bdf82b37fde",
+      "sha256": "5e7e2bb288f0408564e745610c2a8bb4a4a41f96085e98941399201952388010",
       "url": "https://github.com/sub-store-org/Sub-Store/releases/latest/download/cron-sync-artifacts.min.js"
     },
     "scripts/upstream/5123ae634fe0813c.js": {
@@ -2163,8 +2164,12 @@
       "sha256": "d4a8f475d9c24107644eadce1736e2d0db68974129809ca7f05c77e48abe4561",
       "url": "https://raw.githubusercontent.com/zirawell/R-Store/main/Res/Scripts/AntiAd/tuhu.js"
     },
+    "scripts/upstream/7654a8c5b4a7402f.js": {
+      "sha256": "c6cd92e41ccc24cda6fbadcc3cefb1538294353ad809c40855cb1224f8bf2a6a",
+      "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Scripts/X/X_ads.js"
+    },
     "scripts/upstream/7ded59db32c0c77c.js": {
-      "sha256": "d714ccbc703445d15028d5f5172c77cc99e6c19d55a6378566f11ef211d9f1ec",
+      "sha256": "a64d0ac3edfe5ac3d0337b5ff55db6df86d15e5364f8c5370c4f73fb720e5938",
       "url": "https://github.com/sub-store-org/Sub-Store/releases/latest/download/sub-store-0.min.js"
     },
     "scripts/upstream/884e36ed7bfefa03.js": {
@@ -2192,7 +2197,7 @@
       "url": "https://raw.githubusercontent.com/ddgksf2013/Scripts/refs/heads/master/caixinads.js"
     },
     "scripts/upstream/966e5950297fd9c8.js": {
-      "sha256": "1620573266cf0597285c575fec9334e72884a8e11a7705592d28a71b5484f757",
+      "sha256": "2e2a93025aa61b95881c8c644d92f5e6cb036bf5811e9639a7d44361d3ef57b0",
       "url": "https://github.com/sub-store-org/Sub-Store/releases/latest/download/sub-store-1.min.js"
     },
     "scripts/upstream/9894f7225d37af86.js": {
@@ -5186,7 +5191,7 @@
       "alternatives": [
         {
           "upstream": "fmz200",
-          "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partW/GaoDingDesign.sgmodule"
+          "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partG/GaoDingDesign.sgmodule"
         }
       ],
       "app_aliases": [
@@ -10377,7 +10382,12 @@
     },
     "Weibo_remove_ads.sgmodule": {
       "adblock": true,
-      "alternatives": [],
+      "alternatives": [
+        {
+          "upstream": "fmz200",
+          "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partW/WeiBo.sgmodule"
+        }
+      ],
       "app_aliases": [
         "weibo",
         "微博"
@@ -10562,6 +10572,19 @@
       "reason": "prefer body/script cleanup, then rewrites, then domain rules; ties: Kelee, fmz200, ddgksf2013",
       "source_sha256": "eba548bab12c6ccd7dfdc34c951cc9a96a3bdd52fcea295038f694cf20a67a34",
       "upstream": "Kelee"
+    },
+    "XWebAds.sgmodule": {
+      "adblock": true,
+      "alternatives": [],
+      "app_aliases": [
+        "xtwitter网页版",
+        "xweb"
+      ],
+      "coverage": "body-or-script",
+      "format": "surge",
+      "reason": "prefer body/script cleanup, then rewrites, then domain rules; ties: Kelee, fmz200, ddgksf2013",
+      "source_sha256": "316e6cc320e445baee22305fa805a0af9aa5075be39f4ec574b106a9c4cd5160",
+      "upstream": "fmz200"
     },
     "XiChuangZhu.sgmodule": {
       "adblock": true,
@@ -11078,7 +11101,7 @@
       "alternatives": [
         {
           "upstream": "fmz200",
-          "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partT/Thunder.sgmodule"
+          "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partX/Thunder.sgmodule"
         }
       ],
       "app_aliases": [
@@ -12274,7 +12297,7 @@
       "alternatives": [
         {
           "upstream": "fmz200",
-          "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partX/MiYouShe.sgmodule"
+          "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partM/MiYouShe.sgmodule"
         }
       ],
       "app_aliases": [

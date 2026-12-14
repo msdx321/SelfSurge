@@ -9,7 +9,7 @@
 #!icon=https://raw.githubusercontent.com/fmz200/wool_scripts/main/icons/apps/LeKe.png
 #!requirement=CORE_VERSION>=20
 
-# Source: https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partB/LeKe.sgmodule
+# Source: https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partL/LeKe.sgmodule
 # Modified by SelfSurge: normalized metadata, jq syntax, and resource URLs.
 # License: GPL-3.0; see resources/licenses/fmz200-wool_scripts-LICENSE.
 #############################################

@@ -8044,6 +8044,18 @@
   },
   {
     "category": "去广告",
+    "date": "2026-04-26 09:30:00",
+    "description": "移除网页版 X (Twitter) 广告。",
+    "file": "XWebAds.sgmodule",
+    "icon": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/icons/apps/X.png",
+    "name": "X(Twitter)网页版去广告",
+    "url": "https://raw.githubusercontent.com/msdx321/SelfSurge/main/modules/XWebAds.sgmodule",
+    "upstream": "fmz200",
+    "kind": "individual",
+    "warnings": []
+  },
+  {
+    "category": "去广告",
     "date": "2026-11-11 21:17:23",
     "description": "某些APP要清除缓存或者重新安装拦截广告才会生效！",
     "file": "Yahoo.sgmodule",
