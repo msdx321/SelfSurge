@@ -1,5 +1,5 @@
 #!name=Sub-Store
-#!desc=高级订阅管理工具，定时任务默认为每天23点55分，可在插件设置中自定义。
+#!desc=管理订阅，默认每天 23:55 同步，可在模块参数中修改时间。
 #!category=订阅管理
 #!openUrl=https://sub.store
 #!author=Peng-YM[https://github.com/Peng-YM]

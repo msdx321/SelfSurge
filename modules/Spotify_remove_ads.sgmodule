@@ -1,5 +1,5 @@
 #!name=Spotify去广告
-#!desc=移除播放广告，恢复歌手和专辑列表的正常展示。修改插件自定义配置项需要重新登陆方可生效。
+#!desc=过滤播放广告，恢复歌手和专辑列表。修改模块参数后需重新登录。
 #!category=去广告
 #!openUrl=https://apps.apple.com/app/id324684580
 #!author=001ProMax[https://github.com/001ProMax]

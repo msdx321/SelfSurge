@@ -1,5 +1,5 @@
 #!name=IT之家去广告
-#!desc=过滤IT之家信息流广告和文末广告，自定义移除置顶和轮播图，自定义移除项需在插件配置。
+#!desc=过滤 IT 之家信息流和文末广告。可在模块参数中选择是否移除置顶文章和轮播图。
 #!category=去广告
 #!openUrl=https://apps.apple.com/app/id570610859
 #!author=可莉🅥[https://github.com/luestr/ProxyResource/blob/main/README.md]

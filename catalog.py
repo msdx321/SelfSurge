@@ -111,6 +111,21 @@ def catalog_entry(
     if decision["alternatives"]:
         item["alternatives"] = decision["alternatives"]
         item["reason"] = decision["reason"]
+    if fields.get("system") == "ios":
+        item["system"] = "iOS"
+    if "App Store用户请勿使用" in item["description"]:
+        item["notice"] = "不适用于 App Store 版"
+    elif "上游已停止维护" in item["description"]:
+        item["notice"] = "上游已停止维护"
+    elif name == "VVebo_repair.sgmodule":
+        item["notice"] = "与微博去广告冲突"
+    elif name == "Prevent_DNS_Leaks.sgmodule":
+        item["notice"] = "需填写策略名"
+    for url in (fields.get("homepage", ""), fields.get("openUrl", "")):
+        if url.startswith(("https://github.com/luestr/ProxyResource/blob/main/Resource/Markdown/",
+                           "https://getupnote.com/share/notes/")):
+            item["guide"] = url
+            break
     if parts := decision.get("parts"):
         item["feature"] = decision["feature"]
         item["parts"] = parts

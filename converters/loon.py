@@ -1,5 +1,5 @@
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from fetch import published_resource_url, resource_urls
 from .rewrites import _convert_rewrite
@@ -12,9 +12,23 @@ CC_LICENSE_URL = "https://creativecommons.org/licenses/by-nc-sa/4.0/"
 
 DESCRIPTIONS = {
     "1.1.1.1.lpx": "生成适用于 Surge 的 WARP 配置。点击通知可在无收件人的邮件草稿中查看，内容含私钥和设备信息，请勿发送或分享。",
-    "Auto_Join_TF.lpx": "监控 TestFlight 邀请。自动加入和令牌捕获默认关闭，可在模块参数中分别开启。",
+    "Auto_Join_TF.lpx": "监控 TestFlight 邀请。自动加入和令牌捕获默认关闭，模块不会自动添加 HTTPS 解密域名。",
+    "Bilibili_remove_ads.lpx": (
+        "过滤信息流和评论广告，精简动态页与分享链接。上游建议使用 iOS 15 或更高版本，并要求开启 HTTP/2 解密。"
+        "空降助手默认关闭，开启后依赖第三方标记，可能不准确。"
+    ),
+    "Block_HTTPDNS.lpx": "拦截常见 HTTPDNS 服务，让应用回到系统或 Surge 配置的 DNS 解析。",
+    "BlockAdvertisers.lpx": "按域名和接口拦截常见广告平台。可配合单独的应用模块使用，注意与已有分流规则的顺序。",
+    "Fileball_mount.lpx": "为 Fileball 提供阿里云盘、夸克网盘和 PikPak 挂载支持。设置方法见上游说明。",
+    "FollowRSS_checkin.lpx": "Follow 每日签到。在模块参数中填写登录信息，可调整签到时间。",
+    "IThome_remove_ads.lpx": "过滤 IT 之家信息流和文末广告。可在模块参数中选择是否移除置顶文章和轮播图。",
+    "QuickSearch.lpx": "将 Safari 默认搜索引擎设为 DuckDuckGo 后，用快捷词和空格切换搜索引擎。",
+    "SeasunJX3_remove_ads.lpx": "过滤热门活动推送，让更新和登录相关域名返回真实 IP。",
+    "Spotify_remove_ads.lpx": "过滤播放广告，恢复歌手和专辑列表。修改模块参数后需重新登录。",
+    "Sub-Store.lpx": "管理订阅，默认每天 23:55 同步，可在模块参数中修改时间。",
+    "Tencent_Video_remove_ads.lpx": "过滤腾讯视频广告。上游已停止维护，客户端版本高于 8.9.40 时可能失效。",
     "Prevent_DNS_Leaks.lpx": "为 DNS 检测网站指定策略。请在模块参数中填写策略或策略组名称，留空不改变分流。",
-    "WPS_checkin.lpx": "WPS 每日签到。按主页说明配置，捕获 Cookie 后可关闭捕获开关。默认不兑换会员。",
+    "WPS_checkin.lpx": "WPS 每日签到。按上游说明配置，捕获 Cookie 后可关闭捕获开关。默认不兑换会员。",
     "Script-Hub.lpx": "在 script.hub 转换重写规则、分流规则和脚本。可选择 Surge 模块格式。",
     "Node_detection_tool.lpx": "在 Surge 面板查询入口、出口、地理位置和流媒体可用性。可用 proxyPolicy 指定检测策略。",
     "NodeLinkCheck.lpx": "在 Surge 面板查看当前代理链路，入口信息需要 Sub-Store 提供节点数据。",
@@ -179,6 +193,13 @@ def convert_lpx(
     if script_sources is None:
         script_sources = {}
     options = _arguments(source)
+    if source_url and source_url.endswith("/Auto_Join_TF.lpx"):
+        # Loon uses Quartz's unspecified weekday. The equivalent minute
+        # schedules need neither a seconds field nor '?' in Surge.
+        schedules = {"0 0/2 * * * ?": "*/2 * * * *", "0 * * * * ?": "* * * * *"}
+        for key in ("TaskCron", "TaskMonitor"):
+            if key in options and (schedule := schedules.get(options[key].values[0])):
+                options[key] = replace(options[key], values=[schedule])
     # The LPX declares DAY=1 but never forwards it. Reusing that saved value
     # would start spending points on update. Redemption needs a fresh opt-in.
     if source_url and source_url.endswith("/WPS_checkin.lpx") and "DAY" in options:

@@ -304,6 +304,7 @@
       "Body Rewrite": 1,
       "MITM": 1
     },
+    "system": "iOS",
     "requirement": "CORE_VERSION>=20"
   },
   {
@@ -837,7 +838,7 @@
   {
     "category": "定时任务",
     "date": "2026-10-02 13:57:49",
-    "description": "监控 TestFlight 邀请。自动加入和令牌捕获默认关闭，可在模块参数中分别开启。",
+    "description": "监控 TestFlight 邀请。自动加入和令牌捕获默认关闭，模块不会自动添加 HTTPS 解密域名。",
     "file": "Auto_Join_TF.sgmodule",
     "icon": "https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/TestFlight.png",
     "name": "自动加入TestFlight",
@@ -850,7 +851,7 @@
       "Rule": 1,
       "Script": 3
     },
-    "arguments": "App_ID:,CaptureAccountToken:false,RunTask:false,RunMonitor:true,TaskCron:0 0/2 * * * ?,TaskMonitor:0 * * * * ?,proxyPolicy:",
+    "arguments": "App_ID:,CaptureAccountToken:false,RunTask:false,RunMonitor:true,TaskCron:*/2 * * * *,TaskMonitor:* * * * *,proxyPolicy:",
     "help": "App_ID TestFlight 邀请码，多个用 | 分隔，留空沿用已保存的列表，没有邀请码时暂停查询。CaptureAccountToken 捕获账号令牌。RunTask 自动加入TF。RunMonitor 监控TF位置。TaskCron 加入TF定时参数。TaskMonitor 监控TF定时参数。proxyPolicy 留空沿用主配置分流，也可填写已有策略或策略组名称。",
     "requirement": "CORE_VERSION>=22"
   },
@@ -1039,6 +1040,8 @@
       }
     ],
     "reason": "广告入口、打车弹窗和用户页分别处理。跳过整个地图服务域名和按尺寸匹配图片的规则。",
+    "notice": "不适用于 App Store 版",
+    "guide": "https://getupnote.com/share/notes/zSn1ShBmzNYISKcTgjXE5oHMrNf2/34bf3aad-7872-497d-b239-198e27e8c84c",
     "requirement": "CORE_VERSION>=20",
     "general_exclusion_key": "BaiduMap_remove_ads",
     "general_exclusion_rules": 1
@@ -1379,7 +1382,7 @@
   {
     "category": "去广告",
     "date": "2026-10-02 13:57:49",
-    "description": "过滤哔哩哔哩广告、移除青少年模式弹窗和交互式弹幕、移除无用功能和链接跟踪参数，增加空降助手以便跳过视频中插入的广告。此插件仅建议iOS 15以上设备使用，且必须启用MitM-over-HTTP/2功能。\\n\\n空降助手是第三方提供的功能，依赖于Android版空降助手的服务器数据运作，可能会存在不准确或者失效的问题，此功能与哔哩哔哩官方无关。",
+    "description": "过滤信息流和评论广告，精简动态页与分享链接。上游建议使用 iOS 15 或更高版本，并要求开启 HTTP/2 解密。空降助手默认关闭，开启后依赖第三方标记，可能不准确。",
     "file": "Bilibili_remove_ads.sgmodule",
     "icon": "https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/Bilibili.png",
     "name": "哔哩哔哩去广告",
@@ -1404,6 +1407,7 @@
       }
     ],
     "reason": "保留可选空降、评论优化和二进制响应处理。避免另一套开屏和播放重写覆盖这些设置。",
+    "system": "iOS",
     "arguments": "displayUpList:show,purifyComment:true,optimizeRequest:true,sponsorBlock:false,logLevel:off,proxyPolicy:",
     "help": "displayUpList [动态]中[最常访问]的显示方式（show / hide / auto）。purifyComment 移除评论区置顶广告。optimizeRequest 优化评论区加载异常。sponsorBlock 空降助手。logLevel 日志等级（off / error / warn / info / debug）。proxyPolicy 留空沿用主配置分流，也可填写已有策略或策略组名称。",
     "requirement": "CORE_VERSION>=22"
@@ -1553,7 +1557,7 @@
   {
     "category": "去广告, 依赖",
     "date": "2026-10-02 13:57:49",
-    "description": "此插件是所有去广告插件的依赖，拦截常见的HTTPDNS服务，以确保这些请求都能够在Loon的DNS框架下工作。",
+    "description": "拦截常见 HTTPDNS 服务，让应用回到系统或 Surge 配置的 DNS 解析。",
     "file": "Block_HTTPDNS.sgmodule",
     "icon": "https://raw.githubusercontent.com/luestr/IconResource/main/Other_icon/120px/HTTPDNS.png",
     "name": "HTTPDNS拦截器",
@@ -1572,7 +1576,7 @@
   {
     "category": "去广告, 依赖",
     "date": "2026-10-02 13:57:49",
-    "description": "此插件是所有去广告插件的依赖，只针对广告平台处理。你依然需要安装其他去广告插件来搭配使用，并确保此插件始终排序在顶部。\\n\\n支持拦截腾讯、字节跳动、快手、百度、邑盟、倍孜、艾狄墨搏、袤博、极光、个推、友盟、阿里巴巴、阿里妈妈、阿里百川、超级汇川、优比客思、秒针、网易、美团、小米、京东、天目、讯飞、泛连、锐讯灵通、聚次方、美数、嗨量、维快网络、变现猫、章鱼、分秒、泰之菩、翼信、快易、数萤技术、方麟、益起、上量优选、新义互联、腾云天下、布里奇、塔酷、丽声、推啊、旺脉、新度博望、新多广告、快易科技、封狐信息、互裕科技、旺脉信息、佳量动力、享点科技、游昆信息、小川科技、旺脉科技、萃弈、泛为、米漫、易量跃动、秒针、贵士移动、星讯、倍业科技、创聚科技、硬核聚视、数因科技、芒拓网络、上海领页、神蓍科技、酷盈、凡提科技、亿帆、作业帮、畅行未来、华夏乐游、邑维、趣小猫、极准网络、元气智广、Google、SupersonicAds、APPSAD、Adjust、Sigmob、TradPlus、Fancy、MedPro、AppLovin、Unity3D、Tapjoy、Liftoff、Vungle、Moloco、Smadex、Tapad、Appier、InMobi、AppsFlyer、AppLovin、Moloco、RayJump、RixEngine、Amazon、Skarb、Amplitude、ToBid、UMS等广告平台的广告请求，更适合iOS平台的应用。",
+    "description": "按域名和接口拦截常见广告平台。可配合单独的应用模块使用，注意与已有分流规则的顺序。",
     "file": "BlockAdvertisers.sgmodule",
     "icon": "https://raw.githubusercontent.com/luestr/IconResource/main/Website_icon/120px/TencentAd.png",
     "name": "广告平台拦截器",
@@ -3184,6 +3188,7 @@
       "Map Local": 1,
       "MITM": 1
     },
+    "system": "iOS",
     "requirement": "CORE_VERSION>=20"
   },
   {
@@ -3548,6 +3553,8 @@
       }
     ],
     "reason": "保留豆瓣电影和开屏处理，过滤专用广告图片域名，保留普通图片。",
+    "notice": "不适用于 App Store 版",
+    "guide": "https://getupnote.com/share/notes/zSn1ShBmzNYISKcTgjXE5oHMrNf2/34bf3aad-7872-497d-b239-198e27e8c84c",
     "feature": "开屏、信息流和搜索",
     "parts": [
       {
@@ -4053,6 +4060,8 @@
       }
     ],
     "reason": "过滤丰巢客户端的广告接口，保留取件和微信小程序请求。",
+    "notice": "不适用于 App Store 版",
+    "guide": "https://getupnote.com/share/notes/zSn1ShBmzNYISKcTgjXE5oHMrNf2/34bf3aad-7872-497d-b239-198e27e8c84c",
     "feature": "弹窗、首页和生活服务",
     "parts": [
       {
@@ -4173,7 +4182,7 @@
   {
     "category": "功能增强",
     "date": "2026-10-02 13:57:49",
-    "description": "支持挂载阿里云盘、夸克网盘和PikPak网盘，点击下方署名查看使用方法。",
+    "description": "为 Fileball 提供阿里云盘、夸克网盘和 PikPak 挂载支持。设置方法见上游说明。",
     "file": "Fileball_mount.sgmodule",
     "icon": "https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/Fileball.png",
     "name": "Fileball网盘挂载",
@@ -4185,7 +4194,8 @@
     "sections": {
       "Script": 1,
       "MITM": 1
-    }
+    },
+    "guide": "https://github.com/luestr/ProxyResource/blob/main/Resource/Markdown/Fileball/README.md"
   },
   {
     "category": "去广告",
@@ -4316,7 +4326,7 @@
   {
     "category": "签到",
     "date": "2026-10-02 13:57:49",
-    "description": "Follow每日签到，需要进入此插件的主页链接，阅读使用说明操作。",
+    "description": "Follow 每日签到。在模块参数中填写登录信息，可调整签到时间。",
     "file": "FollowRSS_checkin.sgmodule",
     "icon": "https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/FollowRSS.png",
     "name": "Follow每日签到",
@@ -4329,6 +4339,7 @@
       "Script": 1,
       "MITM": 1
     },
+    "guide": "https://github.com/luestr/ProxyResource/blob/main/Resource/Markdown/FollowRSS/README.md",
     "arguments": "token:,cookie:,cron:0 1 * * *",
     "help": "token csrfToken。cookie Cookie。cron 定时参数。"
   },
@@ -5821,7 +5832,7 @@
   {
     "category": "去广告",
     "date": "2026-10-02 13:57:49",
-    "description": "过滤IT之家信息流广告和文末广告，自定义移除置顶和轮播图，自定义移除项需在插件配置。",
+    "description": "过滤 IT 之家信息流和文末广告。可在模块参数中选择是否移除置顶文章和轮播图。",
     "file": "IThome_remove_ads.sgmodule",
     "icon": "https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/IThome.png",
     "name": "IT之家去广告",
@@ -8655,6 +8666,7 @@
       "Script": 3,
       "Panel": 3
     },
+    "system": "iOS",
     "arguments": "proxyPolicy:",
     "help": "proxyPolicy 留空沿用主配置分流，也可填写已有策略或策略组名称。"
   },
@@ -8673,7 +8685,9 @@
     "sections": {
       "Script": 1,
       "Panel": 1
-    }
+    },
+    "system": "iOS",
+    "guide": "https://github.com/luestr/ProxyResource/blob/main/Resource/Markdown/NodeLinkCheck/README.md"
   },
   {
     "category": "去广告",
@@ -9321,6 +9335,7 @@
     "sections": {
       "Rule": 21
     },
+    "notice": "需填写策略名",
     "arguments": "proxyPolicy:",
     "help": "proxyPolicy 留空沿用主配置分流，也可填写已有策略或策略组名称。",
     "requirement": "CORE_VERSION>=22"
@@ -9786,7 +9801,7 @@
   {
     "category": "去广告",
     "date": "2026-10-16 11:03:37",
-    "description": "为Safari提供快速切换搜索引擎的能力，在插件列表中点击此插件上的链接查看使用方法。",
+    "description": "将 Safari 默认搜索引擎设为 DuckDuckGo 后，用快捷词和空格切换搜索引擎。",
     "file": "QuickSearch.sgmodule",
     "icon": "https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/Safari.png",
     "name": "快捷搜索",
@@ -9798,7 +9813,8 @@
     "sections": {
       "URL Rewrite": 8,
       "MITM": 1
-    }
+    },
+    "guide": "https://github.com/luestr/ProxyResource/blob/main/Resource/Markdown/QuickSearch/README.md"
   },
   {
     "category": "去广告",
@@ -10169,7 +10185,7 @@
   {
     "category": "去广告",
     "date": "2026-10-02 13:57:49",
-    "description": "移除热门推送活动，并解决无法在Loon运行时更新和登录的问题。",
+    "description": "过滤热门活动推送，让更新和登录相关域名返回真实 IP。",
     "file": "SeasunJX3_remove_ads.sgmodule",
     "icon": "https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/SeasunJX3.png",
     "name": "剑网三无界去广告",
@@ -10992,7 +11008,7 @@
   {
     "category": "去广告",
     "date": "2026-10-02 13:57:49",
-    "description": "移除播放广告，恢复歌手和专辑列表的正常展示。修改插件自定义配置项需要重新登陆方可生效。",
+    "description": "过滤播放广告，恢复歌手和专辑列表。修改模块参数后需重新登录。",
     "file": "Spotify_remove_ads.sgmodule",
     "icon": "https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/Spotify.png",
     "name": "Spotify去广告",
@@ -11043,7 +11059,7 @@
   {
     "category": "订阅管理",
     "date": "2026-10-02 13:57:49",
-    "description": "高级订阅管理工具，定时任务默认为每天23点55分，可在插件设置中自定义。",
+    "description": "管理订阅，默认每天 23:55 同步，可在模块参数中修改时间。",
     "file": "Sub-Store.sgmodule",
     "icon": "https://raw.githubusercontent.com/luestr/IconResource/main/Other_icon/120px/Sub-Store.png",
     "name": "Sub-Store",
@@ -11435,7 +11451,7 @@
   {
     "category": "去广告",
     "date": "2026-10-02 13:57:49",
-    "description": "过滤腾讯视频客户端广告，如遇失效，则需要重新安装腾讯视频客户端。由于此插件不再维护，客户端版本高于8.9.40可能会导致此插件失效，请勿升级客户端。",
+    "description": "过滤腾讯视频广告。上游已停止维护，客户端版本高于 8.9.40 时可能失效。",
     "file": "Tencent_Video_remove_ads.sgmodule",
     "icon": "https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/Tencent_Video.png",
     "name": "腾讯视频去广告",
@@ -11450,6 +11466,7 @@
       "Body Rewrite": 1,
       "MITM": 1
     },
+    "notice": "上游已停止维护",
     "requirement": "CORE_VERSION>=20"
   },
   {
@@ -12376,7 +12393,8 @@
     "sections": {
       "Script": 5,
       "MITM": 1
-    }
+    },
+    "notice": "与微博去广告冲突"
   },
   {
     "category": "去广告",
@@ -12519,7 +12537,8 @@
       "Script": 1,
       "Panel": 1,
       "MITM": 1
-    }
+    },
+    "system": "iOS"
   },
   {
     "category": "去广告",
@@ -12684,6 +12703,7 @@
       "Body Rewrite": 2,
       "MITM": 1
     },
+    "system": "iOS",
     "requirement": "CORE_VERSION>=20"
   },
   {
@@ -12897,7 +12917,7 @@
   {
     "category": "签到",
     "date": "2026-10-02 13:57:49",
-    "description": "WPS 每日签到。按主页说明配置，捕获 Cookie 后可关闭捕获开关。默认不兑换会员。",
+    "description": "WPS 每日签到。按上游说明配置，捕获 Cookie 后可关闭捕获开关。默认不兑换会员。",
     "file": "WPS_checkin.sgmodule",
     "icon": "https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/WPS.png",
     "name": "WPS每日签到",
@@ -12910,6 +12930,7 @@
       "Script": 2,
       "MITM": 1
     },
+    "guide": "https://github.com/luestr/ProxyResource/blob/main/Resource/Markdown/WPS/README.md",
     "arguments": "CaptureCookie:false,AK:,SK:,redeemDays:,MAX_RETRIES:5,CRONEXP:0 8 * * *",
     "help": "CaptureCookie 捕获Cookie。AK 百度API Key。SK 百度Secret Key。redeemDays 可选兑换天数，留空只签到。MAX_RETRIES 失败重试次数。CRONEXP 定时参数。",
     "requirement": "CORE_VERSION>=22"
@@ -14947,6 +14968,8 @@
       "Body Rewrite": 1,
       "MITM": 1
     },
+    "notice": "不适用于 App Store 版",
+    "guide": "https://getupnote.com/share/notes/zSn1ShBmzNYISKcTgjXE5oHMrNf2/34bf3aad-7872-497d-b239-198e27e8c84c",
     "requirement": "CORE_VERSION>=20"
   },
   {

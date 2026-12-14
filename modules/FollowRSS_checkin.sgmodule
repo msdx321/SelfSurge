@@ -1,5 +1,5 @@
 #!name=Follow每日签到
-#!desc=Follow每日签到，需要进入此插件的主页链接，阅读使用说明操作。
+#!desc=Follow 每日签到。在模块参数中填写登录信息，可调整签到时间。
 #!category=签到
 #!openUrl=https://follow.is
 #!author=gideonsenku[https://github.com/gideonsenku], 可莉🅥[https://github.com/luestr/ProxyResource/blob/main/README.md]

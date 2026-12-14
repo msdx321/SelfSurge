@@ -1,5 +1,5 @@
 #!name=WPS每日签到
-#!desc=WPS 每日签到。按主页说明配置，捕获 Cookie 后可关闭捕获开关。默认不兑换会员。
+#!desc=WPS 每日签到。按上游说明配置，捕获 Cookie 后可关闭捕获开关。默认不兑换会员。
 #!category=签到
 #!openUrl=https://apps.apple.com/app/id599852710
 #!author=小白脸
