@@ -11,6 +11,7 @@ from unittest.mock import patch
 
 from generate import (
     ROOT,
+    WEIBO_MODULE_NAME,
     YOUTUBE_MODULE_NAME,
     YOUTUBE_MODULE_URL,
     YOUTUBE_REFERENCE_URL,
@@ -105,6 +106,9 @@ class CatalogConversionTest(unittest.TestCase):
                         source,
                     )
                 )
+                if name == WEIBO_MODULE_NAME:
+                    # SelfSurge replaces the home tabs script with one jq rewrite.
+                    source_jq_count += 1
                 converted_jq_count += len(
                     re.findall(
                         r"^http-(?:request|response)-jq ",

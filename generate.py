@@ -21,6 +21,7 @@ ROOT = Path(__file__).parent
 GENERATED_DIRECTORIES = (Path("modules"), Path("scripts"), Path("resources"))
 PUBLISHED_PREFIX = "https://raw.githubusercontent.com/msdx321/SelfSurge/main/"
 PUBLISHED_MODULE_PREFIX = PUBLISHED_PREFIX + "modules/"
+WEIBO_MODULE_NAME = "Weibo_remove_ads.sgmodule"
 YOUTUBE_MODULE_NAME = "YouTube_remove_ads.sgmodule"
 YOUTUBE_MODULE_URL = (
     "https://raw.githubusercontent.com/Maasea/sgmodule/master/"
@@ -111,6 +112,30 @@ def module_warnings(module: str) -> list[str]:
     ):
         warnings.append("部分资源无法镜像，仍使用上游链接，可能无法加载。")
     return warnings
+
+
+def weibo_home_tabs(module: str) -> str:
+    pattern = r"(?i)^https:\/\/api\.weibo\.cn\/2\/groups\/allgroups\/v2\?"
+    lines = module.splitlines()
+    scripts = [line for line in lines if f" = type=http-response,pattern={pattern}," in line]
+    if len(scripts) != 1:
+        raise ValueError("expected one dedicated Weibo home tabs script")
+    lines.remove(scripts[0])
+
+    # Check the types in sorted order, but keep the original tab order and groups.
+    expression = (
+        'if (.pageDatas? | type) == "array" then .pageDatas |= ('
+        'map(select(.pageDataType? == "homeFeed" or .pageDataType? == "homeHot")) as $tabs | '
+        'if ($tabs | map(.pageDataType) | sort) == ["homeFeed","homeHot"] '
+        'then $tabs else . end) else . end'
+    )
+    rule = f"http-response-jq {pattern} '{expression}'"
+    if "[Body Rewrite]" in lines:
+        lines.insert(lines.index("[Body Rewrite]") + 1, rule)
+    else:
+        index = lines.index("[Script]")
+        lines[index:index] = ["[Body Rewrite]", rule, ""]
+    return "\n".join(lines) + "\n"
 
 
 def youtube_module(source: str) -> str:
@@ -204,6 +229,8 @@ def build() -> tuple[dict[Path, bytes], dict, list[dict]]:
             elif candidate.format == "loon":
                 module = convert_lpx(candidate.text, source_url=source_url,
                                      unavailable_resources=unavailable, script_sources=script_sources)
+                if name == WEIBO_MODULE_NAME:
+                    module = weibo_home_tabs(module)
             elif candidate.format == "surge":
                 module = surge_module(candidate)
             else:

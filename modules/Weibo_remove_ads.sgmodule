@@ -37,9 +37,11 @@ DOMAIN-SUFFIX, biz.weibo.com, REJECT-DROP
 (?i)^https:\/\/card\.weibo\.com\/article\/m\/aj\/(?:reward|uvead) data-type=text data="{}" header="Content-Type:application/json" status-code=200
 (?i)^https:\/\/weibo\.com\/ttarticle\/x\/m\/aj\/(?:reward|uvead) data-type=text data="{}" header="Content-Type:application/json" status-code=200
 
+[Body Rewrite]
+http-response-jq (?i)^https:\/\/api\.weibo\.cn\/2\/groups\/allgroups\/v2\? 'if (.pageDatas? | type) == "array" then .pageDatas |= (map(select(.pageDataType? == "homeFeed" or .pageDataType? == "homeHot")) as $tabs | if ($tabs | map(.pageDataType) | sort) == ["homeFeed","homeHot"] then $tabs else . end) else . end'
+
 [Script]
 移除首页推广 = type=http-response,pattern=(?i)^https:\/\/api\.weibo\.cn\/2\/(?:checkin\/show|client\/publisher_list|push\/active),script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/Weibo/Weibo_remove_ads.js,requires-body=true
-移除首页顶部标签 = type=http-response,pattern=(?i)^https:\/\/api\.weibo\.cn\/2\/groups\/allgroups\/v2\?,script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/Weibo/Weibo_remove_ads.js,requires-body=true
 移除信息流广告 = type=http-response,pattern=(?i)^https:\/\/api\.weibo\.cn\/2\/(?:cardlist|page),script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/Weibo/Weibo_remove_ads.js,requires-body=true
 移除评论区广告 = type=http-response,pattern=(?i)^https:\/\/api\.weibo\.cn\/2\/comments\/build_comments\?,script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/Weibo/Weibo_remove_ads.js,requires-body=true
 移除个人微博详情页广告 = type=http-response,pattern=(?i)^https:\/\/api\.weibo\.cn\/2\/(?:container\/asyn|flowlist|flowpage),script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/Weibo/Weibo_remove_ads.js,requires-body=true
