@@ -498,7 +498,8 @@
 # ocleancare*
 ^https?:\/\/careapi\.oclean\.com\/mall\/v\d\/Temporary\/SafetyGetStartAdvert data-type=text data="" status-code=200
 # pinduoduo
-#!REQUIREMENT "NOT ('|{{{exclude_apps}}}|' CONTAINS '|PinDuoDuo_remove_ads|')" ^https?:\/\/api\.(pinduoduo|yangkeduo)\.com\/api\/cappuccino\/splash data-type=text data="" status-code=200
+#!REQUIREMENT "NOT ('|{{{exclude_apps}}}|' CONTAINS '|PinDuoDuo_remove_ads|') AND NOT ('|{{{exclude_apps}}}|' CONTAINS '|Remove_ads_by_keli|')" ^https?:\/\/api\.pinduoduo\.com\/api\/cappuccino\/splash data-type=text data="" status-code=200
+#!REQUIREMENT "NOT ('|{{{exclude_apps}}}|' CONTAINS '|Remove_ads_by_keli|')" ^https?:\/\/api\.yangkeduo\.com\/api\/cappuccino\/splash data-type=text data="" status-code=200
 # PiaoGen
 #!REQUIREMENT "NOT ('|{{{exclude_apps}}}|' CONTAINS '|PiaoGen|')" ^https?:\/\/pss\.txffp\.com\/piaogen\/images\/launchScreen/ data-type=text data="" status-code=200
 # pengpainews
@@ -842,7 +843,8 @@ https?:\/\/m\.sd\.10086\.cn\/zapi\/app_common\/homeWelcome\/welcome.do data-type
 # zuoyebang
 #!REQUIREMENT "NOT ('|{{{exclude_apps}}}|' CONTAINS '|ZuoYeBang|')" ^https?:\/\/syh\.zybang\.com\/com\/adx\/ data-type=text data="" status-code=200
 # ZuiYou
-#!REQUIREMENT "NOT ('|{{{exclude_apps}}}|' CONTAINS '|ZuiYou_remove_ads|')" ^https?:\/\/adapi\.izuiyou\.com\/ data-type=text data="" status-code=200
+#!REQUIREMENT "NOT ('|{{{exclude_apps}}}|' CONTAINS '|PiPiGaoXiao|') AND NOT ('|{{{exclude_apps}}}|' CONTAINS '|ZuiYou_remove_ads|')" ^https?:\/\/adapi\.izuiyou\.com\/ad\/fetch_api_ads\? data-type=text data="" status-code=200
+#!REQUIREMENT "NOT ('|{{{exclude_apps}}}|' CONTAINS '|ZuiYou_remove_ads|')" ^https?:\/\/adapi\.izuiyou\.com\/(?!ad\/fetch_api_ads\?) data-type=text data="" status-code=200
 # ZuiYou
 #!REQUIREMENT "NOT ('|{{{exclude_apps}}}|' CONTAINS '|ZuiYou_remove_ads|')" ^https?:\/\/api\.izuiyou\.com\/ad\/ data-type=text data="" status-code=200
 # zhuishushenqi

@@ -110,21 +110,37 @@ def configure_fallback(module: str, app_modules: dict[str, str], decisions: dict
         label_owners = aliases.get(LABEL_ALIASES.get(identity, identity), set())
         pattern = _pattern(section, line)
         variants = [(line, None)]
-        if pattern:
+        if pattern == r"^https?:\/\/adapi\.izuiyou\.com\/":
+            # ZuiYou owns the domain. PiPiGaoXiao handles just one path on it.
+            path = r"ad\/fetch_api_ads\?"
+            endpoint = pattern + path
+            owners = patterns.get(endpoint.replace(r"\/", "/"))
+            if not owners or not label_owners:
+                raise ValueError("review shared adapi.izuiyou.com exclusions")
+            variants = [
+                (line.replace(pattern, endpoint, 1), label_owners | owners),
+                (line.replace(pattern, pattern + f"(?!{path})", 1), label_owners),
+            ]
+        elif pattern:
             # Split literal host alternatives when they belong to different
             # apps, e.g. UC / Quark. Excluding Quark must keep UC's rule active.
             group = re.search(r"\(([A-Za-z0-9_-]+(?:\|[A-Za-z0-9_-]+)+)\)", _authority(pattern))
             if group:
+                # A bundled module may match the same path on both hosts.
+                key = pattern.replace(r"\/", "/")
+                shared = patterns.get(key, set()) | patterns.get("(?i)" + key.replace("^https?://", "^https://"), set())
                 branches = []
                 for index, host in enumerate(group[1].split("|")):
                     branch_pattern = pattern.replace(group[0], host, 1)
                     owners = authorities.get(_authority(branch_pattern), set())
+                    if len(owners) > 1:
+                        owners = owners & label_owners
                     owners = owners if len(owners) == 1 else set()
                     branch = line.replace(pattern, branch_pattern, 1)
                     if section == "[Script]":
                         name, value = branch.split("=", 1)
                         branch = f"{name.strip()}-host{index} ={value}"
-                    branches.append((branch, owners))
+                    branches.append((branch, shared | owners))
                 if any(owners for _, owners in branches) and len({frozenset(owners) for _, owners in branches}) > 1:
                     variants = branches
         for variant, forced_owners in variants:

@@ -12,7 +12,7 @@
     "warnings": [],
     "source": "https://ddgksf2013.top/rewrite/StartUpAds.conf",
     "sections": {
-      "Map Local": 433,
+      "Map Local": 435,
       "Script": 28,
       "Body Rewrite": 16,
       "URL Rewrite": 16,
@@ -9262,7 +9262,9 @@
       "Map Local": 1,
       "MITM": 1
     },
-    "requirement": "CORE_VERSION>=20"
+    "requirement": "CORE_VERSION>=20",
+    "general_exclusion_key": "PiPiGaoXiao",
+    "general_exclusion_rules": 1
   },
   {
     "category": "去广告",
@@ -9952,7 +9954,7 @@
     },
     "requirement": "CORE_VERSION>=20",
     "general_exclusion_key": "Remove_ads_by_keli",
-    "general_exclusion_rules": 3
+    "general_exclusion_rules": 5
   },
   {
     "category": "去广告",
@@ -15244,7 +15246,7 @@
     "reason": "保留广告目录和横幅配置处理，不额外拦截整个 API 主机。",
     "requirement": "CORE_VERSION>=20",
     "general_exclusion_key": "ZuiYou_remove_ads",
-    "general_exclusion_rules": 2
+    "general_exclusion_rules": 3
   },
   {
     "category": "去广告",
