@@ -76,3 +76,8 @@ https://github.com/Script-Hub-Org/Script-Hub. SelfSurge supplies per-module
 notification, timeout, and response size settings to the parsers. Both the
 upstream mirrors and these adaptations are distributed under GPL-3.0. The
 license text is included at resources/licenses/fmz200-wool_scripts-LICENSE.
+
+The 1.1.1.1 scripts come from https://github.com/Auraflare/1.1.1.1.
+SelfSurge suppresses their console logs, hides configuration details in
+notification text and removes the preset recipient from the export draft.
+The MIT license is included at resources/licenses/Auraflare-1.1.1.1-LICENSE.

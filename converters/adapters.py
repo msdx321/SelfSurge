@@ -1,5 +1,6 @@
 """Small, source-specific bridges for scripts that expect the Loon runtime."""
 
+import re
 from pathlib import PurePosixPath
 
 from fetch import PUBLISHED_SCRIPT_PREFIX
@@ -22,12 +23,15 @@ HUB_ARGUMENTS = {
     HUB + "Rewrite-Parser.js": ("Notify", "Parser_http_timeout"),
     HUB + "script-converter.js": ("Parser_body_max", "Parser_http_timeout"),
 }
+WARP_JS = "https://raw.githubusercontent.com/VirgilClyne/Cloudflare/main/js/1.1.1.1."
+WARP_SCRIPTS = {WARP_JS + "request.js", WARP_JS + "response.js"}
 ADAPTERS = {
     KELEE_JS + "FollowRSS/FollowRSS_checkin.js": "loon-arguments",
     KELEE_JS + "IThome/IThome_remove_ads.js": "loon-arguments",
     **{url: "loon-panel" for url in NODE_PANELS},
     **{url: "testflight-targets" for url in TF_TASKS},
     **{url: "script-hub-arguments" for url in HUB_ARGUMENTS},
+    **{url: "warp-private-export" for url in WARP_SCRIPTS},
 }
 
 
@@ -77,6 +81,19 @@ _HUB_OPTIONS = """function selfSurgeNumber(key) {
 }
 """
 
+# Both scripts log account details. Keep the configuration available through
+# the existing user-initiated draft, without showing its contents on screen.
+_WARP = """(function (console, notifications) {
+  const $notification = {
+    post(title, subtitle, message, options) {
+      if (options?.url?.startsWith("mailto:")) {
+        message = "点此在邮件草稿中查看配置。内容含私钥和设备信息，请勿发送或分享。"
+      }
+      notifications.post(title, subtitle, message, options)
+    }
+  }
+"""
+
 # AutoJoin removes successful or expired invites. Keep this queue separate
 # from a user's existing App_ID list, and share it with the monitor.
 _TF_TARGETS = """const selfSurgeTargets = typeof $argument === "string"
@@ -92,9 +109,19 @@ function readAppIDs() {
 
 
 def adapt_loon_script(url: str, source: str) -> str:
-    license_name = "GPL-3.0" if url in HUB_ARGUMENTS else "CC BY-NC-SA 4.0"
+    license_name = "CC BY-NC-SA 4.0"
+    if url in WARP_SCRIPTS:
+        license_name = "MIT, Copyright (c) 2022 Virgil Clyne"
+    elif url in HUB_ARGUMENTS:
+        license_name = "GPL-3.0"
     header = f"// SelfSurge adapted {url} for Surge. {license_name}\n"
     source = "\n".join(line.rstrip() for line in source.splitlines()) + "\n"
+    if url in WARP_SCRIPTS:
+        if url.endswith(".response.js"):
+            source, count = re.subn(r"mailto:[^?`]*\?subject=", "mailto:?subject=", source)
+            if count != 1 or source.count("mailto:") != 1:
+                raise ValueError("review the WARP configuration export")
+        return header + _WARP + source + "})({ log() {} }, $notification)\n"
     if url in HUB_ARGUMENTS:
         for key in HUB_ARGUMENTS[url]:
             if key == "Notify":

@@ -3,7 +3,7 @@ import re
 from urllib.parse import urlsplit
 
 from fetch import fetch_bytes
-from .adapters import ADAPTERS, HUB_ARGUMENTS, KELEE_JS, NODE_PANELS, TF_TASKS, adapted_url
+from .adapters import ADAPTERS, HUB_ARGUMENTS, KELEE_JS, NODE_PANELS, TF_TASKS, WARP_SCRIPTS, adapted_url
 from .syntax import (
     _ArgumentSet, _Variable, _conditional_parts, _split_parameters, _v2_actions, _v2_value,
 )
@@ -205,6 +205,9 @@ def _convert_script(
         cron = _replace_placeholders(cron.strip('"'), arguments)
         options.append(f'cronexp="{cron}"')
     options.append(f"script-path={adapted_url(script_path)}")
+    if script_path in WARP_SCRIPTS:
+        # The scripts depend on the Web APIs URL and atob.
+        options.append("engine=webview")
     for key in ("requires-body", "binary-body-mode", "timeout", "debug"):
         if key in parameters:
             options.append(f"{key}={parameters[key]}")

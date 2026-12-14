@@ -15,6 +15,7 @@ from upstreams import Candidate, DOUYIN_ROOT
 
 
 YOUTUBE_MODULE_NAME = "YouTube_remove_ads.sgmodule"
+WARP_LICENSE = "https://raw.githubusercontent.com/Auraflare/1.1.1.1/main/LICENSE"
 YOUTUBE_MODULE_URL = (
     "https://raw.githubusercontent.com/Maasea/sgmodule/master/"
     "YouTube.Enhance.sgmodule"
@@ -91,6 +92,7 @@ def mirror(
     license_url = "https://raw.githubusercontent.com/fmz200/wool_scripts/main/LICENSE"
     paths[license_url] = Path("resources/licenses/fmz200-wool_scripts-LICENSE")
     paths[DOUYIN_ROOT + "LICENSE"] = Path("resources/licenses/douyin-lite-LICENSE")
+    paths[WARP_LICENSE] = Path("resources/licenses/Auraflare-1.1.1.1-LICENSE")
     dependency_pattern = r'(?:script-path\s*=\s*|data=")(https://[^",\s]+)'
     originals = {adapted_url(url): url for url in ADAPTERS}
     for module in modules.values():
@@ -108,7 +110,7 @@ def mirror(
     with concurrent.futures.ThreadPoolExecutor(max_workers=8) as executor:
         resources.update(executor.map(_download_resource, sorted(set(paths) - set(resources))))
     unavailable.update(url for url, content in resources.items() if content is None)
-    if missing := unavailable.intersection(ADAPTERS):
+    if missing := unavailable.intersection(ADAPTERS.keys() | {WARP_LICENSE}):
         raise ValueError(f"cannot generate adapted scripts: {sorted(missing)}")
     mirrored_sources = {}
     for url, relative in paths.items():

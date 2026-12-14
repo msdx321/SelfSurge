@@ -1445,6 +1445,10 @@
       "sha256": "3562b1cc7cdb67f225e1d73e032741a41ace4559b3dc5738a205af5b5d4bf5c2",
       "url": "https://kelee.one/Resource/Zip/DREAME/d6996fee95380affdf740ee44a85fbe9___UNI__EDB922E.zip"
     },
+    "resources/licenses/Auraflare-1.1.1.1-LICENSE": {
+      "sha256": "d9db2b769eef985a6d0a509864ea32ab54213810f78a56554969e04af5ac11f1",
+      "url": "https://raw.githubusercontent.com/Auraflare/1.1.1.1/main/LICENSE"
+    },
     "resources/licenses/Maasea-sgmodule-LICENSE": {
       "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
       "url": "https://raw.githubusercontent.com/Maasea/sgmodule/master/LICENSE"
@@ -1826,6 +1830,18 @@
       "transformation": "quantumult-done:script-response-body",
       "upstream_sha256": "7f4a7b8170640d7479f0e0d9124dc29ee8764e5260ff39d1b67394c16294a147",
       "url": "https://raw.githubusercontent.com/ddgksf2013/Scripts/refs/heads/master/stay.js"
+    },
+    "scripts/adapted/1.1.1.1.request.js": {
+      "sha256": "13da8129ba5d302620c41e2fe1bb613400edb1fcc3698587bb86d7b10a380497",
+      "transformation": "warp-private-export",
+      "upstream_sha256": "3dbbac042b8aa49e92cb9b09c3724597122603c2dc68d4a878aca6e66713e66a",
+      "url": "https://raw.githubusercontent.com/VirgilClyne/Cloudflare/main/js/1.1.1.1.request.js"
+    },
+    "scripts/adapted/1.1.1.1.response.js": {
+      "sha256": "6ad2b6caf3c69052125f4c03a558c99da980df9f85beb72426698d4d97192f89",
+      "transformation": "warp-private-export",
+      "upstream_sha256": "084e5f5e92bb07ed20adc9be0f3b2f6ce18c3622651f08377127d13cae2c1ad4",
+      "url": "https://raw.githubusercontent.com/VirgilClyne/Cloudflare/main/js/1.1.1.1.response.js"
     },
     "scripts/adapted/1310f2470d2ba2dd.js": {
       "sha256": "9ac5731e706d544ef5225890f0feb35ff275e0fed92563532f505b3d10a65ecd",

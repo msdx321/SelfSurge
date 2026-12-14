@@ -11,6 +11,7 @@ CC_LICENSE_URL = "https://creativecommons.org/licenses/by-nc-sa/4.0/"
 
 
 DESCRIPTIONS = {
+    "1.1.1.1.lpx": "生成适用于 Surge 的 WARP 配置。点击通知可在无收件人的邮件草稿中查看，内容含私钥和设备信息，请勿发送或分享。",
     "Auto_Join_TF.lpx": "监控 TestFlight 邀请。自动加入和令牌捕获默认关闭，可在模块参数中分别开启。",
     "Prevent_DNS_Leaks.lpx": "为 DNS 检测网站指定策略。请在模块参数中填写策略或策略组名称，留空不改变分流。",
     "WPS_checkin.lpx": "WPS 每日签到。按主页说明配置，捕获 Cookie 后可关闭捕获开关。默认不兑换会员。",

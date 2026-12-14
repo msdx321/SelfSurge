@@ -26,7 +26,7 @@
   {
     "category": "配置管理",
     "date": "2026-10-02 13:57:49",
-    "description": "提取1.1.1.1应用的配置并生成Loon可用的节点配置，点击下面署名前往配置1.1.1.1的BoxJs配置。",
+    "description": "生成适用于 Surge 的 WARP 配置。点击通知可在无收件人的邮件草稿中查看，内容含私钥和设备信息，请勿发送或分享。",
     "file": "1.1.1.1.sgmodule",
     "icon": "https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/1.1.1.1.png",
     "name": "1.1.1.1配置管理",
