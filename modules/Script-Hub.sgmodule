@@ -7,16 +7,16 @@
 #!icon=https://raw.githubusercontent.com/luestr/IconResource/main/Other_icon/120px/Script-Hub.png
 #!date=2026-10-02 13:57:49
 #!requirement=CORE_VERSION>=22
-#!arguments=proxyPolicy:
-#!arguments-desc=proxyPolicy 留空沿用主配置分流，也可填写已有策略或策略组名称。
+#!arguments=Notify:,Parser_body_max:,Parser_http_timeout:,proxyPolicy:
+#!arguments-desc=Notify 转换通知可填开启通知、关闭通知或跟随链接，留空沿用原设置。Parser_body_max 模拟响应大小上限（KiB），留空沿用原设置，缺省为 600。Parser_http_timeout 下载超时秒数，留空沿用原设置，缺省为 20。proxyPolicy 留空沿用主配置分流，也可填写已有策略或策略组名称。
 
 # Source: https://kelee.one/Tool/Loon/Lpx/Script-Hub.lpx
 # Adapted from Loon LPX to Surge module by SelfSurge.
 # Upstream LPX license: CC BY-NC-SA 4.0 https://creativecommons.org/licenses/by-nc-sa/4.0/
-# Loon metadata: #!select=ScriptHub通知,开启通知,关闭通知,跟随链接
-# Loon metadata: #!input=Parser_body_max
-# Loon metadata: #!input=Parser_http_timeout
 
+# Surge 参数 Notify：默认 留空，转换通知可填开启通知、关闭通知或跟随链接，留空沿用原设置
+# Surge 参数 Parser_body_max：默认 留空，模拟响应大小上限（KiB），留空沿用原设置，缺省为 600
+# Surge 参数 Parser_http_timeout：默认 留空，下载超时秒数，留空沿用原设置，缺省为 20
 # Surge 参数 proxyPolicy：默认 留空，留空沿用主配置分流，也可填写已有策略或策略组名称
 
 [Rule]
@@ -24,9 +24,9 @@
 
 [Script]
 前端界面 = type=http-request,pattern=(?i)^https?:\/\/script\.hub\/($|edit\/|reload),script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/upstream/71d45f38fd72e70b.js,timeout=300
-Rewrite转换 = type=http-request,pattern=(?i)^https?:\/\/script\.hub\/file\/_start_\/.+type=(?:qx-rewrite|surge-module|loon-plugin|all-module),script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/upstream/d1171e6520deae64.js,timeout=300
-Rule转换 = type=http-request,pattern=(?i)^https?:\/\/script\.hub\/file\/_start_\/.+type=rule-set,script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/upstream/5f575b117bdf0130.js,timeout=300
-JavaScript转换 = type=http-request,pattern=(?i)^https?:\/\/script\.hub\/convert\/,script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/upstream/884e36ed7bfefa03.js,timeout=300
+Rewrite转换 = type=http-request,pattern=(?i)^https?:\/\/script\.hub\/file\/_start_\/.+type=(?:qx-rewrite|surge-module|loon-plugin|all-module),script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/adapted/Rewrite-Parser.js,timeout=300,argument="Notify={{{Notify}}}&Parser_http_timeout={{{Parser_http_timeout}}}"
+Rule转换 = type=http-request,pattern=(?i)^https?:\/\/script\.hub\/file\/_start_\/.+type=rule-set,script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/adapted/rule-parser.js,timeout=300,argument="Notify={{{Notify}}}&Parser_http_timeout={{{Parser_http_timeout}}}"
+JavaScript转换 = type=http-request,pattern=(?i)^https?:\/\/script\.hub\/convert\/,script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/adapted/script-converter.js,timeout=300,argument="Parser_body_max={{{Parser_body_max}}}&Parser_http_timeout={{{Parser_http_timeout}}}"
 
 [MITM]
 hostname = %APPEND% script.hub, *.script.hub

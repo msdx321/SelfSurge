@@ -12,10 +12,22 @@ NODE_PANELS = {
     NODE_JS + "LocationDetection.js",
     NODE_JS + "NodeUnlockDetection.js",
 }
+TF_TASKS = {
+    KELEE_JS + "TestFlight/AutoMonitorTF.js",
+    KELEE_JS + "TestFlight/AutoJoinTF.js",
+}
+HUB = "https://raw.githubusercontent.com/Script-Hub-Org/Script-Hub/main/"
+HUB_ARGUMENTS = {
+    HUB + "rule-parser.js": ("Notify", "Parser_http_timeout"),
+    HUB + "Rewrite-Parser.js": ("Notify", "Parser_http_timeout"),
+    HUB + "script-converter.js": ("Parser_body_max", "Parser_http_timeout"),
+}
 ADAPTERS = {
     KELEE_JS + "FollowRSS/FollowRSS_checkin.js": "loon-arguments",
     KELEE_JS + "IThome/IThome_remove_ads.js": "loon-arguments",
     **{url: "loon-panel" for url in NODE_PANELS},
+    **{url: "testflight-targets" for url in TF_TASKS},
+    **{url: "script-hub-arguments" for url in HUB_ARGUMENTS},
 }
 
 
@@ -57,9 +69,67 @@ _PANEL = r"""(function (client, done) {
 """
 
 
+_HUB_OPTIONS = """function selfSurgeNumber(key) {
+  const params = typeof $argument === "string" ? $argument.split("&") : []
+  const entry = params.find(item => item.startsWith(key + "="))
+  const value = entry && Number(entry.slice(key.length + 1))
+  return Number.isFinite(value) && value > 0 ? value : $.getval(key)
+}
+"""
+
+# AutoJoin removes successful or expired invites. Keep this queue separate
+# from a user's existing App_ID list, and share it with the monitor.
+_TF_TARGETS = """const selfSurgeTargets = typeof $argument === "string"
+  ? $argument.split("|").map(id => id.trim()).filter(Boolean).join(",")
+  : ""
+const selfSurgeQueue = "SelfSurge.TestFlight.queue"
+function readAppIDs() {
+  if (!selfSurgeTargets) return $.getdata("App_ID")
+  const saved = $.getjson(selfSurgeQueue, {})
+  return saved.targets === selfSurgeTargets ? saved.remaining : selfSurgeTargets
+}
+"""
+
+
 def adapt_loon_script(url: str, source: str) -> str:
-    header = f"// SelfSurge adapted {url} for Surge. CC BY-NC-SA 4.0\n"
+    license_name = "GPL-3.0" if url in HUB_ARGUMENTS else "CC BY-NC-SA 4.0"
+    header = f"// SelfSurge adapted {url} for Surge. {license_name}\n"
     source = "\n".join(line.rstrip() for line in source.splitlines()) + "\n"
+    if url in HUB_ARGUMENTS:
+        for key in HUB_ARGUMENTS[url]:
+            if key == "Notify":
+                # The rewrite and rule parsers already accept Notify in $argument.
+                if "lodash_get(arg, 'Notify')" not in source:
+                    raise ValueError(f"review Script Hub notifications: {url}")
+                continue
+            read = f"$.getval('{key}')"
+            if source.count(read) != 1:
+                raise ValueError(f"review Script Hub option {key}: {url}")
+            source = source.replace(read, f"selfSurgeNumber('{key}')")
+        return header + _HUB_OPTIONS + source
+    if url in TF_TASKS:
+        read = '$.getdata("App_ID")'
+        write = '$.setdata(ids.toString(), "App_ID");'
+        join = url.endswith("/AutoJoinTF.js")
+        if source.count(read) != 1 + int(join) or source.count(write) != int(join):
+            raise ValueError(f"review TestFlight app list handling: {url}")
+        source = source.replace(read, "readAppIDs()")
+        source = source.replace("ids.trim() !== appId", 'ids.split("#")[0].trim() !== appId')
+        source = source.replace(
+            write,
+            'if (selfSurgeTargets) $.setjson({targets: selfSurgeTargets, remaining: ids.join(",")}, selfSurgeQueue);'
+            '\n    else ' + write,
+        )
+        # The monitor runs every minute. An empty or completed queue is idle.
+        start = '  if (TF_APP_ID == null || TF_APP_ID === "") {'
+        if source.count(start) != 1:
+            raise ValueError(f"review TestFlight empty list handling: {url}")
+        before, block = source.split(start)
+        empty, end, after = block.partition("\n  }")
+        if not end or "$.done();" not in empty:
+            raise ValueError(f"review TestFlight empty list handling: {url}")
+        source = before + "  if (!TF_APP_ID) return $.done();" + after
+        return header + _TF_TARGETS + source.replace("\n    $.done();", "\n    return $.done();")
     if ADAPTERS[url] == "loon-arguments":
         return header + _ARGUMENTS + source + "  })(options)\n})()\n"
     if url == NETWORK_INFO:

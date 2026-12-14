@@ -1923,6 +1923,18 @@
       "upstream_sha256": "3f12b578e30b4f6f7d54fd0091789491c444ed9cc2353b91406927438b201dc7",
       "url": "https://raw.githubusercontent.com/ddgksf2013/Scripts/refs/heads/master/zhihu_openads.js"
     },
+    "scripts/adapted/AutoJoinTF.js": {
+      "sha256": "b744ee8679eaa90423bcef7da2b74f809b063345a827cfdbc4a91aca1b46c11d",
+      "transformation": "testflight-targets",
+      "upstream_sha256": "27dfc19b260b033362be1969ef992b2f3f9bd114ce2d48dc9d0d17ea86980b00",
+      "url": "https://kelee.one/Resource/JavaScript/TestFlight/AutoJoinTF.js"
+    },
+    "scripts/adapted/AutoMonitorTF.js": {
+      "sha256": "d28810a95bcf9c5975557754559b4214da6238cf184359e5c49af39121cda9be",
+      "transformation": "testflight-targets",
+      "upstream_sha256": "709cec812e71a2f8db7b5c05769be17fce0a3ea61057a604b024a9f836f7b58f",
+      "url": "https://kelee.one/Resource/JavaScript/TestFlight/AutoMonitorTF.js"
+    },
     "scripts/adapted/FollowRSS_checkin.js": {
       "sha256": "d67a54581b098164a1a6b1a2aa150b1b1291d7384eac4b049bf629f81a7cb6a7",
       "transformation": "loon-arguments",
@@ -1952,6 +1964,12 @@
       "transformation": "loon-panel",
       "upstream_sha256": "06e955266ac6cc534e56737cc991dc00539965c27f534b9947a3471064237d14",
       "url": "https://kelee.one/Resource/JavaScript/Node_detection_tool/NodeUnlockDetection.js"
+    },
+    "scripts/adapted/Rewrite-Parser.js": {
+      "sha256": "6495c5203e21ca57623b516f4f69bc6cb4cd96f323734afd5da6d294b9610780",
+      "transformation": "script-hub-arguments",
+      "upstream_sha256": "bf7a27284a64a62c595ac6d54b55d38a152cb95832839d71de5d1942c590ee9d",
+      "url": "https://raw.githubusercontent.com/Script-Hub-Org/Script-Hub/main/Rewrite-Parser.js"
     },
     "scripts/adapted/a2c92c9925998d99.js": {
       "sha256": "7fed251cddca2b0071a17dc88d7958f03c6ed10576260442f49d10d6fa941883",
@@ -2006,6 +2024,18 @@
       "transformation": "quantumult-done:script-response-body",
       "upstream_sha256": "e8e1210c6a10d98258e56821267bcc2c66455633765263acb3d3ff423d254ece",
       "url": "https://raw.githubusercontent.com/ddgksf2013/Scripts/refs/heads/master/ithome.js"
+    },
+    "scripts/adapted/rule-parser.js": {
+      "sha256": "1eab15ce0e9358197791f63aca58dfefb538b3af2ebdc5592b5ec08998a59a3b",
+      "transformation": "script-hub-arguments",
+      "upstream_sha256": "aca523a4e23ba7a3372e070e2d4f9cb4dfc6ecebef8b7e8d2cb6bd00f9b09d61",
+      "url": "https://raw.githubusercontent.com/Script-Hub-Org/Script-Hub/main/rule-parser.js"
+    },
+    "scripts/adapted/script-converter.js": {
+      "sha256": "1863a8b6b6be4d719277ec6a3c47b235fc7f022b172fb194f22c3f94c9d29b80",
+      "transformation": "script-hub-arguments",
+      "upstream_sha256": "27fc22ac5a40364fbe0728d7264e163431656e7b142cde6337ecad11e5d60b78",
+      "url": "https://raw.githubusercontent.com/Script-Hub-Org/Script-Hub/main/script-converter.js"
     },
     "scripts/iMaiCai/iMaiCai_remove_ads.js": {
       "sha256": "f186eb3760ab578964cf713104a2a563c2b9365cb2e23311f165537de3fc8b06",

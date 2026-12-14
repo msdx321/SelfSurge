@@ -837,7 +837,7 @@
   {
     "category": "定时任务",
     "date": "2026-10-02 13:57:49",
-    "description": "自动监控TestFlight名额，一旦有新的名额即刻加入。",
+    "description": "监控 TestFlight 邀请。自动加入和令牌捕获默认关闭，可在模块参数中分别开启。",
     "file": "Auto_Join_TF.sgmodule",
     "icon": "https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/TestFlight.png",
     "name": "自动加入TestFlight",
@@ -850,8 +850,8 @@
       "Rule": 1,
       "Script": 3
     },
-    "arguments": "CaptureAccountToken:false,RunTask:false,RunMonitor:true,TaskCron:0 0/2 * * * ?,TaskMonitor:0 * * * * ?,proxyPolicy:",
-    "help": "CaptureAccountToken 捕获账号令牌。RunTask 自动加入TF。RunMonitor 监控TF位置。TaskCron 加入TF定时参数。TaskMonitor 监控TF定时参数。proxyPolicy 留空沿用主配置分流，也可填写已有策略或策略组名称。",
+    "arguments": "App_ID:,CaptureAccountToken:false,RunTask:false,RunMonitor:true,TaskCron:0 0/2 * * * ?,TaskMonitor:0 * * * * ?,proxyPolicy:",
+    "help": "App_ID TestFlight 邀请码，多个用 | 分隔，留空沿用已保存的列表，没有邀请码时暂停查询。CaptureAccountToken 捕获账号令牌。RunTask 自动加入TF。RunMonitor 监控TF位置。TaskCron 加入TF定时参数。TaskMonitor 监控TF定时参数。proxyPolicy 留空沿用主配置分流，也可填写已有策略或策略组名称。",
     "requirement": "CORE_VERSION>=22"
   },
   {
@@ -10160,8 +10160,8 @@
       "Script": 4,
       "MITM": 1
     },
-    "arguments": "proxyPolicy:",
-    "help": "proxyPolicy 留空沿用主配置分流，也可填写已有策略或策略组名称。",
+    "arguments": "Notify:,Parser_body_max:,Parser_http_timeout:,proxyPolicy:",
+    "help": "Notify 转换通知可填开启通知、关闭通知或跟随链接，留空沿用原设置。Parser_body_max 模拟响应大小上限（KiB），留空沿用原设置，缺省为 600。Parser_http_timeout 下载超时秒数，留空沿用原设置，缺省为 20。proxyPolicy 留空沿用主配置分流，也可填写已有策略或策略组名称。",
     "requirement": "CORE_VERSION>=22"
   },
   {

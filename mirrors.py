@@ -92,12 +92,14 @@ def mirror(
     paths[license_url] = Path("resources/licenses/fmz200-wool_scripts-LICENSE")
     paths[DOUYIN_ROOT + "LICENSE"] = Path("resources/licenses/douyin-lite-LICENSE")
     dependency_pattern = r'(?:script-path\s*=\s*|data=")(https://[^",\s]+)'
+    originals = {adapted_url(url): url for url in ADAPTERS}
     for module in modules.values():
         active = "\n".join(
             line for line in module.splitlines()
             if not line.lstrip().startswith("#") or line.startswith("#!REQUIREMENT ")
         )
         for url in re.findall(dependency_pattern, active):
+            url = originals.get(url, url)
             if url.startswith(PUBLISHED_PREFIX) or url in paths or url in unavailable:
                 continue
             suffix = PurePosixPath(urlsplit(url).path).suffix
@@ -106,6 +108,8 @@ def mirror(
     with concurrent.futures.ThreadPoolExecutor(max_workers=8) as executor:
         resources.update(executor.map(_download_resource, sorted(set(paths) - set(resources))))
     unavailable.update(url for url, content in resources.items() if content is None)
+    if missing := unavailable.intersection(ADAPTERS):
+        raise ValueError(f"cannot generate adapted scripts: {sorted(missing)}")
     mirrored_sources = {}
     for url, relative in paths.items():
         content = resources[url]

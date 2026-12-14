@@ -3,7 +3,7 @@ import re
 from urllib.parse import urlsplit
 
 from fetch import fetch_bytes
-from .adapters import ADAPTERS, KELEE_JS, NODE_PANELS, adapted_url
+from .adapters import ADAPTERS, HUB_ARGUMENTS, KELEE_JS, NODE_PANELS, TF_TASKS, adapted_url
 from .syntax import (
     _ArgumentSet, _Variable, _conditional_parts, _split_parameters, _v2_actions, _v2_value,
 )
@@ -255,6 +255,12 @@ def _convert_script(
                     "# Surge $argument 为字符串；上游脚本需先执行 "
                     "JSON.parse($argument) 再读取同名字段。"
                 )
+    elif script_path in TF_TASKS and "App_ID" in arguments:
+        argument = "{{{App_ID}}}"
+    elif script_path in HUB_ARGUMENTS:
+        argument = "&".join(
+            key + "={{{" + key + "}}}" for key in HUB_ARGUMENTS[script_path] if key in arguments
+        )
     elif script_path in NODE_PANELS:
         argument = "{{{proxyPolicy}}}"
     elif argument:

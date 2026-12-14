@@ -21,10 +21,10 @@ addresses remain available, including editions that retain their own rules.
 
 Kelee modules are adaptations of Loon templates from https://hub.kelee.one/
 and retain supplied author metadata and source URLs. SelfSurge translates
-policy and script switches into Surge parameters. For scripts requiring Loon
-objects or node context, the adapted copies in scripts/adapted coexist with
-the original mirrors. They are distributed for
-non-commercial use under CC BY-NC-SA 4.0:
+routing policies and script switches into Surge parameters. It also adapts
+Loon script arguments and panel output. TestFlight tasks can read an optional
+list of invitation IDs and keep the resulting queue separate from App_ID.
+The Loon templates are distributed for non-commercial use under CC BY-NC-SA 4.0:
 https://creativecommons.org/licenses/by-nc-sa/4.0/
 
 fmz200 modules come from https://github.com/fmz200/wool_scripts. SelfSurge
@@ -71,5 +71,8 @@ and mock responses or supply Loon arguments and panel APIs in Surge.
 sources.json records each transformation and both checksums. Copyright and license
 terms remain with the respective upstream authors.
 
-Script-Hub was studied as a behavioral reference. Its GPL-3.0 source code was
-not copied into SelfSurge.
+The Script Hub module uses the scripts from
+https://github.com/Script-Hub-Org/Script-Hub. SelfSurge supplies per-module
+notification, timeout, and response size settings to the parsers. Both the
+upstream mirrors and these adaptations are distributed under GPL-3.0. The
+license text is included at resources/licenses/fmz200-wool_scripts-LICENSE.

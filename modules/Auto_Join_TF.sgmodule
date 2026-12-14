@@ -1,5 +1,5 @@
 #!name=自动加入TestFlight
-#!desc=自动监控TestFlight名额，一旦有新的名额即刻加入。
+#!desc=监控 TestFlight 邀请。自动加入和令牌捕获默认关闭，可在模块参数中分别开启。
 #!category=定时任务
 #!openUrl=https://apps.apple.com/app/id899247664
 #!author=奶思[https://github.com/fmz200], DecoAri[https://github.com/DecoAri], xream[https://github.com/xream]
@@ -7,14 +7,14 @@
 #!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/TestFlight.png
 #!date=2026-10-02 13:57:49
 #!requirement=CORE_VERSION>=22
-#!arguments=CaptureAccountToken:false,RunTask:false,RunMonitor:true,TaskCron:0 0/2 * * * ?,TaskMonitor:0 * * * * ?,proxyPolicy:
-#!arguments-desc=CaptureAccountToken 捕获账号令牌。RunTask 自动加入TF。RunMonitor 监控TF位置。TaskCron 加入TF定时参数。TaskMonitor 监控TF定时参数。proxyPolicy 留空沿用主配置分流，也可填写已有策略或策略组名称。
+#!arguments=App_ID:,CaptureAccountToken:false,RunTask:false,RunMonitor:true,TaskCron:0 0/2 * * * ?,TaskMonitor:0 * * * * ?,proxyPolicy:
+#!arguments-desc=App_ID TestFlight 邀请码，多个用 | 分隔，留空沿用已保存的列表，没有邀请码时暂停查询。CaptureAccountToken 捕获账号令牌。RunTask 自动加入TF。RunMonitor 监控TF位置。TaskCron 加入TF定时参数。TaskMonitor 监控TF定时参数。proxyPolicy 留空沿用主配置分流，也可填写已有策略或策略组名称。
 
 # Source: https://kelee.one/Tool/Loon/Lpx/Auto_Join_TF.lpx
 # Adapted from Loon LPX to Surge module by SelfSurge.
 # Upstream LPX license: CC BY-NC-SA 4.0 https://creativecommons.org/licenses/by-nc-sa/4.0/
-# Loon metadata: #!input=App_ID
 
+# Surge 参数 App_ID：默认 留空，TestFlight 邀请码，多个用 | 分隔，留空沿用已保存的列表，没有邀请码时暂停查询
 # Surge 参数 CaptureAccountToken：默认 false，可选 false | true，捕获账号令牌，此开关控制插件是否捕获账户令牌
 # Surge 参数 RunTask：默认 false，可选 false | true，自动加入TF，此开关控制是否启动定时任务
 # Surge 参数 RunMonitor：默认 true，可选 true | false，监控TF位置，此开关控制是否启动定时任务
@@ -27,5 +27,5 @@
 
 [Script]
 #!REQUIREMENT "'{{{CaptureAccountToken}}}' == 'true'" 获取账号令牌 = type=http-request,pattern=(?i)^https?:\/\/testflight\.apple\.com\/v3\/accounts\/.*\/apps$,script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/TestFlight/CaptureAccountToken.js
-#!REQUIREMENT "'{{{RunTask}}}' == 'true'" 自动加入TF = type=cron,cronexp="{{{TaskCron}}}",script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/TestFlight/AutoJoinTF.js,timeout=600
-#!REQUIREMENT "'{{{RunMonitor}}}' == 'true'" 监控TF位置 = type=cron,cronexp="{{{TaskMonitor}}}",script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/TestFlight/AutoMonitorTF.js,timeout=30
+#!REQUIREMENT "'{{{RunTask}}}' == 'true'" 自动加入TF = type=cron,cronexp="{{{TaskCron}}}",script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/adapted/AutoJoinTF.js,timeout=600,argument="{{{App_ID}}}"
+#!REQUIREMENT "'{{{RunMonitor}}}' == 'true'" 监控TF位置 = type=cron,cronexp="{{{TaskMonitor}}}",script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/adapted/AutoMonitorTF.js,timeout=30,argument="{{{App_ID}}}"

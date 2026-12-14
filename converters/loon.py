@@ -11,6 +11,7 @@ CC_LICENSE_URL = "https://creativecommons.org/licenses/by-nc-sa/4.0/"
 
 
 DESCRIPTIONS = {
+    "Auto_Join_TF.lpx": "监控 TestFlight 邀请。自动加入和令牌捕获默认关闭，可在模块参数中分别开启。",
     "Prevent_DNS_Leaks.lpx": "为 DNS 检测网站指定策略。请在模块参数中填写策略或策略组名称，留空不改变分流。",
     "WPS_checkin.lpx": "WPS 每日签到。按主页说明配置，捕获 Cookie 后可关闭捕获开关。默认不兑换会员。",
     "Script-Hub.lpx": "在 script.hub 转换重写规则、分流规则和脚本。可选择 Surge 模块格式。",
@@ -42,12 +43,34 @@ class Argument:
         return f"# Surge 参数 {self.name}：" + "，".join(dict.fromkeys(details))
 
 
+# These legacy headers configure persistent values in Loon. In Surge the
+# corresponding scripts receive per-module overrides, with blank as fallback.
+LEGACY_SETTINGS = {
+    "#!input=App_ID": Argument(
+        "App_ID", "input", [""], "TestFlight 邀请码，多个用 | 分隔，留空沿用已保存的列表，没有邀请码时暂停查询", "",
+    ),
+    "#!select=ScriptHub通知,开启通知,关闭通知,跟随链接": Argument(
+        "Notify", "input", [""], "转换通知可填开启通知、关闭通知或跟随链接，留空沿用原设置", "",
+    ),
+    "#!input=Parser_body_max": Argument(
+        "Parser_body_max", "input", [""], "模拟响应大小上限（KiB），留空沿用原设置，缺省为 600", "",
+    ),
+    "#!input=Parser_http_timeout": Argument(
+        "Parser_http_timeout", "input", [""], "下载超时秒数，留空沿用原设置，缺省为 20", "",
+    ),
+}
+
+
 def _arguments(source: str) -> dict[str, Argument]:
     section = None
     arguments = {}
 
     for line in source.splitlines():
         stripped = line.strip()
+        if section is None and stripped in LEGACY_SETTINGS:
+            option = LEGACY_SETTINGS[stripped]
+            arguments[option.name] = option
+            continue
         if stripped.startswith("[") and stripped.endswith("]"):
             section = stripped
             continue
@@ -196,6 +219,8 @@ def convert_lpx(
             continue
 
         if section is None:
+            if stripped in LEGACY_SETTINGS:
+                continue
             converted = _metadata(line)
             if converted is not None:
                 target = metadata if converted.startswith("#!") else metadata_notes
