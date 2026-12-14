@@ -1,5 +1,5 @@
 #!name=QQ音乐
-#!desc=某些APP要清除缓存或者重新安装拦截广告才会生效！
+#!desc=过滤QQ音乐的开屏广告。
 #!category=去广告
 #!author=奶思
 #!homepage=https://github.com/fmz200/wool_scripts
@@ -16,6 +16,8 @@
 
 
 [Rule]
+# Additional endpoints from Kelee: https://kelee.one/Tool/Loon/Lpx/QQMusic_remove_ads.lpx
+DOMAIN, tmeadquic.y.qq.com, REJECT-DROP
 DOMAIN,adstats.tencentmusic.com,REJECT
 DOMAIN,ad.tencentmusic.com,REJECT
 DOMAIN,adcdn.tencentmusic.com,REJECT
@@ -35,8 +37,6 @@ DOMAIN,tangram.e.qq.com,REJECT
 DOMAIN,tmeadbak.y.qq.com-NO-DROP,REJECT
 DOMAIN-SUFFIX,imtmp.net,REJECT
 DOMAIN,tmeadcomm.y.qq.com,REJECT
-DOMAIN,ad.tencentmusic.com,REJECT
-DOMAIN,adstats.tencentmusic.com,REJECT
 DOMAIN,tmead.y.qq.com,REJECT
 DOMAIN-SUFFIX,rqd.qq.com,REJECT
 DOMAIN-SUFFIX,wup.imtt.qq.com,REJECT

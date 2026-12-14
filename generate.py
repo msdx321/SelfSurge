@@ -1,111 +1,26 @@
-import concurrent.futures
+"""Build a complete release in memory before changing any published file."""
+
 import hashlib
 import json
-import re
-from pathlib import Path, PurePosixPath
-from urllib.error import HTTPError
-from urllib.parse import quote, urlsplit
+from pathlib import Path
 
-from converters.adapters import ADAPTERS, adapt_loon_script, adapted_url
+from catalog import catalog_entry, metadata, prepare_module
 from converters.loon import convert_lpx
-from converters.scripts import REPLACE_BODY
-from converters.quantumult import adapt_script, convert_qx
-from fetch import fetch_bytes, fetch_text, resource_urls
-from upstreams import CATALOG_URL, DOUYIN_ROOT, TREES, discover, select, surge_module
+from converters.quantumult import convert_qx
+from converters.surge import surge_module
+from curation import integrate
+from fetch import PUBLISHED_PREFIX, fetch_bytes, fetch_text
+from mirrors import (
+    YOUTUBE_LICENSE_URL, YOUTUBE_MODULE_NAME, YOUTUBE_MODULE_URL, YOUTUBE_REFERENCE_URL,
+    YOUTUBE_RESOURCE_PATHS, mirror, preload,
+)
+from selection import LEGACY_NAMES, select
 from startupads import STARTUP_MODULE_NAME, STARTUP_MODULE_URL, configure_fallback, startup_module
+from upstreams import CATALOG_URL, DOUYIN_ROOT, TREES, discover
 
 
 ROOT = Path(__file__).parent
-GENERATED_DIRECTORIES = (Path("modules"), Path("scripts"), Path("resources"))
-PUBLISHED_PREFIX = "https://raw.githubusercontent.com/msdx321/SelfSurge/main/"
-PUBLISHED_MODULE_PREFIX = PUBLISHED_PREFIX + "modules/"
 WEIBO_MODULE_NAME = "Weibo_remove_ads.sgmodule"
-YOUTUBE_MODULE_NAME = "YouTube_remove_ads.sgmodule"
-YOUTUBE_MODULE_URL = (
-    "https://raw.githubusercontent.com/Maasea/sgmodule/master/"
-    "YouTube.Enhance.sgmodule"
-)
-YOUTUBE_REFERENCE_URL = (
-    "https://raw.githubusercontent.com/ddgksf2013/Rewrite/master/"
-    "AdBlock/YoutubeAds.conf"
-)
-YOUTUBE_LICENSE_URL = (
-    "https://raw.githubusercontent.com/Maasea/sgmodule/master/LICENSE"
-)
-YOUTUBE_RESOURCE_PATHS = {
-    (
-        "https://raw.githubusercontent.com/Maasea/sgmodule/master/"
-        "Script/Youtube/youtube.response.js"
-    ): Path(
-        "scripts/YouTube/YouTube_remove_ads/YouTube_remove_ads_response.js"
-    ),
-    (
-        "https://raw.githubusercontent.com/Maasea/sgmodule/master/"
-        "Script/Youtube/youtube.request.js"
-    ): Path(
-        "scripts/YouTube/YouTube_remove_ads/YouTube_remove_ads_request.js"
-    ),
-    YOUTUBE_LICENSE_URL: Path("resources/licenses/Maasea-sgmodule-LICENSE"),
-}
-
-
-def resource_path(url: str) -> Path:
-    parsed = urlsplit(url)
-    prefix = "/Resource/"
-    if parsed.scheme != "https" or parsed.netloc != "kelee.one":
-        raise ValueError(f"resource is not hosted by kelee.one: {url}")
-    relative = PurePosixPath(parsed.path.removeprefix(prefix))
-    if not parsed.path.startswith(prefix) or ".." in relative.parts:
-        raise ValueError(f"invalid resource path: {url}")
-    if relative.parts[0] == "JavaScript":
-        return Path("scripts", *relative.parts[1:])
-    return Path("resources", *relative.parts)
-
-
-def _download_resource(url: str) -> tuple[str, bytes | None]:
-    try:
-        return url, fetch_bytes(url)
-    except HTTPError as error:
-        if error.code == 404:
-            return url, None
-        raise
-
-
-def _module_metadata(module: str) -> dict[str, str]:
-    metadata = {}
-    for line in module.splitlines():
-        if not re.match(r"^#![\w-]+=", line):
-            continue
-        key, separator, value = line[2:].partition("=")
-        if separator:
-            metadata[key] = value
-    return metadata
-
-
-def module_warnings(module: str) -> list[str]:
-    messages = {
-        "# Invalid upstream Loon rule:":
-            "部分上游规则无效，已跳过；具体规则见模块注释。",
-        "# Unsupported Loon policy":
-            "部分上游策略不受支持，相关规则已跳过；详情见模块注释。",
-        "# Surge $argument 为字符串":
-            "上游脚本可能需要修改后才能读取参数，请先查看模块注释。",
-    }
-    lines = [re.sub(r'^#!REQUIREMENT "[^"]*" ', "", line) for line in module.splitlines()]
-    warnings = [
-        message for prefix, message in messages.items()
-        if any(line.startswith(prefix) for line in lines)
-    ]
-    if any("mobileconfig-gateway.js" in line for line in lines):
-        return ["哈啰上游脚本当前无法下载。暂缓安装，已安装的用户可保留订阅等待恢复。"]
-    if any(
-        re.search(r'(?:script-path\s*=\s*|data=")https://', line)
-        and not re.search(r'(?:script-path\s*=\s*|data=")' + re.escape(PUBLISHED_PREFIX), line)
-        for line in lines
-        if line.strip() and not line.lstrip().startswith("#")
-    ):
-        warnings.append("部分资源无法镜像，仍使用上游链接，可能无法加载。")
-    return warnings
 
 
 def weibo_home_tabs(module: str) -> str:
@@ -146,10 +61,10 @@ def youtube_module(source: str) -> str:
         len(lines),
     )
     header = lines[:header_end]
-    metadata = _module_metadata("\n".join(header))
-    if not metadata.get("name") or not metadata.get("desc"):
+    fields = metadata("\n".join(header))
+    if not fields.get("name") or not fields.get("desc"):
         raise ValueError("YouTube module is missing name or description")
-    if "category" not in metadata:
+    if "category" not in fields:
         desc_index = next(
             index for index, line in enumerate(header) if line.startswith("#!desc=")
         )
@@ -170,44 +85,34 @@ def youtube_module(source: str) -> str:
     return "\n".join(header + notes + body).rstrip() + "\n"
 
 
-def _write_generated(files: dict[Path, bytes]) -> None:
-    expected = set(files)
-    for directory in GENERATED_DIRECTORIES:
-        root = ROOT / directory
-        if root.exists():
-            for path in root.rglob("*"):
-                if path.is_file() and path.relative_to(ROOT) not in expected:
-                    path.unlink()
 
-    for relative, content in files.items():
-        path = ROOT / relative
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_bytes(content)
-
-    for directory in GENERATED_DIRECTORIES:
-        root = ROOT / directory
-        if root.exists():
-            for path in sorted(root.rglob("*"), reverse=True):
-                if path.is_dir():
-                    try:
-                        path.rmdir()
-                    except OSError:
-                        pass
+def _preserve_urls(files: dict[Path, bytes], modules: dict, resources: dict) -> None:
+    """A disappearing upstream must not silently delete a subscription."""
+    previous = json.loads((ROOT / "sources.json").read_text(encoding="utf-8"))
+    if lost := previous["modules"].keys() - modules.keys():
+        raise ValueError(f"missing subscription(s), add an explicit alias: {sorted(lost)}")
+    # Older installed modules may request a retired resource while updating.
+    for relative in previous["resources"].keys() - resources.keys():
+        entry = previous["resources"][relative]
+        path = Path(relative)
+        if path.is_absolute() or ".." in path.parts or path.parts[0] not in {"scripts", "resources"}:
+            raise ValueError(f"invalid published resource: {relative}")
+        content = (ROOT / path).read_bytes()
+        if hashlib.sha256(content).hexdigest() != entry["sha256"]:
+            raise ValueError(f"published resource changed: {relative}")
+        files[path] = content
+        resources[relative] = {**entry, "retained": True}
 
 
 def build() -> tuple[dict[Path, bytes], dict, list[dict]]:
     icons = json.loads((ROOT / "module-icons.json").read_text(encoding="utf-8"))
-    selected, decisions, excluded = select(discover())
-    resource_sources = set().union(*(
-        resource_urls(candidate.text) for candidate in selected
-        if candidate.format == "loon" and candidate.name != YOUTUBE_MODULE_NAME
-    ))
-    resource_sources.discard(REPLACE_BODY)
-    with concurrent.futures.ThreadPoolExecutor(max_workers=8) as executor:
-        resources = dict(executor.map(_download_resource, sorted(resource_sources)))
+    candidates = discover()
+    sources = {candidate.url: candidate for candidate in candidates}
+    selected, decisions, excluded = select(candidates)
+    resources = preload(selected)
     unavailable = {url for url, content in resources.items() if content is None}
     script_sources = resources.copy()
-    files = {}
+    modules = {}
     module_sources = {}
     errors = []
     for candidate in selected:
@@ -219,7 +124,7 @@ def build() -> tuple[dict[Path, bytes], dict, list[dict]]:
                 module = youtube_module(source)
                 decisions[name].update(upstream="Maasea / ddgksf2013", format="surge",
                                        source_sha256=hashlib.sha256(source.encode()).hexdigest(),
-                                       reason="ddgksf2013 recommends Maasea's native Surge YouTube module")
+                                       reason="沿用墨鱼推荐的 Maasea 原生 Surge 版本，保留分离的请求与响应脚本。")
                 decisions[name]["alternatives"].append({"upstream": "Kelee", "url": candidate.url})
             elif candidate.format == "loon":
                 module = convert_lpx(candidate.text, source_url=source_url,
@@ -230,128 +135,50 @@ def build() -> tuple[dict[Path, bytes], dict, list[dict]]:
                 module = surge_module(candidate)
             else:
                 module = convert_qx(candidate.text, source_url)
+            modules[name] = integrate(name, module, decisions[name], sources)
         except ValueError as error:
             errors.append(f"{name}: {error}")
             continue
-        relative = Path("modules", name)
-        files[relative] = module.encode()
-        module_sources[relative.as_posix()] = source_url
+        module_sources[f"modules/{name}"] = source_url
+    if errors:
+        raise ValueError(f"{len(errors)} conversion error(s):\n" + "\n".join(errors))
+
     general_source = fetch_bytes(STARTUP_MODULE_URL, user_agent="surge").decode("utf-8-sig")
-    general = startup_module(general_source)
-    files[Path("modules", STARTUP_MODULE_NAME)] = general.encode()
+    modules[STARTUP_MODULE_NAME] = startup_module(general_source)
     module_sources[f"modules/{STARTUP_MODULE_NAME}"] = STARTUP_MODULE_URL
     decisions[STARTUP_MODULE_NAME] = {
         "upstream": "ddgksf2013", "format": "quantumult", "coverage": "general",
         "source_sha256": hashlib.sha256(general_source.encode()).hexdigest(),
-        "reason": "full general coverage by default; exclude_apps disables rules for the app modules the user enables",
+        "reason": "默认启用全部通用规则，可用 exclude_apps 排除已启用的应用。",
         "alternatives": [],
     }
-    if errors:
-        raise ValueError(f"{len(errors)} module(s) failed conversion; generated files unchanged:\n" + "\n".join(errors))
-
-    # Mirror dependencies across all sources. Existing Kelee/YouTube paths stay
-    # stable, while other resources use their URL hash to avoid name collisions.
-    paths = {url: resource_path(url) for url in resources if url not in unavailable}
-    paths.update(YOUTUBE_RESOURCE_PATHS)
-    license_url = "https://raw.githubusercontent.com/fmz200/wool_scripts/main/LICENSE"
-    paths[license_url] = Path("resources/licenses/fmz200-wool_scripts-LICENSE")
-    paths[DOUYIN_ROOT + "LICENSE"] = Path("resources/licenses/douyin-lite-LICENSE")
-    dependency_pattern = r'(?:script-path\s*=\s*|data=")(https://[^",\s]+)'
-    for content in files.values():
-        active = "\n".join(line for line in content.decode().splitlines() if not line.lstrip().startswith("#") or line.startswith("#!REQUIREMENT "))
-        for url in re.findall(dependency_pattern, active):
-            if url.startswith(PUBLISHED_PREFIX) or url in paths or url in unavailable:
-                continue
-            suffix = PurePosixPath(urlsplit(url).path).suffix
-            directory = "scripts/upstream" if suffix == ".js" else "resources/upstream"
-            paths[url] = Path(directory, hashlib.sha256(url.encode()).hexdigest()[:16] + (suffix or ".txt"))
-    with concurrent.futures.ThreadPoolExecutor(max_workers=8) as executor:
-        resources.update(executor.map(_download_resource, sorted(set(paths) - set(resources))))
-    unavailable.update(url for url, content in resources.items() if content is None)
-    mirrored_sources = {}
-    for url, relative in paths.items():
-        content = resources[url]
-        if content is None:
-            continue
-        files[relative] = content
-        mirrored_sources[relative.as_posix()] = {"url": url, "sha256": hashlib.sha256(content).hexdigest()}
-        if url in ADAPTERS:
-            path = adapted_url(url).removeprefix(PUBLISHED_PREFIX)
-            adapted = adapt_loon_script(url, content.decode("utf-8-sig")).encode()
-            files[Path(path)] = adapted
-            mirrored_sources[path] = {
-                "url": url, "sha256": hashlib.sha256(adapted).hexdigest(),
-                "upstream_sha256": hashlib.sha256(content).hexdigest(),
-                "transformation": ADAPTERS[url],
-            }
-    web_catalog = []
-    exclusions = {}
-    for relative in list(files):
-        if relative.parent != Path("modules"):
-            continue
-        module = files[relative].decode()
-        action = ""
-        lines = []
-        for line in module.splitlines():
-            if line.startswith("# QX action: "):
-                action = line.removeprefix("# QX action: ")
-            elif action and "script-path=" in line:
-                url = re.search(dependency_pattern, line).group(1)
-                if url not in unavailable:
-                    key = hashlib.sha256((url + action).encode()).hexdigest()[:16]
-                    adapted = Path("scripts/adapted", key + ".js")
-                    content = adapt_script(resources[url].decode("utf-8-sig"), action).encode()
-                    files[adapted] = content
-                    mirrored_sources[adapted.as_posix()] = {
-                        "url": url, "sha256": hashlib.sha256(content).hexdigest(),
-                        "upstream_sha256": hashlib.sha256(resources[url]).hexdigest(),
-                        "transformation": "quantumult-done:" + action,
-                    }
-                    line = line.replace(url, PUBLISHED_PREFIX + adapted.as_posix())
-                action = ""
-            if line.startswith("#!raw-url="):
-                line = "#!raw-url=" + PUBLISHED_MODULE_PREFIX + relative.name
-            lines.append(line)
-        module = "\n".join(lines) + "\n"
-        for url, path in paths.items():
-            if url not in unavailable:
-                module = module.replace(url, PUBLISHED_PREFIX + quote(path.as_posix(), safe="/"))
-        if relative.name == STARTUP_MODULE_NAME:
-            app_modules = {path.name: files[path].decode() for path in files
-                           if path.parent == Path("modules") and path.name != STARTUP_MODULE_NAME}
-            module, exclusions = configure_fallback(module, app_modules, decisions)
-        metadata = _module_metadata(module)
-        if relative.name in icons and metadata.get("icon", "") in {
-            "", "https://raw.githubusercontent.com/fmz200/wool_scripts/main/icons/gif/naisi-01.gif",
-        }:
-            entry = icons[relative.name]
-            metadata["icon"] = entry["icon"]
-            module = re.sub(r"(?m)^#!icon=.*\n", "", module)
-            header, separator, body = module.partition("\n\n")
-            module = header + "\n#!icon=" + entry["icon"] + separator + body
-            decisions[relative.name]["icon_source"] = entry["source"]
-        files[relative] = module.encode()
-        if "alias_of" in decisions[relative.name]:
-            continue
-        icon = metadata.get("icon", "")
-        web_catalog.append({
-            "category": metadata.get("category", ""),
-            "date": metadata.get("date", ""),
-            "description": metadata.get("desc", ""),
-            "file": relative.name,
-            "icon": icon if urlsplit(icon).scheme == "https" else "",
-            "name": metadata.get("name", relative.stem),
-            "url": PUBLISHED_MODULE_PREFIX + relative.name,
-            "upstream": decisions[relative.name]["upstream"],
-            "kind": "general" if relative.name == STARTUP_MODULE_NAME else "individual",
-            "warnings": module_warnings(module),
-        })
-    web_catalog.sort(key=lambda item: (item["kind"] != "general", item["file"].lower()))
-    for item in web_catalog:
-        if item["file"] in exclusions:
-            item["general_exclusion_key"] = Path(item["file"]).stem
-            item["general_exclusion_rules"] = exclusions[item["file"]]
+    files, mirrored_sources, missing = mirror(modules, resources)
+    for alias, target in LEGACY_NAMES.items():
+        decisions[alias] = {**decisions[target], "alias_of": target}
+        module_sources[f"modules/{alias}"] = module_sources[f"modules/{target}"]
+    general = modules.pop(STARTUP_MODULE_NAME)
+    modules[STARTUP_MODULE_NAME], exclusions = configure_fallback(general, modules, decisions)
     decisions[STARTUP_MODULE_NAME]["app_exclusions"] = exclusions
+
+    web_catalog = []
+    for name, module in modules.items():
+        module = prepare_module(name, module, decisions[name], icons)
+        files[Path("modules", name)] = module.encode()
+        if "alias_of" in decisions[name]:
+            continue
+        web_catalog.append(catalog_entry(
+            name, module, module_sources[f"modules/{name}"], decisions[name], exclusions.get(name),
+        ))
+    for alias, target in LEGACY_NAMES.items():
+        content = files[Path("modules", target)].decode()
+        files[Path("modules", alias)] = prepare_module(alias, content, decisions[alias], {}).encode()
+
+    entries = {entry["file"]: entry for entry in web_catalog}
+    for name, plan in decisions.items():
+        if target := plan.get("alias_of"):
+            entries[target].setdefault("aliases", []).append(name)
+    web_catalog.sort(key=lambda item: (item["kind"] != "general", item["file"].lower()))
+    _preserve_urls(files, module_sources, mirrored_sources)
     manifest = {
         "catalog": CATALOG_URL,
         "upstreams": {"Kelee": CATALOG_URL, **TREES, "Minis": DOUYIN_ROOT},
@@ -359,14 +186,18 @@ def build() -> tuple[dict[Path, bytes], dict, list[dict]]:
         "selection": decisions,
         "excluded": excluded,
         "resources": mirrored_sources,
-        "unavailable_resources": sorted(unavailable),
+        "unavailable_resources": missing,
     }
     return files, manifest, web_catalog
 
 
 def main() -> None:
     files, manifest, web_catalog = build()
-    _write_generated(files)
+    for relative, content in files.items():
+        path = ROOT / relative
+        path.parent.mkdir(parents=True, exist_ok=True)
+        if not path.is_file() or path.read_bytes() != content:
+            path.write_bytes(content)
     (ROOT / "sources.json").write_text(
         json.dumps(manifest, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8",
     )

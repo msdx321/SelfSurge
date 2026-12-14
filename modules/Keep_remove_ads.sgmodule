@@ -16,6 +16,8 @@
 DOMAIN, kad.gotokeep.com, REJECT-DROP
 
 [Map Local]
+# Additional endpoints from ddgksf2013: https://raw.githubusercontent.com/ddgksf2013/Rewrite/master/AdBlock/KeepAds.conf
+^https://api\.gotokeep\.com/ads/v\d/ads/preload(?:[/?]|$) data-type=text data="" status-code=200
 (?i)^https:\/\/api\.gotokeep\.com\/op-engine-webapp\/v1\/ad\/ data-type=text data="{}" header="Content-Type:application/json" status-code=200
 (?i)^https:\/\/api\.gotokeep\.com\/search\/v6\/default\/keyword\/list\? data-type=text data="{}" header="Content-Type:application/json" status-code=200
 (?i)^https:\/\/api\.gotokeep\.com\/twins\/v4\/feed\/followPage\? data-type=text data="{}" header="Content-Type:application/json" status-code=200

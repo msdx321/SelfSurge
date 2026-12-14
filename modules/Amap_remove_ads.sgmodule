@@ -13,6 +13,8 @@
 # Upstream LPX license: CC BY-NC-SA 4.0 https://creativecommons.org/licenses/by-nc-sa/4.0/
 
 [Map Local]
+# Additional endpoints from ddgksf2013: https://raw.githubusercontent.com/ddgksf2013/Rewrite/master/AdBlock/AmapAds.conf
+^https://m5\.amap\.com/ws/aos/alimama/splash_screen(?:[/?]|$) data-type=text data="" status-code=200
 (?i)^https:\/\/m5\.amap\.com\/ws\/valueadded\/alimama\/splash_screen\? data-type=text data="{}" header="Content-Type:application/json" status-code=200
 (?i)^https:\/\/m5\.amap\.com\/ws\/faas\/amap-navigation\/main-page-assets\? data-type=text data="{}" header="Content-Type:application/json" status-code=200
 (?i)^https:\/\/m5\.amap\.com\/ws\/faas\/amap-navigation\/main-page-aiqs\? data-type=text data="{}" header="Content-Type:application/json" status-code=200

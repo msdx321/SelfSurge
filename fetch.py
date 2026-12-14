@@ -6,12 +6,10 @@ from urllib.request import Request, urlopen
 
 
 LOON_USER_AGENT = "Loon/1022 CFNetwork/1498.700.2 Darwin/23.6.0"
-PUBLISHED_RESOURCE_PREFIX = (
-    "https://raw.githubusercontent.com/msdx321/SelfSurge/main/resources/"
-)
-PUBLISHED_SCRIPT_PREFIX = (
-    "https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/"
-)
+PUBLISHED_PREFIX = "https://raw.githubusercontent.com/msdx321/SelfSurge/main/"
+PUBLISHED_MODULE_PREFIX = PUBLISHED_PREFIX + "modules/"
+PUBLISHED_RESOURCE_PREFIX = PUBLISHED_PREFIX + "resources/"
+PUBLISHED_SCRIPT_PREFIX = PUBLISHED_PREFIX + "scripts/"
 _RESOURCE_URL = re.compile(
     r"https://kelee\.one/Resource/[^\s\"'\\),]+"
 )

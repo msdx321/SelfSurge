@@ -9,15 +9,21 @@ when the original application icon could not be verified, or for multi-app tools
 These are added to both Surge module metadata and the web catalog during
 generation. Icon artwork and trademarks remain with their respective owners.
 
-Selection groups app names and filename aliases, preferring body/script
-cleanup, then URL rewrites, then domain rules. Ties prefer Kelee, fmz200,
-then ddgksf2013. This is a deterministic coverage heuristic, not a guarantee
-of runtime effectiveness. Domain-only fmz200 fragments and explicitly retired
-plugins are omitted from the individual catalog. Existing module filenames
-are retained; duplicate legacy URLs remain as aliases outside the web catalog.
+Selection matches app editions by their names and reviewed aliases. The
+decisions in curation.py take priority over the fallback ranking by active
+script, rewrite and domain coverage. sources.json records the primary source
+and any additional endpoints, including the donor URL and source checksum.
+Only reviewed, still-present ad hosts or paths may supplement a module.
+No donor script or new MITM hostname is imported by this step. Domain-only
+fragments can supply endpoints without becoming standalone modules. Retired
+plugins are excluded. Older addresses remain available, including variants
+that keep their original set of intercepted hosts.
 
 Kelee modules are adaptations of Loon templates from https://hub.kelee.one/
-and retain supplied author metadata and source URLs. They are distributed for
+and retain supplied author metadata and source URLs. SelfSurge translates
+policy and script switches into Surge parameters. For scripts requiring Loon
+objects or node context, the adapted copies in scripts/adapted coexist with
+the original mirrors. They are distributed for
 non-commercial use under CC BY-NC-SA 4.0:
 https://creativecommons.org/licenses/by-nc-sa/4.0/
 

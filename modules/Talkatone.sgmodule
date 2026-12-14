@@ -1,5 +1,5 @@
 #!name=Talkatone
-#!desc=某些APP要清除缓存或者重新安装拦截广告才会生效！
+#!desc=拦截Talkatone的广告请求。
 #!category=去广告
 #!author=奶思
 #!homepage=https://github.com/fmz200/wool_scripts
@@ -43,11 +43,9 @@ DOMAIN-SUFFIX,smaato.net,REJECT
 DOMAIN-SUFFIX,spadsync.com,REJECT
 DOMAIN-SUFFIX,ads.inmobi.com,REJECT
 #DOMAIN-SUFFIX,akamaized.net, REJECT
-DOMAIN-SUFFIX,spadsync.com,REJECT
 DOMAIN-SUFFIX,tpc.googlesyndication.com,REJECT
 DOMAIN-SUFFIX,googleadsserving.cn,REJECT
 DOMAIN-SUFFIX,googleads.g.doubleclick.net,REJECT
-DOMAIN-SUFFIX,inner-active.mobi,REJECT
 DOMAIN-SUFFIX,4dvertible.com,REJECT
 DOMAIN-SUFFIX,smadex.com,REJECT
 

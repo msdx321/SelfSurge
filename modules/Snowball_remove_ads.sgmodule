@@ -12,6 +12,10 @@
 # Adapted from Loon LPX to Surge module by SelfSurge.
 # Upstream LPX license: CC BY-NC-SA 4.0 https://creativecommons.org/licenses/by-nc-sa/4.0/
 
+[Rule]
+# Additional endpoints from fmz200: https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partX/XueQiu.sgmodule
+DOMAIN, ad.xueqiu.com, REJECT-DROP
+
 [Map Local]
 (?i)^https:\/\/api\.xueqiu\.com\/snowpard\/launch_strategy\/query\.json\? data-type=text data="{}" header="Content-Type:application/json" status-code=200
 (?i)^https:\/\/open\.xueqiu\.com\/mpaas\/config\/content\?.+home_visitor_relation_config data-type=text data="{}" header="Content-Type:application/json" status-code=200

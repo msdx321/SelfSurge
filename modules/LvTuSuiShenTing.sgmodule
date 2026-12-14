@@ -1,5 +1,5 @@
 #!name=旅途随身听
-#!desc=某些APP要清除缓存或者重新安装拦截广告才会生效！
+#!desc=清理旅途随身听页面中的广告与推广。
 #!category=去广告
 #!author=奶思
 #!homepage=https://github.com/fmz200/wool_scripts
@@ -7,7 +7,6 @@
 #!tg-channel=https://t.me/inaisi
 #!date=2026-11-11 21:17:23
 #!icon=https://raw.githubusercontent.com/fmz200/wool_scripts/main/icons/apps/LvTuSuiShenTing.png
-#!arguments=lvtusvuftk_enable:true
 #!requirement=CORE_VERSION>=20
 
 # Source: https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partL/LvTuSuiShenTing.sgmodule

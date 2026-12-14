@@ -1,5 +1,5 @@
 #!name=微信公众号
-#!desc=某些APP要清除缓存或者重新安装拦截广告才会生效！
+#!desc=过滤文章广告、商品推广和相关阅读中的搜索词。
 #!category=去广告
 #!author=奶思
 #!homepage=https://github.com/fmz200/wool_scripts
@@ -19,6 +19,8 @@
 http-response ^https?:\/\/mp\.weixin\.qq\.com\/mp\/getappmsgad 'advertisement' 'fmz200'
 
 [Map Local]
+# Additional endpoints from Kelee: https://kelee.one/Tool/Loon/Lpx/Weixin_Official_Accounts_remove_ads.lpx
+^https://mp\.weixin\.qq\.com/mp/relatedsearchword(?:[/?]|$) data-type=text data="{}" header="Content-Type:application/json" status-code=200
 # 公众号去除商品推广
 ^https?:\/\/mp\.weixin\.qq\.com\/mp\/cps_product_info\?action data-type=text data="{}" status-code=200 header="Content-Type:application/json"
 

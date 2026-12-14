@@ -1,5 +1,5 @@
 #!name=微博去广告
-#!desc=过滤微博广告及去除各部分推广模块
+#!desc=过滤开屏和信息流广告，首页只保留「关注」和「推荐」。
 #!category=去广告
 #!openUrl=https://apps.apple.com/app/id350962117
 #!author=RuCu6[https://github.com/RuCu6], zmqcherish[https://github.com/zmqcherish]
@@ -13,6 +13,10 @@
 # Upstream LPX license: CC BY-NC-SA 4.0 https://creativecommons.org/licenses/by-nc-sa/4.0/
 
 [Rule]
+# Additional endpoints from fmz200: https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partW/WeiBo.sgmodule
+DOMAIN, ad.weibo.com, REJECT-DROP
+DOMAIN, adimg.vue.weibo.com, REJECT-DROP
+DOMAIN, adpinpai.video.weibocdn.com, REJECT-DROP
 DOMAIN-SUFFIX, uve.weibo.com, DIRECT
 DOMAIN, huodong.weibo.cn, REJECT-DROP
 DOMAIN-SUFFIX, biz.weibo.com, REJECT-DROP

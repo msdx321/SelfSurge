@@ -18,6 +18,8 @@ DOMAIN, ipv6.kkmh.com, REJECT-DROP
 DOMAIN, ipv4.kkmh.com, REJECT-DROP
 
 [Map Local]
+# Additional endpoints from fmz200: https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partK/KuaiKan.sgmodule
+^https://api\.kkmh\.com/v\d/advertisement/ data-type=text data=" " status-code=200
 (?i)^https:\/\/(cdn-)?api\.kkmh\.com\/v\d\/ad\/ data-type=text data="{}" header="Content-Type:application/json" status-code=200
 (?i)^https:\/\/(cdn-)?h5\.kuaikanmanhua\.com\/user\/scene\/api\/new_user\/sign_in\/list data-type=text data="{}" header="Content-Type:application/json" status-code=200
 (?i)^https:\/\/(cdn-)?api\.kkmh\.com\/v\d\/business\/activities\/get data-type=text data="{}" header="Content-Type:application/json" status-code=200

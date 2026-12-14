@@ -12,6 +12,13 @@
 # Adapted from Loon LPX to Surge module by SelfSurge.
 # Upstream LPX license: CC BY-NC-SA 4.0 https://creativecommons.org/licenses/by-nc-sa/4.0/
 
+[Rule]
+# Additional endpoints from fmz200: https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partQ/Autohome.sgmodule
+DOMAIN, adm0.autoimg.cn, REJECT-DROP
+DOMAIN, adm1.autoimg.cn, REJECT-DROP
+DOMAIN, adm2.autoimg.cn, REJECT-DROP
+DOMAIN, adm3.autoimg.cn, REJECT-DROP
+
 [Map Local]
 (?i)^https:\/\/(a\.athm\.cn\/)?mobile\.app\.autohome\.com\.cn\/platform\/carserver\/carcard\/findEquitysV5 data-type=text data="{}" header="Content-Type:application/json" status-code=200
 (?i)^https:\/\/(a\.athm\.cn\/)?mobile\.app\.autohome\.com\.cn\/platform\/carserver\/carcard\/mycardv6 data-type=text data="{}" header="Content-Type:application/json" status-code=200

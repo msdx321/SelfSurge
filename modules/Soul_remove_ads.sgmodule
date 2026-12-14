@@ -13,7 +13,6 @@
 # Upstream LPX license: CC BY-NC-SA 4.0 https://creativecommons.org/licenses/by-nc-sa/4.0/
 
 [Rule]
-DOMAIN-SUFFIX, soulapp.cn, DIRECT
 IP-CIDR, 8.210.3.170/32, DIRECT, no-resolve
 IP-CIDR, 47.75.72.47/32, DIRECT, no-resolve
 DOMAIN, ad-h5-cdn.soulapp.cn, REJECT-DROP
@@ -27,8 +26,11 @@ IP-CIDR, 47.110.187.87/32, REJECT-DROP, no-resolve
 IP-CIDR, 47.243.147.125/32, REJECT-DROP, no-resolve
 IP-CIDR, 120.27.235.201/32, REJECT-DROP, no-resolve
 IP-CIDR, 121.196.197.147/32, REJECT-DROP, no-resolve
+DOMAIN-SUFFIX, soulapp.cn, DIRECT
 
 [Map Local]
+# Additional endpoints from fmz200: https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partS/Soul.sgmodule
+^https://ssp\.soulapp\.cn/api/ad/config(?:[/?]|$) data-type=text data="{}" header="Content-Type:application/json" status-code=200
 (?i)^https:\/\/ssp\.soulapp\.cn\/api\/q data-type=text data="{}" header="Content-Type:application/json" status-code=200
 (?i)^https:\/\/chat-live\.soulapp\.cn\/live\/planet\/recListV2 data-type=text data="" status-code=200
 

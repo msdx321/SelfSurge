@@ -12,6 +12,10 @@
 # Adapted from Loon LPX to Surge module by SelfSurge.
 # Upstream LPX license: CC BY-NC-SA 4.0 https://creativecommons.org/licenses/by-nc-sa/4.0/
 
+[URL Rewrite]
+# Additional endpoints from fmz200: https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partZ/Zhihu.sgmodule
+^https://www\.zhihu\.com/commercial_api/banners_v3/mobile_banner(?:[/?]|$) _ reject
+
 [Map Local]
 (?i)^https:\/\/api\.zhihu\.com\/ad-style-service\/request$ data-type=text data="{}" header="Content-Type:application/json" status-code=200
 (?i)^https:\/\/api\.zhihu\.com\/commercial_api\/ data-type=text data="{}" header="Content-Type:application/json" status-code=200

@@ -12,6 +12,11 @@
 # Adapted from Loon LPX to Surge module by SelfSurge.
 # Upstream LPX license: CC BY-NC-SA 4.0 https://creativecommons.org/licenses/by-nc-sa/4.0/
 
+[Rule]
+# Additional endpoints from fmz200: https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partL/LeBoScreenCast.sgmodule
+DOMAIN, ad.hpplay.cn, REJECT-DROP
+DOMAIN, adeng.hpplay.cn, REJECT-DROP
+
 [Map Local]
 (?i)^https:\/\/saas\.hpplay\.cn\/api\/lebo-desk\/endpoint\/app-resource\/app_home_pop_up data-type=text data="{}" header="Content-Type:application/json" status-code=200
 (?i)^https:\/\/saas\.hpplay\.cn\/api\/lebo-desk\/endpoint\/app-resource\/app_home_tips data-type=text data="{}" header="Content-Type:application/json" status-code=200

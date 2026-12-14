@@ -5,7 +5,7 @@ from collections import defaultdict
 from pathlib import PurePosixPath
 
 from converters.quantumult import convert_qx
-from upstreams import _identity
+from selection import _identity
 
 
 STARTUP_MODULE_NAME = "StartUpAds.sgmodule"
@@ -63,8 +63,9 @@ def configure_fallback(module: str, app_modules: dict[str, str], decisions: dict
     keys = {}
     for name, source in app_modules.items():
         decision = decisions[name]
-        if not decision.get("adblock") or "alias_of" in decision:
+        if not decision.get("adblock"):
             continue
+        name = decision.get("alias_of", name)
         key = PurePosixPath(name).stem
         keys[name] = key
         for alias in decision["app_aliases"]:
@@ -73,6 +74,7 @@ def configure_fallback(module: str, app_modules: dict[str, str], decisions: dict
         for line in source.splitlines():
             if line.startswith("["):
                 section = line
+            line = re.sub(r'^#!REQUIREMENT "[^"]*" ', "", line)
             if not line or line.startswith(("#", "[")):
                 continue
             pattern = _pattern(section, line)
@@ -94,7 +96,7 @@ def configure_fallback(module: str, app_modules: dict[str, str], decisions: dict
             line = "#!requirement=CORE_VERSION>=22"
             output.extend([
                 "#!arguments=exclude_apps:none",
-                "#!arguments-desc=在目录页勾选已启用的应用，复制排除参数到此处。多个模块标识以 | 分隔；none 表示不排除，保留全部规则。此参数不会自动读取 Surge 的模块启用状态。",
+                "#!arguments-desc=在目录页勾选已启用的应用，复制排除参数到此处。多个模块标识以 | 分隔，none 表示不排除，保留全部规则。此参数不会自动读取 Surge 的模块启用状态。",
             ])
         if line.startswith("["):
             section = line

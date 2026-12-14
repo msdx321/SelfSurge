@@ -4,7 +4,7 @@
 #!author=@ddgksf2013
 #!date=2026-08-29
 #!arguments=exclude_apps:none
-#!arguments-desc=在目录页勾选已启用的应用，复制排除参数到此处。多个模块标识以 | 分隔；none 表示不排除，保留全部规则。此参数不会自动读取 Surge 的模块启用状态。
+#!arguments-desc=在目录页勾选已启用的应用，复制排除参数到此处。多个模块标识以 | 分隔，none 表示不排除，保留全部规则。此参数不会自动读取 Surge 的模块启用状态。
 #!requirement=CORE_VERSION>=22
 #!icon=https://raw.githubusercontent.com/fmz200/wool_scripts/main/icons/apps/AdGuard.png
 
@@ -108,7 +108,7 @@
 # clicli
 #!REQUIREMENT "NOT ('|{{{exclude_apps}}}|' CONTAINS '|clicli|')" ^https?:\/\/js-ad\.ayximgs\.com\.ad-universe-cdn\.hzhcbkj\.cn\/xgapp\.php\/v2\/top_notice data-type=text data="" status-code=200
 # chaoxingxuexitong
-#!REQUIREMENT "NOT ('|{{{exclude_apps}}}|' CONTAINS '|ChaoXingXueXiTong|')" ^https?:\/\/learn\.chaoxing\.com\/apis\/service\/appConfig data-type=text data="" status-code=200
+#!REQUIREMENT "NOT ('|{{{exclude_apps}}}|' CONTAINS '|ChaoXingStudy_remove_ads|') AND NOT ('|{{{exclude_apps}}}|' CONTAINS '|ChaoXingXueXiTong|')" ^https?:\/\/learn\.chaoxing\.com\/apis\/service\/appConfig data-type=text data="" status-code=200
 # caifu
 #!REQUIREMENT "NOT ('|{{{exclude_apps}}}|' CONTAINS '|DongFangCaiFu|')" ^https?:\/\/emdcadvertise\.eastmoney\.com\/infoService\/v\d data-type=text data="" status-code=200
 # caijingzazhi
@@ -138,13 +138,13 @@
 # douban
 #!REQUIREMENT "NOT ('|{{{exclude_apps}}}|' CONTAINS '|DouBan_remove_ads|')" ^https?:\/\/api\.douban\.com\/b.*\/common_ads\?.* data-type=text data="" status-code=200
 # didichuxing
-#!REQUIREMENT "NOT ('|{{{exclude_apps}}}|' CONTAINS '|DiDiChuxing|')" https?://res\.xiaojukeji\.com\/resapi\/activity\/mget data-type=text data="" status-code=200
+#!REQUIREMENT "NOT ('|{{{exclude_apps}}}|' CONTAINS '|DiDi_remove_ads|') AND NOT ('|{{{exclude_apps}}}|' CONTAINS '|DiDiChuxing|')" https?://res\.xiaojukeji\.com\/resapi\/activity\/mget data-type=text data="" status-code=200
 # didichuxing
-#!REQUIREMENT "NOT ('|{{{exclude_apps}}}|' CONTAINS '|DiDiChuxing|')" https?:\/\/res\.xiaojukeji\.com\/resapi\/activity\/get(Ruled|Preload|PasMultiNotices) data-type=text data="" status-code=200
+#!REQUIREMENT "NOT ('|{{{exclude_apps}}}|' CONTAINS '|DiDi_remove_ads|') AND NOT ('|{{{exclude_apps}}}|' CONTAINS '|DiDiChuxing|')" https?:\/\/res\.xiaojukeji\.com\/resapi\/activity\/get(Ruled|Preload|PasMultiNotices) data-type=text data="" status-code=200
 # daoyu
-#!REQUIREMENT "NOT ('|{{{exclude_apps}}}|' CONTAINS '|DouyuLive|') AND NOT ('|{{{exclude_apps}}}|' CONTAINS '|ShengQuGames|')" ^https?:\/\/daoyu\.sdo\.com\/api\/userCommon\/getAppStartAd data-type=text data="" status-code=200
+#!REQUIREMENT "NOT ('|{{{exclude_apps}}}|' CONTAINS '|Douyu_remove_ads|') AND NOT ('|{{{exclude_apps}}}|' CONTAINS '|DouyuLive|') AND NOT ('|{{{exclude_apps}}}|' CONTAINS '|ShengQuGames|')" ^https?:\/\/daoyu\.sdo\.com\/api\/userCommon\/getAppStartAd data-type=text data="" status-code=200
 # douyu
-#!REQUIREMENT "NOT ('|{{{exclude_apps}}}|' CONTAINS '|DouyuLive|')" ^https?:\/\/rtbapi\.douyucdn\.cn\/japi\/sign\/app\/getinfo data-type=text data="" status-code=200
+#!REQUIREMENT "NOT ('|{{{exclude_apps}}}|' CONTAINS '|Douyu_remove_ads|') AND NOT ('|{{{exclude_apps}}}|' CONTAINS '|DouyuLive|')" ^https?:\/\/rtbapi\.douyucdn\.cn\/japi\/sign\/app\/getinfo data-type=text data="" status-code=200
 # dewu
 #!REQUIREMENT "NOT ('|{{{exclude_apps}}}|' CONTAINS '|Dewu_remove_ads|')" ^https:\/\/app\.dewu\.com\/api\/v1\/app\/advertisement\/ data-type=text data="" status-code=200
 # donghuafeng
@@ -280,7 +280,7 @@
 # hefengtianqi
 ^https?:\/\/hfapp-service\.qweather\.net\/.*\/ad\/ data-type=text data="" status-code=200
 # haoqing
-^https?:\/\/restapi\.iyunmai\.com\/ad-api\/ data-type=text data="" status-code=200
+#!REQUIREMENT "NOT ('|{{{exclude_apps}}}|' CONTAINS '|YunmaiScale_remove_ads|') AND NOT ('|{{{exclude_apps}}}|' CONTAINS '|YunMai|')" ^https?:\/\/restapi\.iyunmai\.com\/ad-api\/ data-type=text data="" status-code=200
 # huaerjiejianwen
 #!REQUIREMENT "NOT ('|{{{exclude_apps}}}|' CONTAINS '|FinanceNews_remove_ads|')" ^https?:\/\/api-one-wscn\.awtmt\.com\/apiv\d\/advertising\/ads data-type=text data="" status-code=200
 # hanxiaoquan
@@ -346,7 +346,7 @@
 # kfc
 #!REQUIREMENT "NOT ('|{{{exclude_apps}}}|' CONTAINS '|KFC|')" https://dynamicad.kfc.com.cn/api/app5/homepage/ai/popup data-type=text data="" status-code=200
 # kuaikan
-#!REQUIREMENT "NOT ('|{{{exclude_apps}}}|' CONTAINS '|KuaiKan|')" ^https?:\/\/api.kkmh.com\/v\d\/(ad|advertisement)\/ data-type=text data="" status-code=200
+#!REQUIREMENT "NOT ('|{{{exclude_apps}}}|' CONTAINS '|KuaiKanComic_remove_ads|') AND NOT ('|{{{exclude_apps}}}|' CONTAINS '|KuaiKan|')" ^https?:\/\/api.kkmh.com\/v\d\/(ad|advertisement)\/ data-type=text data="" status-code=200
 # ku'an
 #!REQUIREMENT "NOT ('|{{{exclude_apps}}}|' CONTAINS '|CoolApk_remove_ads|')" ^https?:\/\/api\.coolapk\.com\/v6\/search\?.*type=hotSearch data-type=text data="{}" header="Content-Type:application/json" status-code=200
 # kantianxia
@@ -836,9 +836,9 @@ https?:\/\/m\.sd\.10086\.cn\/zapi\/app_common\/homeWelcome\/welcome.do data-type
 # zhuanzhuan
 #!REQUIREMENT "NOT ('|{{{exclude_apps}}}|' CONTAINS '|ZhuanZhuan_remove_ads|')" ^https?:\/\/app\.zhuanzhuan\.com\/zzx\/transfer\/getConfigInfo data-type=text data="" status-code=200
 # zhiboba
-^https?:\/\/a\.qiumibao\.com\/activities\/config\.php$ data-type=text data="" status-code=200
+#!REQUIREMENT "NOT ('|{{{exclude_apps}}}|' CONTAINS '|Zhibo8_remove_ads|') AND NOT ('|{{{exclude_apps}}}|' CONTAINS '|QiuMiBao|')" ^https?:\/\/a\.qiumibao\.com\/activities\/config\.php$ data-type=text data="" status-code=200
 # zhiboba
-#!REQUIREMENT "NOT ('|{{{exclude_apps}}}|' CONTAINS '|QiuMiBao|')" ^https?:\/\/a\.qiumibao\.com\/ios\/config\/\?version_code= data-type=text data="" status-code=200
+#!REQUIREMENT "NOT ('|{{{exclude_apps}}}|' CONTAINS '|Zhibo8_remove_ads|') AND NOT ('|{{{exclude_apps}}}|' CONTAINS '|QiuMiBao|')" ^https?:\/\/a\.qiumibao\.com\/ios\/config\/\?version_code= data-type=text data="" status-code=200
 # zuoyebang
 #!REQUIREMENT "NOT ('|{{{exclude_apps}}}|' CONTAINS '|ZuoYeBang|')" ^https?:\/\/syh\.zybang\.com\/com\/adx\/ data-type=text data="" status-code=200
 # ZuiYou

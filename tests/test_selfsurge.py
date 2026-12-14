@@ -17,9 +17,9 @@ from generate import (
     YOUTUBE_REFERENCE_URL,
     YOUTUBE_RESOURCE_PATHS,
     build,
-    module_warnings,
     youtube_module,
 )
+from catalog import module_warnings
 from converters.jq import _surge_safe_jq
 from converters.rewrites import _convert_rewrite
 from fetch import fetch_bytes, fetch_lpx, fetch_text
@@ -102,7 +102,7 @@ class CatalogConversionTest(unittest.TestCase):
                         source,
                     )
                 )
-                if name == WEIBO_MODULE_NAME:
+                if manifest["selection"][name].get("alias_of", name) == WEIBO_MODULE_NAME:
                     # SelfSurge replaces the home tabs script with one jq rewrite.
                     source_jq_count += 1
                 converted_jq_count += len(
@@ -123,7 +123,10 @@ class CatalogConversionTest(unittest.TestCase):
                     source_proxy,
                     name,
                 )
-                source_reject_count = len(
+                supplement = manifest["selection"][name].get("supplement", {})
+                source_reject_count = sum(
+                    rule.endswith(", REJECT-DROP") for rule in supplement.get("rules", [])
+                ) + len(
                     re.findall(
                         r"^[^#\n]+,\s*REJECT(?:-DROP)?(?:\s*(?:,|//|$))",
                         source,

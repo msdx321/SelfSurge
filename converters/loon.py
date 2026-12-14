@@ -256,6 +256,13 @@ def convert_lpx(
                 raise ValueError(f"unsupported MITM setting: {stripped}")
             mitm.append(f"hostname = %APPEND% {value.strip()}")
 
+    # Surge uses the first matching rule. Put explicit ad hosts before the
+    # broader DIRECT suffix in Soul, preserving other rules' original order.
+    if source_url and source_url.endswith("/Soul_remove_ads.lpx"):
+        direct = "DOMAIN-SUFFIX, soulapp.cn, DIRECT"
+        if direct in rules:
+            rules.remove(direct)
+            rules.append(direct)
     if any("#!REQUIREMENT " in line for line in rules + scripts):
         metadata.append("#!requirement=CORE_VERSION>=22")
     elif (

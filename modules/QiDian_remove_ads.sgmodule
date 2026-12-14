@@ -12,6 +12,11 @@
 # Adapted from Loon LPX to Surge module by SelfSurge.
 # Upstream LPX license: CC BY-NC-SA 4.0 https://creativecommons.org/licenses/by-nc-sa/4.0/
 
+[URL Rewrite]
+# Additional endpoints from fmz200: https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partQ/QiDianReading.sgmodule
+^https://magev6\.if\.qidian\.com/argus/api/v1/client/iosad(?:[/?]|$) _ reject
+^https://magev6\.if\.qidian\.com/argus/api/v1/bookshelf/getad(?:[/?]|$) _ reject
+
 [Map Local]
 (?i)^https:\/\/magev6\.if\.qidian\.com\/argus\/api\/v4\/client\/getsplashscreen\? data-type=text data="{}" header="Content-Type:application/json" status-code=200
 (?i)^https:\/\/magev6\.if\.qidian\.com\/argus\/api\/v1\/adv\/ data-type=text data="{}" header="Content-Type:application/json" status-code=200

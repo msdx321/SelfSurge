@@ -1,5 +1,5 @@
 #!name=哈罗去广告
-#!desc=移除开屏广告及歌单广告
+#!desc=过滤哈啰应用内的广告。上游脚本不可用时请暂缓安装。
 #!category=去广告
 #!openUrl=https://apps.apple.com/app/id1039764887
 #!author=可莉🅥[https://github.com/luestr/ProxyResource/blob/main/README.md]

@@ -12,6 +12,10 @@
 # Adapted from Loon LPX to Surge module by SelfSurge.
 # Upstream LPX license: CC BY-NC-SA 4.0 https://creativecommons.org/licenses/by-nc-sa/4.0/
 
+[URL Rewrite]
+# Additional endpoints from fmz200: https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partC/CheLaiLe.sgmodule
+^https://api\.chelaile\.net\.cn/goocity/advert/ _ reject
+
 [Rule]
 DOMAIN, ad.chelaile.net.cn, REJECT-DROP
 

@@ -12,6 +12,11 @@
 # Adapted from Loon LPX to Surge module by SelfSurge.
 # Upstream LPX license: CC BY-NC-SA 4.0 https://creativecommons.org/licenses/by-nc-sa/4.0/
 
+[Rule]
+# Additional endpoints from fmz200: https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partK/Kuaishou.sgmodule
+DOMAIN, cm.downloader.commercial.kuaishou.com, REJECT-DROP
+DOMAIN, cm.ad.gifshow.com, REJECT-DROP
+
 [Map Local]
 (?i)^https:\/\/(apissl|az\d-api(-js|-idc)?)\.(gifshow|ksapisrv)\.com\/rest\/n\/nearby\/widget\/info\? data-type=text data="{}" header="Content-Type:application/json" status-code=200
 (?i)^https:\/\/(apissl|az\d-api(-js|-idc)?)\.(gifshow|ksapisrv)\.com\/rest\/n\/taskCenter\/task\/report\? data-type=text data="{}" header="Content-Type:application/json" status-code=200

@@ -1,0 +1,115 @@
+"""Presentation metadata shared by the Surge modules and static web catalog."""
+
+import re
+from collections import Counter
+from pathlib import PurePosixPath
+from urllib.parse import urlsplit
+
+from fetch import PUBLISHED_MODULE_PREFIX, PUBLISHED_PREFIX
+from startupads import STARTUP_MODULE_NAME
+
+
+def metadata(module: str) -> dict[str, str]:
+    metadata = {}
+    for line in module.splitlines():
+        if not re.match(r"^#![\w-]+=", line):
+            continue
+        key, separator, value = line[2:].partition("=")
+        if separator:
+            metadata[key] = value
+    return metadata
+
+
+def module_warnings(module: str) -> list[str]:
+    messages = {
+        "# Invalid upstream Loon rule:":
+            "部分上游规则无效，已跳过，具体规则见模块注释。",
+        "# Unsupported Loon policy":
+            "部分上游策略不受支持，相关规则已跳过，详情见模块注释。",
+        "# Surge $argument 为字符串":
+            "上游脚本可能需要修改后才能读取参数，请先查看模块注释。",
+    }
+    lines = [re.sub(r'^#!REQUIREMENT "[^"]*" ', "", line) for line in module.splitlines()]
+    warnings = [
+        message for prefix, message in messages.items()
+        if any(line.startswith(prefix) for line in lines)
+    ]
+    if any("kelee.one/Resource/JavaScript/EasyBike/mobileconfig-gateway.js" in line for line in lines):
+        return ["哈啰上游脚本当前无法下载。暂缓安装，已安装的用户可保留订阅等待恢复。"]
+    if any(
+        re.search(r'(?:script-path\s*=\s*|data=")https://', line)
+        and not re.search(r'(?:script-path\s*=\s*|data=")' + re.escape(PUBLISHED_PREFIX), line)
+        for line in lines
+        if line.strip() and not line.lstrip().startswith("#")
+    ):
+        warnings.append("部分资源无法镜像，仍使用上游链接，可能无法加载。")
+    return warnings
+
+
+DESCRIPTIONS = {
+    "Weibo_remove_ads.sgmodule": "过滤开屏和信息流广告，首页只保留「关注」和「推荐」。",
+    "Weixin_Official_Accounts_remove_ads.sgmodule": "过滤文章广告、商品推广和相关阅读中的搜索词。",
+    "EasyBike_remove_ads.sgmodule": "过滤哈啰应用内的广告。上游脚本不可用时请暂缓安装。",
+    "Taobao_remove_ads.sgmodule": "过滤开屏和本地生活广告，保留购物与搜索功能。",
+}
+
+
+def prepare_module(name: str, module: str, decision: dict, icons: dict) -> str:
+    if name in DESCRIPTIONS:
+        module = re.sub(r"(?m)^#!desc=.*$", "#!desc=" + DESCRIPTIONS[name], module)
+    # Keep each legacy subscription pinned to its own address on refresh.
+    module = re.sub(r"(?m)^#!raw-url=.*$", "#!raw-url=" + PUBLISHED_MODULE_PREFIX + name, module)
+    if "alias_of" in decision and "#!raw-url=" not in module:
+        module = module.replace("\n\n", "\n#!raw-url=" + PUBLISHED_MODULE_PREFIX + name + "\n\n", 1)
+    if name in icons and metadata(module).get("icon", "") in {
+        "", "https://raw.githubusercontent.com/fmz200/wool_scripts/main/icons/gif/naisi-01.gif",
+    }:
+        entry = icons[name]
+        module = re.sub(r"(?m)^#!icon=.*\n", "", module)
+        header, separator, body = module.partition("\n\n")
+        module = header + "\n#!icon=" + entry["icon"] + separator + body
+        decision["icon_source"] = entry["source"]
+    return module
+
+
+def catalog_entry(
+    name: str, module: str, source: str, decision: dict, exclusions: int | None,
+) -> dict:
+    fields = metadata(module)
+    counts = Counter()
+    section = ""
+    for line in module.splitlines():
+        line = re.sub(r'^#!REQUIREMENT "[^"]*" ', "", line.strip())
+        if line.startswith("[") and line.endswith("]"):
+            section = line[1:-1]
+        elif section and line and not line.startswith(("#", "//", ";")):
+            counts[section] += 1
+    icon = fields.get("icon", "")
+    item = {
+        "category": fields.get("category", ""),
+        "date": fields.get("date", ""),
+        "description": fields.get("desc", ""),
+        "file": name,
+        "icon": icon if urlsplit(icon).scheme == "https" else "",
+        "name": fields.get("name", PurePosixPath(name).stem),
+        "url": PUBLISHED_MODULE_PREFIX + name,
+        "upstream": decision["upstream"],
+        "kind": "general" if name == STARTUP_MODULE_NAME else "individual",
+        "warnings": module_warnings(module),
+        "source": source,
+        "sections": dict(counts),
+    }
+    if decision["alternatives"]:
+        item["alternatives"] = decision["alternatives"]
+        item["reason"] = decision["reason"]
+    if supplement := decision.get("supplement"):
+        item["supplement"] = supplement
+    if "arguments" in fields:
+        item["arguments"] = fields["arguments"]
+        item["help"] = fields.get("arguments-desc", "")
+    if "requirement" in fields:
+        item["requirement"] = fields["requirement"]
+    if exclusions:
+        item["general_exclusion_key"] = PurePosixPath(name).stem
+        item["general_exclusion_rules"] = exclusions
+    return item
