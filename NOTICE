@@ -45,6 +45,9 @@ at resources/licenses/Maasea-sgmodule-LICENSE.
 
 ddgksf2013 app modules are adapted from
 https://github.com/ddgksf2013/Rewrite/tree/master/AdBlock.
+Umetrip_remove_ads.sgmodule uses ddgksf2013's standalone rewrite at
+https://ddgksf2013.top/rewrite/UmetripAds.conf. Its script adapter maps
+Quantumult X bodyBytes to Surge's binary response body in both directions.
 StartUpAds.sgmodule is adapted from the standalone Quantumult X rewrite at
 https://ddgksf2013.top/rewrite/StartUpAds.conf (fetched with User-Agent: surge).
 It retains full general coverage by default and can be used alongside app

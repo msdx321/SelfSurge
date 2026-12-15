@@ -12248,29 +12248,35 @@
   },
   {
     "category": "去广告",
-    "date": "2026-10-02 13:57:49",
-    "description": "过滤航旅纵横广告",
+    "date": "2026-10-05",
+    "description": "过滤开屏广告、运营弹窗、首页推广和会员营销。",
     "file": "Umetrip_remove_ads.sgmodule",
     "icon": "https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/Umetrip.png",
     "name": "航旅纵横去广告",
     "url": "https://raw.githubusercontent.com/msdx321/SelfSurge/main/modules/Umetrip_remove_ads.sgmodule",
-    "upstream": "Kelee",
+    "upstream": "ddgksf2013",
     "kind": "individual",
     "warnings": [],
-    "source": "https://kelee.one/Tool/Loon/Lpx/Umetrip_remove_ads.lpx",
+    "source": "https://ddgksf2013.top/rewrite/UmetripAds.conf",
     "sections": {
-      "Rule": 1,
       "Script": 1,
+      "Map Local": 1,
       "MITM": 1
     },
     "alternatives": [
+      {
+        "upstream": "Kelee",
+        "url": "https://kelee.one/Tool/Loon/Lpx/Umetrip_remove_ads.lpx",
+        "name": "航旅纵横去广告"
+      },
       {
         "upstream": "fmz200",
         "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partH/HangLvZongHeng.sgmodule",
         "name": "航旅纵横"
       }
     ],
-    "reason": "保留原生接口脚本，不扩大到其他素材服务。",
+    "reason": "墨鱼专版覆盖 startup 和 umestartup 的 HTTPS 接口，按请求类型清理广告，并拦截广告目录下的图片。",
+    "requirement": "CORE_VERSION>=20",
     "general_exclusion_key": "Umetrip_remove_ads",
     "general_exclusion_rules": 2
   },

@@ -137,15 +137,18 @@ def mirror(
                 action = line.removeprefix("# QX action: ")
             elif action and "script-path=" in line:
                 url = re.search(dependency_pattern, line).group(1)
+                binary = "binary-body-mode=true" in line
+                if binary and url in unavailable:
+                    raise ValueError(f"cannot adapt binary response script: {url}")
                 if url not in unavailable:
                     key = hashlib.sha256((url + action).encode()).hexdigest()[:16]
                     adapted = Path("scripts/adapted", key + ".js")
-                    content = adapt_script(resources[url].decode("utf-8-sig"), action).encode()
+                    content = adapt_script(resources[url].decode("utf-8-sig"), action, binary=binary).encode()
                     files[adapted] = content
                     mirrored_sources[adapted.as_posix()] = {
                         "url": url, "sha256": hashlib.sha256(content).hexdigest(),
                         "upstream_sha256": hashlib.sha256(resources[url]).hexdigest(),
-                        "transformation": "quantumult-done:" + action,
+                        "transformation": "quantumult-body-bytes" if binary else "quantumult-done:" + action,
                     }
                     line = line.replace(url, PUBLISHED_PREFIX + adapted.as_posix())
                 action = ""

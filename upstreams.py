@@ -18,6 +18,7 @@ TREES = {
 DOUYIN_ROOT = "https://raw.githubusercontent.com/k6nfmm7dbr-commits/douyin-lite/main/"
 DOUYIN_URL = DOUYIN_ROOT + "surge/douyin-lite-plus.sgmodule"
 DOUYIN_LITE_URL = DOUYIN_ROOT + "surge/douyin-lite.sgmodule"
+UMETRIP_URL = "https://ddgksf2013.top/rewrite/UmetripAds.conf"
 
 
 @dataclass
@@ -55,11 +56,14 @@ def discover() -> list[Candidate]:
                 url = "https://raw.githubusercontent.com/fmz200/wool_scripts/main/" + path
                 kind = "surge"
             else:
-                if not (path.startswith("AdBlock/") and path.endswith(".conf")) or path == "AdBlock/YoutubeAds.conf":
+                if not (path.startswith("AdBlock/") and path.endswith(".conf")) or path in {
+                    "AdBlock/YoutubeAds.conf", "AdBlock/UmetripAds.conf",
+                }:
                     continue
                 url = "https://raw.githubusercontent.com/ddgksf2013/Rewrite/master/" + path
                 kind = "quantumult"
             candidates.append(Candidate(PurePosixPath(path).stem + ".sgmodule", url, upstream, kind))
+    candidates.append(Candidate("UmetripAds.sgmodule", UMETRIP_URL, "ddgksf2013", "quantumult"))
     candidates.append(Candidate("Douyin_remove_ads.sgmodule", DOUYIN_URL, "Minis", "surge", "抖音去广告"))
     candidates.append(Candidate("DouyinLite_remove_ads.sgmodule", DOUYIN_LITE_URL, "Minis", "surge", "抖音去广告 Lite"))
     with concurrent.futures.ThreadPoolExecutor(max_workers=8) as executor:

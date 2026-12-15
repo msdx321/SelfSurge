@@ -1244,7 +1244,7 @@
     "modules/Tuniu.sgmodule": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partT/Tuniu.sgmodule",
     "modules/UJing.sgmodule": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partU/UJing.sgmodule",
     "modules/Uki_remove_ads.sgmodule": "https://kelee.one/Tool/Loon/Lpx/Uki_remove_ads.lpx",
-    "modules/Umetrip_remove_ads.sgmodule": "https://kelee.one/Tool/Loon/Lpx/Umetrip_remove_ads.lpx",
+    "modules/Umetrip_remove_ads.sgmodule": "https://ddgksf2013.top/rewrite/UmetripAds.conf",
     "modules/UnnooQuan_remove_watermark.sgmodule": "https://kelee.one/Tool/Loon/Lpx/UnnooQuan_remove_watermark.lpx",
     "modules/VVebo_repair.sgmodule": "https://kelee.one/Tool/Loon/Lpx/VVebo_repair.lpx",
     "modules/ValorantBible_remove_ads.sgmodule": "https://kelee.one/Tool/Loon/Lpx/ValorantBible_remove_ads.lpx",
@@ -1722,6 +1722,7 @@
       "url": "https://kelee.one/Resource/JavaScript/Uki/Uki_remove_ads.js"
     },
     "scripts/Umetrip/Umetrip_remove_ads.js": {
+      "retained": true,
       "sha256": "c85b417e388f8fc8bbb0eb396db4869abe6a51e078a6148baa41bea379b5e2b5",
       "url": "https://kelee.one/Resource/JavaScript/Umetrip/Umetrip_remove_ads.js"
     },
@@ -2041,6 +2042,12 @@
       "upstream_sha256": "e8e1210c6a10d98258e56821267bcc2c66455633765263acb3d3ff423d254ece",
       "url": "https://raw.githubusercontent.com/ddgksf2013/Scripts/refs/heads/master/ithome.js"
     },
+    "scripts/adapted/fe6621908643247b.js": {
+      "sha256": "f1545ffd9cc6ea40ce29bc03a03deb48d83a4aeeec0be1d9b1bce4c109f64ecb",
+      "transformation": "quantumult-body-bytes",
+      "upstream_sha256": "f1a37c300126b1bd64451261207a9166ee2aad77a3e79705a0f5c24229aef46e",
+      "url": "https://ddgksf2013.top/scripts/umetrip.ads.js"
+    },
     "scripts/adapted/rule-parser.js": {
       "sha256": "1eab15ce0e9358197791f63aca58dfefb538b3af2ebdc5592b5ec08998a59a3b",
       "transformation": "script-hub-arguments",
@@ -2312,6 +2319,10 @@
     "scripts/upstream/d1171e6520deae64.js": {
       "sha256": "bf7a27284a64a62c595ac6d54b55d38a152cb95832839d71de5d1942c590ee9d",
       "url": "https://raw.githubusercontent.com/Script-Hub-Org/Script-Hub/main/Rewrite-Parser.js"
+    },
+    "scripts/upstream/d33dfbad90e630f2.js": {
+      "sha256": "f1a37c300126b1bd64451261207a9166ee2aad77a3e79705a0f5c24229aef46e",
+      "url": "https://ddgksf2013.top/scripts/umetrip.ads.js"
     },
     "scripts/upstream/d7cd7fadf4b469af.js": {
       "sha256": "78971da6855858d1a6737872209cfc0aaaf7755fbe8da19f4115a03591820252",
@@ -10916,6 +10927,11 @@
       "adblock": true,
       "alternatives": [
         {
+          "name": "航旅纵横去广告",
+          "upstream": "Kelee",
+          "url": "https://kelee.one/Tool/Loon/Lpx/Umetrip_remove_ads.lpx"
+        },
+        {
           "name": "航旅纵横",
           "upstream": "fmz200",
           "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partH/HangLvZongHeng.sgmodule"
@@ -10927,10 +10943,11 @@
         "航旅纵横"
       ],
       "coverage": "body-or-script",
-      "format": "loon",
-      "reason": "保留原生接口脚本，不扩大到其他素材服务。",
-      "source_sha256": "7b070aef1a326142fa6d19317e1e74eafe9309dcb3770605258ee4a345272d2e",
-      "upstream": "Kelee"
+      "format": "quantumult",
+      "icon_source": "https://github.com/luestr/IconResource/blob/main/App_icon/120px/Umetrip.png",
+      "reason": "墨鱼专版覆盖 startup 和 umestartup 的 HTTPS 接口，按请求类型清理广告，并拦截广告目录下的图片。",
+      "source_sha256": "3cccaa989561a1a3b9c60b8abc33e331c30ac7b41dab095d61cda45e7f698324",
+      "upstream": "ddgksf2013"
     },
     "UnnooQuan_remove_watermark.sgmodule": {
       "adblock": false,

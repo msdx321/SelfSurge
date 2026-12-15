@@ -47,6 +47,7 @@ def module_warnings(module: str) -> list[str]:
 
 
 DESCRIPTIONS = {
+    "Umetrip_remove_ads.sgmodule": "过滤开屏广告、运营弹窗、首页推广和会员营销。",
     "Weibo_remove_ads.sgmodule": "过滤开屏和信息流广告，首页只保留「关注」和「推荐」。",
     "Weixin_Official_Accounts_remove_ads.sgmodule": "过滤文章广告、商品推广和相关阅读中的搜索词。",
     "EasyBike_remove_ads.sgmodule": "过滤哈啰应用内的广告。上游脚本不可用时请暂缓安装。",
@@ -62,6 +63,8 @@ DESCRIPTIONS = {
 
 
 def prepare_module(name: str, module: str, decision: dict, icons: dict) -> str:
+    if name == "Umetrip_remove_ads.sgmodule":
+        module = re.sub(r"^#!name=.*", "#!name=航旅纵横去广告", module)
     if name == "OraySunlogin_remove_ads.sgmodule":
         module = re.sub(r"^#!name=.*", "#!name=向日葵去广告", module)
     if name in DESCRIPTIONS:

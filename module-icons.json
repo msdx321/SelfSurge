@@ -1360,6 +1360,10 @@
     "icon": "https://pp.myapp.com/ma_icon/0/icon_52469813_1793673966/256",
     "source": "https://sj.qq.com/appdetail/com.midea.vm.washer"
   },
+  "Umetrip_remove_ads.sgmodule": {
+    "icon": "https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/Umetrip.png",
+    "source": "https://github.com/luestr/IconResource/blob/main/App_icon/120px/Umetrip.png"
+  },
   "VariFlight.sgmodule": {
     "icon": "https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/1024px/%E9%A3%9E%E5%B8%B8%E5%87%86.png",
     "source": "https://github.com/luestr/IconResource/blob/main/App_icon/1024px/%E9%A3%9E%E5%B8%B8%E5%87%86.png"

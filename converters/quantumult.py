@@ -62,6 +62,8 @@ def convert_qx(source: str, source_url: str, *, general: bool = False) -> str:
                 raise ValueError(f"{source_url}:{number}: unsupported action: {action}")
             direction = "response" if action.startswith("script-response") else "request"
             body = ", requires-body=true, max-size=-1" if action.endswith("-body") or action == "script-analyze-echo-response" else ""
+            if value == "https://ddgksf2013.top/scripts/umetrip.ads.js":
+                body = ", requires-body=true, binary-body-mode=true"
             pattern = f'"{pattern}"' if "," in pattern else pattern
             notes = [f"# QX action: {action}"]
             identifier = hashlib.sha256(source_url.encode()).hexdigest()[:8]
@@ -82,7 +84,10 @@ def convert_qx(source: str, source_url: str, *, general: bool = False) -> str:
         else:
             converted = _convert_rewrite(f"{pattern} {operation}", {})
         for section, rule in converted:
-            sections.setdefault(section, []).extend([f"# {label}", *notes, rule])
+            rules = sections.setdefault(section, [])
+            if label:
+                rules.append(f"# {label}")
+            rules.extend([*notes, rule])
     if not seen:
         raise ValueError(f"no rewrites in {source_url}")
     output = [
@@ -108,8 +113,16 @@ def convert_qx(source: str, source_url: str, *, general: bool = False) -> str:
     return "\n".join(output) + "\n"
 
 
-def adapt_script(source: str, action: str) -> str:
-    """Translate QX status strings and echo results to Surge's result API."""
+def adapt_script(source: str, action: str, *, binary: bool = False) -> str:
+    """Translate QX binary responses, status strings and echo results for Surge."""
+    if binary:
+        return (
+            "// Adapted by SelfSurge: bridge Quantumult X bodyBytes and Surge Uint8Array bodies.\n"
+            "(function ($response, $done) {\n" + source + "\n"
+            "})({bodyBytes: $response.body}, (result) => {\n"
+            "  $done(result && result.bodyBytes ? {body: new Uint8Array(result.bodyBytes)} : {});\n"
+            "});\n"
+        )
     echo = "true" if action in {"script-echo-response", "script-analyze-echo-response"} else "false"
     return (
         "// Adapted by SelfSurge: normalize Quantumult X $done results for Surge.\n"

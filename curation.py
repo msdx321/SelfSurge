@@ -522,7 +522,7 @@ REVIEWS = {
     "Tieba": Review("Tieba_remove_ads.lpx", "保留可配置的贴吧协议处理，避免多个脚本重复解码相同的帖子和评论。"),
     "TubeMax": Review("TubeMax_remove_ads.lpx", "广告素材路径已覆盖，不重复拦截同一服务。"),
     "Tumblr": Review("Tumblr_remove_ads.lpx", "过滤应用配置内的广告，保留可能承载用户内容的媒体域名。"),
-    "Umetrip": Review("Umetrip_remove_ads.lpx", "保留原生接口脚本，不扩大到其他素材服务。"),
+    "Umetrip": Review("UmetripAds.conf", "墨鱼专版覆盖 startup 和 umestartup 的 HTTPS 接口，按请求类型清理广告，并拦截广告目录下的图片。"),
     "VideoGo": Review("VideoGo_remove_ads.lpx", "应用广告接口已覆盖，同时处理横幅与标签配置。"),
     "WaCaiJiZhang": Review("Wacai_remove_ads.lpx", "横幅目录覆盖两个旧路径，保留活动过滤。两个历史地址使用同一套规则。"),
     "Weidian": Review("Weidian_remove_ads.lpx", "开屏已覆盖，另有弹窗及商品推荐位的处理。"),
