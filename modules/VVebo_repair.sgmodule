@@ -12,9 +12,9 @@
 # Upstream LPX license: CC BY-NC-SA 4.0 https://creativecommons.org/licenses/by-nc-sa/4.0/
 
 [Script]
-修复时间线 = type=http-request,pattern=(?i)^https:\/\/api\.weibo\.cn\/2\/users\/show\?,script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/VVebo/VVebo_repair.js
-修复时间线 2 = type=http-request,pattern=(?i)^https:\/\/api\.weibo\.cn\/2\/statuses\/user_timeline\?,script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/VVebo/VVebo_repair.js
-修复时间线 3 = type=http-request,pattern=(?i)^https:\/\/api\.weibo\.cn\/2\/remind\/unread_count\?,script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/VVebo/VVebo_repair.js
+修复时间线 = type=http-request,pattern=(?i)^https:\/\/api\.weibo\.cn\/2\/users\/show\?,script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/VVebo/VVebo_repair.js,engine=jsc
+修复时间线 2 = type=http-request,pattern=(?i)^https:\/\/api\.weibo\.cn\/2\/statuses\/user_timeline\?,script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/VVebo/VVebo_repair.js,engine=jsc
+修复时间线 3 = type=http-request,pattern=(?i)^https:\/\/api\.weibo\.cn\/2\/remind\/unread_count\?,script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/VVebo/VVebo_repair.js,engine=jsc
 修复时间线 4 = type=http-response,pattern=(?i)^https:\/\/api\.weibo\.cn\/2\/profile\/statuses\/tab\?,script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/VVebo/VVebo_repair.js,requires-body=true
 修复我的页面 = type=http-response,pattern=(?i)^https:\/\/api\.weibo\.cn\/2\/cardlist\?,script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/VVebo/VVebo_repair.js,requires-body=true
 

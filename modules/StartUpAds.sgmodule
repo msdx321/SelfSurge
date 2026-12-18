@@ -933,7 +933,7 @@ qx-5fbb5e7f-78 = type=http-response, pattern=^https?:\/\/.*(xbwpys|ahhhhfs)\.com
 #!REQUIREMENT "NOT ('|{{{exclude_apps}}}|' CONTAINS '|FeiKeChaGuan|') AND NOT ('|{{{exclude_apps}}}|' CONTAINS '|FlyerTea_remove_ads|')" qx-5fbb5e7f-246 = type=http-response, pattern=^https?:\/\/.*flyert.*\/source\/plugin\/mobile\/mobile\.php\?module=threadpost&.+?&page=1, script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/adapted/6f8292e083c77d6b.js, requires-body=true, max-size=-1, timeout=60
 # hanglvzongheng
 # QX action: script-response-header
-#!REQUIREMENT "NOT ('|{{{exclude_apps}}}|' CONTAINS '|Umetrip_remove_ads|')" qx-5fbb5e7f-303 = type=http-response, pattern=^https?:\/\/.*umetrip\.com\.cn\/gateway\/api\/umetrip\/native$, script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/adapted/2994373cf1434f33.js, timeout=60
+#!REQUIREMENT "NOT ('|{{{exclude_apps}}}|' CONTAINS '|Umetrip_remove_ads|')" qx-5fbb5e7f-303 = type=http-response, pattern=^https?:\/\/.*umetrip\.com\.cn\/gateway\/api\/umetrip\/native$, script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/adapted/2994373cf1434f33.js, timeout=60, engine=jsc
 # iQiYi
 # QX action: script-response-body
 #!REQUIREMENT "NOT ('|{{{exclude_apps}}}|' CONTAINS '|iQiYi_Video_remove_ads|')" qx-5fbb5e7f-339 = type=http-response, pattern=^https?:\/\/.*cupid\.iqiyi\.com\/mixer\?, script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/adapted/ca05ff12f160df5c.js, requires-body=true, max-size=-1, timeout=60

@@ -20,9 +20,9 @@
 ^https?:\/\/api\.u51\.com\/(generic-config-gateway|rs-resys)\/api\/v\d\/(creditpage-config|recommend) data-type=text data=" " status-code=200
 
 [Script]
-51CreditCardManager-19 = type=http-response, pattern=^https?:\/\/api\.u51\.com\/liabilitygateway\/api\/v\d\/homepage\/liabilityline, script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/upstream/0430e3242fcfc32b.js, requires-body=true, timeout=60
+51CreditCardManager-19 = type=http-response, pattern=^https?:\/\/api\.u51\.com\/liabilitygateway\/api\/v\d\/homepage\/liabilityline, script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/upstream/0430e3242fcfc32b.js, requires-body=true, timeout=60, engine=jsc
 
-51CreditCardManager-21 = type=http-response, pattern=^https?:\/\/api\.u51\.com\/generic-config-gateway\/api\/v\d\/guanjia\/me-tab2\/config, script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/upstream/0430e3242fcfc32b.js, requires-body=true, timeout=60
+51CreditCardManager-21 = type=http-response, pattern=^https?:\/\/api\.u51\.com\/generic-config-gateway\/api\/v\d\/guanjia\/me-tab2\/config, script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/upstream/0430e3242fcfc32b.js, requires-body=true, timeout=60, engine=jsc
 
 [MITM]
 hostname = %APPEND% api.u51.com

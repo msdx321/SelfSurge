@@ -2,11 +2,81 @@ import json
 import re
 from urllib.parse import urlsplit
 
-from fetch import fetch_bytes
+from fetch import PUBLISHED_SCRIPT_PREFIX, fetch_bytes
 from .adapters import ADAPTERS, HUB_ARGUMENTS, KELEE_JS, NODE_PANELS, TF_TASKS, WARP_SCRIPTS, adapted_url
 from .syntax import (
     _ArgumentSet, _Variable, _conditional_parts, _split_parameters, _v2_actions, _v2_value,
 )
+
+
+# Match published paths after mirroring so all three source formats use the
+# same policy. A script can handle both small settings and large feeds.
+JSC_HEADERS = {
+    "12306/12306_remove_ads.js",
+    "VVebo/VVebo_repair.js",
+    "upstream/ef523f718bdc0ef5.js",  # AirChina
+    "upstream/39b651a656f6ea84.js",  # XiaoRongJia
+    "adapted/2994373cf1434f33.js",  # StartUpAds Umetrip
+}
+JSC_JSON_ENDPOINTS = {
+    "RiskBird/RiskBird_remove_ads.js": "/personRecommend",
+    "TV_Assistant/TV_Assistant_remove_ads.js": r"/app_tab_red_dot\?user-tag=1$",
+    "MKZ/MKZ_remove_ads.js": "/app/config/",
+    "mobileClouds/mobileClouds_remove_ads.js": ("/getPushContent", "/adv-filter/"),
+    "ColorfulClouds/ColorfulClouds_remove_ads.js": r"/v1/activity\?",
+    "upstream/0430e3242fcfc32b.js": ("/homepage/liabilityline", "/me-tab2/config"),  # 51CreditCardManager
+    "upstream/a0a5a0cbf755b495.js": r"/api\?functionId=delivery_show",  # JingXi
+    "upstream/03e37ba50a09e20b.js": r"/init/ad\.json",  # vgTime
+    "WexinMiniPrograms/kff/kff.js": "/homePage-Config",
+    "WexinMiniPrograms/ems/ems.js": "/pageInfoByChannel",
+    "WexinMiniPrograms/xiaotucc/xiaotucc.js": "/index/getActivity)",
+    "WexinMiniPrograms/FamilyMart/FamilyMart.js": "/banner/list",
+    "WexinMiniPrograms/lawson/lawson.js": "/v1/home",
+    "WexinMiniPrograms/chayanyuese/chayanyuese_remove_ads.js": r"/queryByCodes\?codes=INDEX_TOP_BANNER",
+    "WexinMiniPrograms/coco/coco.js": "/home/info",
+    "WexinMiniPrograms/qingju/qingju.js": r"/gateway\?api=hm\.fa\.homeConfig",
+    "WexinMiniPrograms/alittle-tea/alittle-tea.js": r"/open\?method=catering\.set\.ad",
+    "WexinMiniPrograms/M_Stand/M_Stand.js": "/index/info",
+    "WexinMiniPrograms/T3/T3.js": "|leftmenu|getHomeInfoGlobal)",
+    "WexinMiniPrograms/ming/ming.js": "(ump|touch|external/front)",
+    "NeteaseNews/NeteaseNews_remove_ads.js": (r"nex\.163\.com/q", "/search/hot-word"),
+    "HUPU/HUPU_remove_ads.js": ("/mang/preview/banners", "/bplapi/user/v1/more"),
+    "PuPuMall/PuPuMall_remove_ads.js": (
+        "/banner/v7", "/banner/search_component_banner", "/search/hot_keywords/v3",
+    ),
+    "Uki/Uki_remove_ads.js": ("/lover/productList", "/party/config$", "/post/fetchSearchRecommend$"),
+}
+
+
+def select_script_engines(module: str) -> str:
+    if "script-path=" not in module:
+        return module
+    lines = module.splitlines()
+    for index, line in enumerate(lines):
+        if "script-path=" not in line:
+            continue
+        rule = re.sub(r'^#!REQUIREMENT "[^"]*" ', "", line.strip())
+        if rule.startswith(("#", ";", "//")):
+            continue
+        url = rule.partition("script-path=")[2].split(",", 1)[0]
+        path = url.removeprefix(PUBLISHED_SCRIPT_PREFIX)
+        if path not in JSC_HEADERS and path not in JSC_JSON_ENDPOINTS:
+            continue
+        options = dict(field.split("=", 1) for field in _split_parameters(rule.partition("=")[2]))
+        if "engine" in options or "binary-body-mode" in options or "max-size" in options:
+            continue
+        if path in JSC_HEADERS:
+            if options.get("type") not in {"http-request", "http-response"} or "requires-body" in options:
+                continue
+        else:
+            if options.get("type") != "http-response" or options.get("requires-body") != "true":
+                continue
+            pattern = options["pattern"].strip('"').replace(r"\/", "/")
+            if not pattern.endswith(JSC_JSON_ENDPOINTS[path]):
+                continue
+        separator = ", " if ", script-path=" in rule else ","
+        lines[index] = line + separator + "engine=jsc"
+    return "\n".join(lines) + "\n"
 
 
 def _replace_placeholders(value: str, arguments: dict[str, str]) -> str:

@@ -30,7 +30,7 @@
 
 [Script]
 # 我的页推广
-XiaoRongJia-28 = type=http-response, pattern=^https?:\/\/www\.myusmile\.online\/user\/plaqueTopic\/selectByType, script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/upstream/39b651a656f6ea84.js
+XiaoRongJia-28 = type=http-response, pattern=^https?:\/\/www\.myusmile\.online\/user\/plaqueTopic\/selectByType, script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/upstream/39b651a656f6ea84.js, engine=jsc
 
 [MITM]
 hostname = %APPEND% myusmile.online, wemallh5.usmile.com, www.myusmile.online

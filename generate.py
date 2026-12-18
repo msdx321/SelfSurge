@@ -7,6 +7,7 @@ from pathlib import Path
 from catalog import catalog_entry, metadata, prepare_module
 from converters.loon import convert_lpx
 from converters.quantumult import convert_qx
+from converters.scripts import select_script_engines
 from converters.surge import surge_module
 from integration import integrate
 from fetch import PUBLISHED_PREFIX, fetch_bytes, fetch_text
@@ -163,6 +164,7 @@ def build() -> tuple[dict[Path, bytes], dict, list[dict]]:
 
     web_catalog = []
     for name, module in modules.items():
+        module = select_script_engines(module)
         module = prepare_module(name, module, decisions[name], icons)
         files[Path("modules", name)] = module.encode()
         if "alias_of" in decisions[name]:

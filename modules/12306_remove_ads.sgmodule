@@ -19,7 +19,7 @@ DOMAIN, ad.12306.cn, DIRECT
 http-response-jq (?i)^https:\/\/ad\.12306\.cn\/ad\/ser\/getAdList$ 'reduce [["materialsList"],["advertParam"]][] as $path (.;. as $before | try delpaths([$path]) catch $before)'
 
 [Script]
-移除12306应用内广告 = type=http-request,pattern=(?i)^https:\/\/mobile\.12306\.cn\/otsmobile\/app\/mgs\/mgw\.htm$,script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/12306/12306_remove_ads.js
+移除12306应用内广告 = type=http-request,pattern=(?i)^https:\/\/mobile\.12306\.cn\/otsmobile\/app\/mgs\/mgw\.htm$,script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/12306/12306_remove_ads.js,engine=jsc
 
 [MITM]
 hostname = %APPEND% ad.12306.cn, mobile.12306.cn
