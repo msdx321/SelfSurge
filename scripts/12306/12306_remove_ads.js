@@ -1,3 +1,4 @@
+// SelfSurge: adapted $done for Surge.
 /*
 引用地址https://raw.githubusercontent.com/RuCu6/QuanX/main/Scripts/header.js
 */
@@ -28,7 +29,7 @@ if (url.includes("/mobile.12306.cn/otsmobile/app/mgs/")) {
     // "com.cars.otsmobile.travelPage.initData", // 出行服务
   ];
   if (list12306?.includes(headopt)) {
-    $done();
+    $done({ abort: true });
   } else {
     $done({});
   }

@@ -7,7 +7,7 @@ from pathlib import Path, PurePosixPath
 from urllib.error import HTTPError
 from urllib.parse import quote, urlsplit
 
-from converters.adapters import ADAPTERS, adapt_loon_script, adapted_url
+from converters.adapters import ADAPTERS, RESULT_FIXES, adapt_loon_script, adapted_url
 from converters.quantumult import adapt_script
 from converters.scripts import REPLACE_BODY, native_body_rule
 from fetch import PUBLISHED_PREFIX, fetch_bytes, resource_urls
@@ -110,7 +110,7 @@ def mirror(
     with concurrent.futures.ThreadPoolExecutor(max_workers=8) as executor:
         resources.update(executor.map(_download_resource, sorted(set(paths) - set(resources))))
     unavailable.update(url for url, content in resources.items() if content is None)
-    if missing := unavailable.intersection(ADAPTERS.keys() | {WARP_LICENSE}):
+    if missing := unavailable.intersection(ADAPTERS.keys() | RESULT_FIXES.keys() | {WARP_LICENSE}):
         raise ValueError(f"cannot generate adapted scripts: {sorted(missing)}")
     mirrored_sources = {}
     for url, relative in paths.items():
@@ -119,15 +119,25 @@ def mirror(
             continue
         files[relative] = content
         mirrored_sources[relative.as_posix()] = {"url": url, "sha256": hashlib.sha256(content).hexdigest()}
-        if url in ADAPTERS:
+        if url in RESULT_FIXES:
+            before, after = RESULT_FIXES[url]
+            if content.count(before) != 1:
+                raise ValueError(f"review Surge script result: {url}")
+            adapted = b"// SelfSurge: adapted $done for Surge.\n" + content.replace(before, after)
+            path = relative.as_posix()
+            transformation = "surge-done"
+        elif url in ADAPTERS:
             path = adapted_url(url).removeprefix(PUBLISHED_PREFIX)
             adapted = adapt_loon_script(url, content.decode("utf-8-sig")).encode()
-            files[Path(path)] = adapted
-            mirrored_sources[path] = {
-                "url": url, "sha256": hashlib.sha256(adapted).hexdigest(),
-                "upstream_sha256": hashlib.sha256(content).hexdigest(),
-                "transformation": ADAPTERS[url],
-            }
+            transformation = ADAPTERS[url]
+        else:
+            continue
+        files[Path(path)] = adapted
+        mirrored_sources[path] = {
+            "url": url, "sha256": hashlib.sha256(adapted).hexdigest(),
+            "upstream_sha256": hashlib.sha256(content).hexdigest(),
+            "transformation": transformation,
+        }
 
     for name, module in modules.items():
         action = ""

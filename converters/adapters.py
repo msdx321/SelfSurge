@@ -1,4 +1,4 @@
-"""Small, source-specific bridges for scripts that expect the Loon runtime."""
+"""Source-specific compatibility fixes for scripts running in Surge."""
 
 import re
 from pathlib import PurePosixPath
@@ -6,6 +6,17 @@ from pathlib import PurePosixPath
 from fetch import PUBLISHED_SCRIPT_PREFIX
 
 KELEE_JS = "https://kelee.one/Resource/JavaScript/"
+# Keep these fixes at the published URLs used by already installed modules.
+RESULT_FIXES = {
+    KELEE_JS + "12306/12306_remove_ads.js": (
+        b"if (list12306?.includes(headopt)) {\n    $done();",
+        b"if (list12306?.includes(headopt)) {\n    $done({ abort: true });",
+    ),
+    "https://raw.githubusercontent.com/zirawell/R-Store/main/Res/Scripts/AntiAd/usmile.js": (
+        b'$done({body: "", headers: "", status: "HTTP/1.1 204 No Content"});',
+        b"$done({ status: 204 });",
+    ),
+}
 NODE_JS = KELEE_JS + "Node_detection_tool/"
 NETWORK_INFO = NODE_JS + "NetworkEntryAndExitQueries.js"
 NODE_PANELS = {

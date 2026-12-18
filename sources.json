@@ -1466,7 +1466,9 @@
       "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Scripts/ccbLife/A3341AB05.json"
     },
     "scripts/12306/12306_remove_ads.js": {
-      "sha256": "22a825d8149d952dd9c6c1c5c96fa3f830a0ebba975f8fc402f55ad1f40d4a8a",
+      "sha256": "3877aaa4355058adc4104109f93b22e8320d6550d3e4721dbbcd0fa4f2572a2f",
+      "transformation": "surge-done",
+      "upstream_sha256": "22a825d8149d952dd9c6c1c5c96fa3f830a0ebba975f8fc402f55ad1f40d4a8a",
       "url": "https://kelee.one/Resource/JavaScript/12306/12306_remove_ads.js"
     },
     "scripts/AliYunDrive/AliYunDrive_remove_ads.js": {
@@ -2133,7 +2135,9 @@
       "url": "https://raw.githubusercontent.com/ddgksf2013/Scripts/refs/heads/master/dict.js"
     },
     "scripts/upstream/39b651a656f6ea84.js": {
-      "sha256": "afe656ce07d169fb9baf4d4484f77b0861341a88950fb64182cd30b45f70ce95",
+      "sha256": "30e988d135ce90e88e635644a5e3dbeac16e091580cd870c02c5d8511a65581e",
+      "transformation": "surge-done",
+      "upstream_sha256": "afe656ce07d169fb9baf4d4484f77b0861341a88950fb64182cd30b45f70ce95",
       "url": "https://raw.githubusercontent.com/zirawell/R-Store/main/Res/Scripts/AntiAd/usmile.js"
     },
     "scripts/upstream/3d3ef868cecfcd9c.js": {
