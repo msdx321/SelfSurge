@@ -1425,7 +1425,7 @@
       "url": "https://biliverse.github.io/settings/home.json"
     },
     "resources/Bilibili/playback.html": {
-      "sha256": "adb2151c43285571b2decbbaae84b8b9809bf1971ea1cf9f76278ce66374f3bc",
+      "sha256": "40b64a1efbb8abb580220ae61a578f0ab864bf0bff0769688ce10bcba66240a2",
       "url": "https://raw.githubusercontent.com/msdx321/SelfSurge/main/resources/Bilibili/playback.html"
     },
     "resources/JQLang/Amap/search_poi_detail.jq": {
@@ -1519,7 +1519,7 @@
       "url": "https://kelee.one/Resource/JavaScript/Bilibili/Bilibili_proto_response_kokoryh.js"
     },
     "scripts/Bilibili/playback.js": {
-      "sha256": "e71cf349ff511555e972317228039cada5034696463232c0e4b876e58b1ef3e1",
+      "sha256": "4dc32aca17e7305b9cfffbf38aad0b6127254177e33f78f551dcae3dbe6d49ff",
       "url": "https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/Bilibili/playback.js"
     },
     "scripts/Bixin/common_tab.js": {
@@ -3451,7 +3451,7 @@
       "alternatives": [],
       "coverage": "playback",
       "format": "surge",
-      "reason": "过滤已知 PCDN，按出口地区和实测结果排列原生点播与直播地址。",
+      "reason": "过滤已知 PCDN，验证点播 UPOS 镜像，按出口地区和实测结果选择点播与直播线路。",
       "source_sha256": "48515858600892ac1f70e06c3d940d1f60978f40d4f04277faf9f4a0bd37ce7d",
       "upstream": "SelfSurge"
     },

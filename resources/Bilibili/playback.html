@@ -74,14 +74,19 @@
   section > .spread { min-height: 28px; margin: 0 2px 8px }
   .hint { margin: 8px 3px 0; font-size: 12px; color: var(--sub); overflow-wrap: anywhere }
   .host { padding: 13px 0 }
-  .host + .host, label + label, #routing:not([hidden]) ~ #hosts:not(:empty) { border-top: 1px solid var(--line) }
+  .host + .host, label + label, #routing:not([hidden]) ~ #hosts:not(:empty),
+  #pool:not([hidden]) ~ #hosts, details { border-top: 1px solid var(--line) }
   .host p { overflow-wrap: anywhere; font-size: 12px; margin-top: 3px }
   .host b { font-size: 14px; font-weight: 500 }
-  .host strong { font-size: 14px; font-weight: 600; text-align: right; white-space: pre-line }
+  .host strong { flex: none; font-size: 14px; font-weight: 600; text-align: right; white-space: pre-line }
   .host .live { font-size: 12px; line-height: 1.65 }
   .host em { margin-left: 6px; font-size: 12px; color: var(--accent); font-style: normal }
   .host em.recommended { color: var(--good) }
   #routing b { font-weight: 600 }
+  #pool { min-height: 42px; padding: 8px 0; gap: 4px; flex-wrap: wrap }
+  #pool .verified { color: var(--good) }
+  summary { min-height: 46px; padding: 12px 0; color: var(--accent); font-size: 14px; cursor: pointer }
+  summary + .host { border-top: 1px solid var(--line) }
   .bar { margin-top: 8px; border-radius: 2px; background: var(--line) }
   .bar div { height: 4px; background: var(--pink); border-radius: inherit }
   #empty { padding: 20px 2px }
@@ -161,7 +166,9 @@
         <p id="lastRedirect" class="sub"></p>
       </div>
       <div id="empty" hidden><b></b><p class="sub"></p></div>
+      <div id="pool" class="row spread sub" hidden><span></span><span></span></div>
       <div id="hosts"></div>
+      <details id="more" hidden><summary></summary></details>
     </div>
     <p id="sample" class="hint"></p>
   </section>
@@ -188,7 +195,17 @@
   const target = el("target");
   const minutes = el("minutes");
   const clock = time => new Date(time).toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit", hour12: false });
+  const mirrors = {
+    ali: "阿里云", cos: "腾讯云", hw: "华为云", hwo1: "华为云融合 hwo1", "08c": "华为云融合 08c",
+    aliov: "阿里云海外", cosov: "腾讯云海外", hwov: "华为云海外",
+  };
   let state, request, expiry, kind = "vod";
+
+  function provider(host) {
+    if (host === "upos-hz-mirrorakam.akamaized.net") return "Akamai";
+    const key = /^upos-sz-mirror([a-z0-9]+)\.bilivideo\.com$/.exec(host)?.[1];
+    return typeof mirrors[key] === "string" ? mirrors[key] : "";
+  }
 
   function element(tag, text, className) {
     const node = document.createElement(tag);
@@ -240,11 +257,24 @@
   function renderHosts(data) {
     renderRouting(data);
     el("hosts").replaceChildren();
+    const more = el("more");
+    const caption = more.querySelector("summary");
+    more.replaceChildren(caption);
+    more.hidden = true;
+    const extra = data.hosts.filter(row => row.extra);
+    const verified = extra.filter(row => row.speed > 0).sort((a, b) => b.speed - a.speed);
+    const pool = el("pool");
+    pool.hidden = !extra.length;
+    if (extra.length) {
+      pool.firstElementChild.textContent = "原生 " + (data.hosts.length - extra.length) + " 条 · 扩展 " + extra.length + " 条";
+      pool.lastElementChild.textContent = "扩展已验证 " + verified.length + "/" + extra.length;
+      pool.lastElementChild.classList.toggle("verified", verified.length > 0);
+    }
     el("blocked").textContent = data.seenAt ? clock(data.seenAt) + " · 过滤 " + data.blocked + " 条 PCDN" : "";
     el("empty").hidden = data.hosts.length > 0;
     const live = kind === "live";
     const video = data.video;
-    const summary = video ? video.tracks + " 组视频流，同组最多 " + video.maxUrls + " 条地址。按域名合并显示。" +
+    const summary = video ? video.tracks + " 组视频流，每组最多 " + video.maxUrls + " 条原始地址。按域名合并显示。" +
       (video.unknown ? "未识别 " + video.unknown + " 条。" : "") +
       (video.expired ? "已过期 " + video.expired + " 条。" : "") : "";
     if (!data.hosts.length) {
@@ -254,15 +284,18 @@
       return;
     }
     const peak = Math.max(0, ...data.hosts.map(row => row.speed || 0));
-    for (const route of data.hosts) {
+    const rows = extra.length ? data.hosts.slice().sort((a, b) => (b.speed || 0) - (a.speed || 0)) : data.hosts;
+    let failed = 0;
+    for (const route of rows) {
       const { host, region, speed, ts, fmp4 } = route;
       const row = element("div", "", "host");
       const line = element("div", "", "row spread");
-      const label = element("b", state.regions[region] || "其他");
+      const label = element("b", (!live && provider(host)) || state.regions[region] || "其他");
       if (host === data.primary) label.append(element("em", "清单首选"));
       else if (host === data.override?.target) label.append(element("em", data.override.avoid ? "暂避" : "临时优先"));
       if (host === data.recommended) label.append(element("em", "测速推荐", "recommended"));
-      let result = speed > 0 ? speed.toFixed(1) + " Mbps" : route.error || (speed === -1 ? "未通过" : "未测速");
+      let result = speed > 0 ? speed.toFixed(1) + " Mbps" : route.error ||
+        (route.screened ? "仅初筛" : speed === -1 ? "未通过" : route.extra ? "待验证" : "未测速");
       if (live) {
         result = ["fmp4", "ts"].filter(key => route[key]).map(key => {
           const format = key === "ts" ? "TS" : "fMP4";
@@ -273,7 +306,8 @@
       }
       line.append(label, element("strong", result, speed > 0 || fmp4 > 0 || ts > 0 ? "" : "sub"));
       if (live) line.lastElementChild.classList.add("live");
-      row.append(line, element("p", host, "sub"));
+      const source = route.learned ? "历史" : route.extra ? "扩展" : "原生";
+      row.append(line, element("p", extra.length ? source + " · " + host : host, "sub"));
       if (speed > 0) {
         const bar = element("div", "", "bar");
         const fill = element("div");
@@ -281,13 +315,21 @@
         bar.append(fill);
         row.append(bar);
       }
-      el("hosts").append(row);
+      const show = !route.extra || route === verified[0] || host === data.override?.target ||
+        host === data.primary || host === data.recommended || host === data.redirect?.host;
+      if (!show && route.error) failed++;
+      (show ? el("hosts") : more).append(row);
+    }
+    if (more.childElementCount > 1) {
+      more.hidden = false;
+      caption.textContent = "其他扩展线路（" + (more.childElementCount - 1) + "）" + (failed ? " · " + failed + " 条未通过" : "");
     }
     const note = live ? "耗时为播放列表请求时间。完整测速会抽测同源分片。直播在重新获取清单时选线。" :
       (data.reason ? "本次清单" + data.reason + "。" : "") + (summary || "切换清晰度时复用各线路的测速结果。");
     const status = !(state.mayProbe ?? state.wifi) ? "当前网络暂停测速。" : !data.canProbe ? "暂无可重测的清单。" : "";
     const last = data.checkedAt ? clock(data.checkedAt) + (data.failed ? " 检测未通过。" : " 检测 · ") : "";
-    el("sample").textContent = last + status + note;
+    el("sample").textContent = last + status + note + (extra.length ?
+      " 自动轮换抽测。扩展线路通过两段校验后才参与选线，同一网络和签名来源下结果可复用 30 分钟。" : "");
   }
 
   function selection(override) {
@@ -309,14 +351,17 @@
     for (const [id, label] of Object.entries(state.regions)) regions.append(new Option(label, id));
     target.append(regions);
     if (data.hosts.length) {
+      const name = host => (kind === "vod" && provider(host)) || host;
       const nodes = element("optgroup");
       nodes.label = "优先 CDN";
-      for (const { host } of data.hosts) nodes.append(new Option(host, host));
+      for (const row of data.hosts) {
+        if (!row.extra || row.speed > 0) nodes.append(new Option(name(row.host), row.host));
+      }
       target.append(nodes);
       if ("cellularAuto" in state) {
         const avoid = element("optgroup");
         avoid.label = "暂避 CDN";
-        for (const { host } of data.hosts) avoid.append(new Option("暂避 " + host, "avoid:" + host));
+        for (const { host } of data.hosts) avoid.append(new Option("暂避 " + name(host), "avoid:" + host));
         target.append(avoid);
       }
     }
@@ -356,6 +401,9 @@
     el("network").textContent = (state.wifi ? "Wi-Fi" : state.cellular ? "蜂窝网络" : "其他网络") + " · " + mode;
     el("cellular").parentElement.hidden = !("cellularAuto" in state);
     el("cellular").checked = state.cellularAuto === true;
+    el("cellularNote").textContent = kind === "vod" ?
+      "点播自动测速每轮最多请求 704 KiB，完整测速最多 " +
+      (state.vod.hosts.some(row => row.extra) ? "6.75" : "13.5") + " MiB。" : "允许自动和手动测速使用移动数据。";
     el("dynamic").parentElement.hidden = false;
     el("dynamic").disabled = !state.switchAvailable || !!request;
     el("dynamic").checked = !!state.dynamic;

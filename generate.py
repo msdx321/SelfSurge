@@ -32,7 +32,7 @@ def bilibili_playback() -> tuple[str, dict]:
     return module, {
         "upstream": "SelfSurge", "format": "surge", "coverage": "playback",
         "source_sha256": hashlib.sha256(module.encode()).hexdigest(),
-        "reason": "过滤已知 PCDN，按出口地区和实测结果排列原生点播与直播地址。",
+        "reason": "过滤已知 PCDN，验证点播 UPOS 镜像，按出口地区和实测结果选择点播与直播线路。",
         "alternatives": [],
     }
 
