@@ -778,6 +778,7 @@
     "modules/BettyKitchen.sgmodule": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partB/BettyKitchen.sgmodule",
     "modules/BiShiJie.sgmodule": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partB/BiShiJie.sgmodule",
     "modules/BiliComic_remove_ads.sgmodule": "https://kelee.one/Tool/Loon/Lpx/BiliComic_remove_ads.lpx",
+    "modules/Bilibili_Playback.sgmodule": "https://raw.githubusercontent.com/msdx321/SelfSurge/main/modules/Bilibili_Playback.sgmodule",
     "modules/Bilibili_remove_ads.sgmodule": "https://kelee.one/Tool/Loon/Lpx/Bilibili_remove_ads.lpx",
     "modules/Binance.sgmodule": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partB/Binance.sgmodule",
     "modules/BingSimplify.sgmodule": "https://raw.githubusercontent.com/ddgksf2013/Rewrite/master/AdBlock/BingSimplify.conf",
@@ -1506,6 +1507,10 @@
     "scripts/Bilibili/Bilibili_proto_response_kokoryh.js": {
       "sha256": "e4a8426cffbfca85c78286126a10813051a2d1aeed018119bbabe3db5da85728",
       "url": "https://kelee.one/Resource/JavaScript/Bilibili/Bilibili_proto_response_kokoryh.js"
+    },
+    "scripts/Bilibili/playback.js": {
+      "sha256": "ad564b7f8a5576490a707c3d4ee747b187a81571fe8333624c2e04824f82d165",
+      "url": "https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/Bilibili/playback.js"
     },
     "scripts/Bixin/common_tab.js": {
       "sha256": "779cce9e7ca26323f8965b07412056e3f6d825b7a0e99e5d5707ebf24d6b898c",
@@ -3431,6 +3436,14 @@
       "reason": "保留漫画开屏、活动入口和漫画列表的定向处理，避免按图片尺寸拒绝封面。",
       "source_sha256": "6e243938e0d4f5dcea9bb700ee885bd15baf03fa53e372168d94163fd6975645",
       "upstream": "Kelee"
+    },
+    "Bilibili_Playback.sgmodule": {
+      "alternatives": [],
+      "coverage": "playback",
+      "format": "surge",
+      "reason": "过滤已知 PCDN，按出口地区和实测结果排列原生点播与直播地址。",
+      "source_sha256": "6f4db58f49d796080e366f0f118875634c59fd1d2939c2969a4b44ff2fdbb118",
+      "upstream": "SelfSurge"
     },
     "Bilibili_remove_ads.sgmodule": {
       "adblock": true,

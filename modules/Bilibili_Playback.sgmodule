@@ -1,0 +1,42 @@
+#!name=哔哩哔哩播放优化
+#!desc=拦截已知 PCDN，按出口地区选择点播和直播线路。仅在 Wi-Fi 测速。需 Surge iOS 5.14+、脚本和 HTTP/2 解密。请停用 Redirect 等选线模块，并将本模块排在 B 站去广告模块之前。
+#!category=视频
+#!author=SelfSurge
+#!system=ios
+#!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/Bilibili.png
+#!raw-url=https://raw.githubusercontent.com/msdx321/SelfSurge/main/modules/Bilibili_Playback.sgmodule
+#!arguments=removePlayerAds:true
+#!arguments-desc=removePlayerAds 同时移除新版播放器的推广提示和广告片段。若已在 Biliverse ADBlock 关闭此功能，请在这里也设为 false。
+
+# Source: https://raw.githubusercontent.com/msdx321/SelfSurge/main/modules/Bilibili_Playback.sgmodule
+# 同一响应只会执行首个匹配的脚本。仅接管播放清单，保留主配置对媒体连接的分流。
+
+[Rule]
+DOMAIN-WILDCARD,*pcdn*.biliapi.net,REJECT,pre-matching
+DOMAIN,ks-sh-tracker-02.biliapi.net,REJECT,pre-matching
+DOMAIN-WILDCARD,*tracker*.chat.bilibili.com,REJECT,pre-matching
+DOMAIN-WILDCARD,*stun*.chat.bilibili.com,REJECT,pre-matching
+DOMAIN-WILDCARD,*p2p*.chat.bilibili.com,REJECT,pre-matching
+DOMAIN-SUFFIX,mcdn.bilivideo.cn,REJECT,pre-matching
+DOMAIN-SUFFIX,mcdn.bilivideo.com,REJECT,pre-matching
+DOMAIN-SUFFIX,mcdn.bilivideo.net,REJECT,pre-matching
+DOMAIN-WILDCARD,upos-*-302*.bilivideo.com,REJECT,pre-matching
+DOMAIN,upos-sz-mirror14b.bilivideo.com,REJECT,pre-matching
+
+[URL Rewrite]
+^https?://api\.bilibili\.com/x/pd-proxy/tracker(?:\?|$) - reject
+^https?://api\.live\.bilibili\.com/xlive/open-interface/v2/tracker/conf(?:\?|$) - reject
+
+[Script]
+SelfSurge-Bili-Player = type=http-response,pattern=^https?://(?:grpc|app)\.bili(?:bili\.com|api\.net)/bilibili\.(?:app\.playerunite\.v1\.Player/PlayViewUnite|app\.playurl\.v1\.PlayURL/PlayView|pgc\.gateway\.player\.v2\.PlayURL/PlayView)$,requires-body=true,binary-body-mode=true,max-size=524288,engine=webview,argument="{{{removePlayerAds}}}",script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/Bilibili/playback.js
+SelfSurge-Bili-VOD = type=http-response,pattern=^https?://api\.bili(?:bili\.com|api\.net)/(?:x/player/(?:wbi/)?playurl|pgc/player/(?:api|web)/(?:v2/)?playurl(?:/html5)?)(?:\?|$),requires-body=true,max-size=524288,engine=webview,script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/Bilibili/playback.js
+SelfSurge-Bili-Live = type=http-response,pattern=^https?://api\.live\.bilibili\.com/xlive/(?:app|web)-room/v2/index/getRoomPlayInfo(?:\?|$),requires-body=true,max-size=524288,engine=webview,script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/Bilibili/playback.js
+SelfSurge-Bili-Probe = type=cron,cronexp="*/6 * * * *",wake-system=false,timeout=22,engine=webview,script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/Bilibili/playback.js
+SelfSurge-Bili-Network = type=event,event-name=network-changed,engine=jsc,script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/Bilibili/playback.js
+SelfSurge-Bili-Panel = type=generic,timeout=22,engine=webview,script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/Bilibili/playback.js
+
+[Panel]
+SelfSurge-Bili = title="哔哩哔哩播放优化",content="播放后点击检测线路",script-name=SelfSurge-Bili-Panel,update-interval=60
+
+[MITM]
+hostname = %APPEND% grpc.biliapi.net, grpc.bilibili.com, app.bilibili.com, app.biliapi.net, api.bilibili.com, api.biliapi.net, api.live.bilibili.com

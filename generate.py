@@ -10,7 +10,7 @@ from converters.quantumult import convert_qx
 from converters.scripts import select_script_engines
 from converters.surge import surge_module
 from integration import integrate
-from fetch import PUBLISHED_PREFIX, fetch_bytes, fetch_text
+from fetch import PUBLISHED_MODULE_PREFIX, PUBLISHED_PREFIX, fetch_bytes, fetch_text
 from mirrors import (
     YOUTUBE_LICENSE_URL, YOUTUBE_MODULE_NAME, YOUTUBE_MODULE_URL, YOUTUBE_REFERENCE_URL,
     YOUTUBE_RESOURCE_PATHS, mirror, preload,
@@ -22,6 +22,19 @@ from upstreams import CATALOG_URL, DOUYIN_ROOT, TREES, discover
 
 ROOT = Path(__file__).parent
 WEIBO_MODULE_NAME = "Weibo_remove_ads.sgmodule"
+BILIBILI_PLAYBACK = "Bilibili_Playback.sgmodule"
+BILIBILI_SCRIPT = Path("scripts/Bilibili/playback.js")
+
+
+def bilibili_playback() -> tuple[str, dict]:
+    """Keep the original Surge module separate from upstream ad-filter selection."""
+    module = (ROOT / "modules" / BILIBILI_PLAYBACK).read_text(encoding="utf-8")
+    return module, {
+        "upstream": "SelfSurge", "format": "surge", "coverage": "playback",
+        "source_sha256": hashlib.sha256(module.encode()).hexdigest(),
+        "reason": "过滤已知 PCDN，按出口地区和实测结果排列原生点播与直播地址。",
+        "alternatives": [],
+    }
 
 
 def weibo_home_tabs(module: str) -> str:
@@ -161,6 +174,14 @@ def build() -> tuple[dict[Path, bytes], dict, list[dict]]:
     general = modules.pop(STARTUP_MODULE_NAME)
     modules[STARTUP_MODULE_NAME], exclusions = configure_fallback(general, modules, decisions)
     decisions[STARTUP_MODULE_NAME]["app_exclusions"] = exclusions
+
+    modules[BILIBILI_PLAYBACK], decisions[BILIBILI_PLAYBACK] = bilibili_playback()
+    module_sources[f"modules/{BILIBILI_PLAYBACK}"] = PUBLISHED_MODULE_PREFIX + BILIBILI_PLAYBACK
+    files[BILIBILI_SCRIPT] = (ROOT / BILIBILI_SCRIPT).read_bytes()
+    mirrored_sources[BILIBILI_SCRIPT.as_posix()] = {
+        "url": PUBLISHED_PREFIX + BILIBILI_SCRIPT.as_posix(),
+        "sha256": hashlib.sha256(files[BILIBILI_SCRIPT]).hexdigest(),
+    }
 
     web_catalog = []
     for name, module in modules.items():

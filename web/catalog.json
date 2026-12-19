@@ -1380,6 +1380,29 @@
     }
   },
   {
+    "category": "视频",
+    "date": "",
+    "description": "拦截已知 PCDN，按出口地区选择点播和直播线路。仅在 Wi-Fi 测速。需 Surge iOS 5.14+、脚本和 HTTP/2 解密。请停用 Redirect 等选线模块，并将本模块排在 B 站去广告模块之前。",
+    "file": "Bilibili_Playback.sgmodule",
+    "icon": "https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/Bilibili.png",
+    "name": "哔哩哔哩播放优化",
+    "url": "https://raw.githubusercontent.com/msdx321/SelfSurge/main/modules/Bilibili_Playback.sgmodule",
+    "upstream": "SelfSurge",
+    "kind": "individual",
+    "warnings": [],
+    "source": "https://raw.githubusercontent.com/msdx321/SelfSurge/main/modules/Bilibili_Playback.sgmodule",
+    "sections": {
+      "Rule": 10,
+      "URL Rewrite": 2,
+      "Script": 6,
+      "Panel": 1,
+      "MITM": 1
+    },
+    "system": "iOS",
+    "arguments": "removePlayerAds:true",
+    "help": "removePlayerAds 同时移除新版播放器的推广提示和广告片段。若已在 Biliverse ADBlock 关闭此功能，请在这里也设为 false。"
+  },
+  {
     "category": "去广告",
     "date": "2026-10-02 13:57:49",
     "description": "过滤信息流和评论广告，精简动态页与分享链接。上游建议使用 iOS 15 或更高版本，并要求开启 HTTP/2 解密。空降助手默认关闭，开启后依赖第三方标记，可能不准确。",
