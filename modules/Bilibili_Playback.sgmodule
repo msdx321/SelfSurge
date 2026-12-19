@@ -1,5 +1,5 @@
 #!name=哔哩哔哩播放优化
-#!desc=拦截已知 PCDN，按出口地区选择点播和直播线路。仅在 Wi-Fi 测速。需 Surge iOS 5.14+、脚本和 HTTP/2 解密。请停用 Redirect 等选线模块，并将本模块排在 B 站去广告模块之前。
+#!desc=拦截已知 PCDN，按出口地区选择点播和直播线路。仅在 Wi-Fi 测速。需 Surge iOS 5.14+、脚本和 HTTP/2 解密。请停用 Redirect 等选线模块，并将本模块放在 B 站去广告模块下方（越靠下优先级越高）。
 #!category=视频
 #!author=SelfSurge
 #!system=ios

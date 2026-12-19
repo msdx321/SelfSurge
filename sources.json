@@ -3442,7 +3442,7 @@
       "coverage": "playback",
       "format": "surge",
       "reason": "过滤已知 PCDN，按出口地区和实测结果排列原生点播与直播地址。",
-      "source_sha256": "6f4db58f49d796080e366f0f118875634c59fd1d2939c2969a4b44ff2fdbb118",
+      "source_sha256": "3dd490bbd36f502b0b8b24990410a20866a25ef91741b5c056135d72f423936a",
       "upstream": "SelfSurge"
     },
     "Bilibili_remove_ads.sgmodule": {
