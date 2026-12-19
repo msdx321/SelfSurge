@@ -198,6 +198,7 @@
   const mirrors = {
     ali: "阿里云", cos: "腾讯云", hw: "华为云", hwo1: "华为云融合 hwo1", "08c": "华为云融合 08c",
     aliov: "阿里云海外", cosov: "腾讯云海外", hwov: "华为云海外",
+    cosb: "腾讯云 cosb", alib: "阿里云 alib", hwb: "华为云 hwb", bos: "百度云 BOS",
   };
   let state, request, expiry, kind = "vod";
 
@@ -235,7 +236,7 @@
     if (!state.mayProbe) status = "当前网络暂停自动切线";
     else if (data.noBackup) {
       status = "通过检测的同档线路不足两条";
-      detail = state.running ? "正在重新测速。" : "可点「完整测速」重试。两分钟后播放新视频时可自动重测。";
+      detail = state.running ? "正在重新测速。" : "播放新视频时自动重测可用线路。点「完整测速」可跳过冷却。";
     } else if (data.routeMode === "mapped") {
       if (!last) status = "已生成切线入口，尚未收到请求";
       else if (!last.sameManifest) status = "最近的入口请求来自其他清单";
@@ -306,8 +307,12 @@
       }
       line.append(label, element("strong", result, speed > 0 || fmp4 > 0 || ts > 0 ? "" : "sub"));
       if (live) line.lastElementChild.classList.add("live");
-      const source = route.learned ? "历史" : route.extra ? "扩展" : "原生";
+      const source = route.discovered ? "其他音视频轨" : route.learned ? "历史" : route.extra ? "扩展" : "原生";
       row.append(line, element("p", extra.length ? source + " · " + host : host, "sub"));
+      if (route.retryAt > Date.now()) {
+        const day = new Date(route.retryAt).toDateString() === new Date().toDateString() ? "" : "明天 ";
+        row.append(element("p", day + clock(route.retryAt) + " 后可自动重试", "sub"));
+      }
       if (speed > 0) {
         const bar = element("div", "", "bar");
         const fill = element("div");
@@ -329,7 +334,7 @@
     const status = !(state.mayProbe ?? state.wifi) ? "当前网络暂停测速。" : !data.canProbe ? "暂无可重测的清单。" : "";
     const last = data.checkedAt ? clock(data.checkedAt) + (data.failed ? " 检测未通过。" : " 检测 · ") : "";
     el("sample").textContent = last + status + note + (extra.length ?
-      " 自动轮换抽测。扩展线路通过两段校验后才参与选线，同一网络和签名来源下结果可复用 30 分钟。" : "");
+      " 从各清晰度和音轨发现镜像，每轮最多展示 12 条。扩展线路通过两段校验后才参与选线，同一网络和签名来源下结果可复用 30 分钟。" : "");
   }
 
   function selection(override) {
