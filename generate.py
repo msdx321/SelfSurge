@@ -23,7 +23,7 @@ from upstreams import CATALOG_URL, DOUYIN_ROOT, TREES, discover
 ROOT = Path(__file__).parent
 WEIBO_MODULE_NAME = "Weibo_remove_ads.sgmodule"
 BILIBILI_PLAYBACK = "Bilibili_Playback.sgmodule"
-BILIBILI_SCRIPT = Path("scripts/Bilibili/playback.js")
+BILIVERSE_HOME = "https://biliverse.github.io/settings/home.json"
 
 
 def bilibili_playback() -> tuple[str, dict]:
@@ -34,6 +34,35 @@ def bilibili_playback() -> tuple[str, dict]:
         "source_sha256": hashlib.sha256(module.encode()).hexdigest(),
         "reason": "过滤已知 PCDN，按出口地区和实测结果排列原生点播与直播地址。",
         "alternatives": [],
+    }
+
+
+def add_bilibili_resources(files: dict[Path, bytes], resources: dict) -> None:
+    for path in (Path("scripts/Bilibili/playback.js"), Path("resources/Bilibili/playback.html")):
+        files[path] = (ROOT / path).read_bytes()
+        resources[path.as_posix()] = {
+            "url": PUBLISHED_PREFIX + path.as_posix(),
+            "sha256": hashlib.sha256(files[path]).hexdigest(),
+        }
+
+    # Enhanced serves its menu with Map Local. Extend that JSON at build time
+    # so opening the page needs neither a second script nor a live upstream fetch.
+    source = fetch_bytes(BILIVERSE_HOME)
+    home = json.loads(source)
+    home["sections"].insert(1, {
+        "title": "SelfSurge", "layout": "list",
+        "items": [{
+            "name": "播放优化", "icon": {"text": "▶︎"},
+            "description": "检测线路、临时选线和查看 PCDN 过滤结果",
+            "href": "./selfsurge-playback?from=biliverse", "target": "_self",
+        }],
+    })
+    path = Path("resources/Bilibili/home.json")
+    files[path] = (json.dumps(home, ensure_ascii=False, indent=2) + "\n").encode()
+    resources[path.as_posix()] = {
+        "url": BILIVERSE_HOME, "transformation": "add-playback-link",
+        "upstream_sha256": hashlib.sha256(source).hexdigest(),
+        "sha256": hashlib.sha256(files[path]).hexdigest(),
     }
 
 
@@ -177,11 +206,7 @@ def build() -> tuple[dict[Path, bytes], dict, list[dict]]:
 
     modules[BILIBILI_PLAYBACK], decisions[BILIBILI_PLAYBACK] = bilibili_playback()
     module_sources[f"modules/{BILIBILI_PLAYBACK}"] = PUBLISHED_MODULE_PREFIX + BILIBILI_PLAYBACK
-    files[BILIBILI_SCRIPT] = (ROOT / BILIBILI_SCRIPT).read_bytes()
-    mirrored_sources[BILIBILI_SCRIPT.as_posix()] = {
-        "url": PUBLISHED_PREFIX + BILIBILI_SCRIPT.as_posix(),
-        "sha256": hashlib.sha256(files[BILIBILI_SCRIPT]).hexdigest(),
-    }
+    add_bilibili_resources(files, mirrored_sources)
 
     web_catalog = []
     for name, module in modules.items():

@@ -68,7 +68,12 @@ Core 22 (Surge iOS 5.11 / Mac 5.7) or later. Non-ad routing and
 TestFlight/membership tweaks are excluded. Upstream terms and attribution
 remain applicable; SelfSurge does not relicense these sources.
 
-Files under scripts/ and resources/ are unmodified mirrors except for
+The Bilibili playback script and resources/Bilibili/playback.html are
+maintained by SelfSurge. The module adds a playback link to the Biliverse
+menu from https://biliverse.github.io/settings/home.json and serves the
+result as resources/Bilibili/home.json.
+
+Other files under scripts/ and resources/ are unmodified mirrors except for
 scripts/adapted/. These adapters translate Quantumult X status strings
 and mock responses or supply Loon arguments and panel APIs in Surge.
 sources.json records each transformation and both checksums. Copyright and license

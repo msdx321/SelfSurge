@@ -1382,7 +1382,7 @@
   {
     "category": "视频",
     "date": "",
-    "description": "拦截已知 PCDN，按出口地区选择点播和直播线路。仅在 Wi-Fi 测速。需 Surge iOS 5.14+、脚本和 HTTP/2 解密。请停用 Redirect 等选线模块，并将本模块放在 B 站去广告模块下方（越靠下优先级越高）。",
+    "description": "拦截已知 PCDN，按出口地区选择点播和直播线路。B 站「我的」可打开「播放优化」测速和临时选线，使用 Enhanced 时从「Biliverse 哔哩万象」进入。请停用 Redirect，将本模块放在 Enhanced 和去广告模块下方。需 Surge iOS 5.14+、重写、脚本和 HTTP/2 解密。",
     "file": "Bilibili_Playback.sgmodule",
     "icon": "https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/Bilibili.png",
     "name": "哔哩哔哩播放优化",
@@ -1394,13 +1394,16 @@
     "sections": {
       "Rule": 10,
       "URL Rewrite": 2,
-      "Script": 6,
+      "Body Rewrite": 1,
+      "Map Local": 2,
+      "Script": 7,
       "Panel": 1,
       "MITM": 1
     },
     "system": "iOS",
     "arguments": "removePlayerAds:true",
-    "help": "removePlayerAds 同时移除新版播放器的推广提示和广告片段。若已在 Biliverse ADBlock 关闭此功能，请在这里也设为 false。"
+    "help": "removePlayerAds 同时移除新版播放器的推广提示和广告片段。若已在 Biliverse ADBlock 关闭此功能，请在这里也设为 false。",
+    "requirement": "CORE_VERSION>=20"
   },
   {
     "category": "去广告",

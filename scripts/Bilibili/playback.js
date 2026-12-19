@@ -1,11 +1,13 @@
 // All Surge entry points share classification, expiry and network state. Only the
-// probe job and an explicit panel tap may initiate external requests.
+// probe job and an explicit check in either panel may initiate external requests.
 const PREFIX = "SelfSurge.BiliPlayback.";
 const MINUTE = 60000;
 const CACHE = 30 * MINUTE;
 const COOLDOWN = 5 * MINUTE;
 const SAMPLE = 7 * MINUTE; // One non-waking six-minute cron interval plus slack.
 const KINDS = ["vod", "live"];
+const REGIONS = { overseas: "海外", hk: "香港", cn: "中国大陆" };
+const DURATIONS = [15, 30, 60, 120];
 
 function read(key) {
   const value = $persistentStore.read(PREFIX + key);
@@ -17,7 +19,7 @@ function read(key) {
 }
 
 function write(key, value) {
-  $persistentStore.write(value == null ? null : JSON.stringify(value), PREFIX + key);
+  return $persistentStore.write(value == null ? null : JSON.stringify(value), PREFIX + key);
 }
 
 function network() {
@@ -45,13 +47,13 @@ function cached(net, key) {
 
 function save(net, key, data, lifetime) {
   const now = Date.now();
-  write(key, { ...data, net: net.id, at: now, until: now + lifetime });
+  return write(key, { ...data, net: net.id, at: now, until: now + lifetime });
 }
 
 function resetNetwork() {
   write("generation", Date.now());
   for (const key of ["geo", "kick", "running", "vod", "live", "vodSample", "liveSample",
-    "vodRank", "liveRank"]) write(key, null);
+    "vodRank", "liveRank", "vodOverride", "liveOverride"]) write(key, null);
 }
 
 // Third-party domains are only classified inside a Bilibili manifest.
@@ -91,7 +93,9 @@ function media(raw, format) {
   return { host, route, region, path: url.pathname, url: raw, deadline };
 }
 
-function tier(entry, country) {
+function tier(entry, country, target) {
+  if (target && (target === entry.region || target === entry.host)) return -1;
+  if (!country) return 0;
   if (!entry.region) return 3;
   if (entry.region === "hk") return 1;
   return entry.region === (country === "CN" ? "cn" : "overseas") ? 0 : 2;
@@ -130,15 +134,18 @@ function manifest(net, kind) {
   const country = geo?.country;
   const rank = cached(net, kind + "Rank");
   const scores = country && rank?.country === country ? rank.scores : {};
+  const target = cached(net, kind + "Override")?.target;
+  const hosts = new Map();
+  const now = Date.now();
   let blocked = 0;
   let primary;
   const samples = new Map();
   const health = new Map();
 
   function priority(entry) {
+    if (entry.deadline <= now) return 5;
     if (scores[entry.route] === -1) return 4;
-    if (entry.deadline <= Date.now()) return 5;
-    return tier(entry, country);
+    return tier(entry, country, target);
   }
 
   // Keep the original URL (or whole live url_info record) attached to its signature.
@@ -158,7 +165,7 @@ function manifest(net, kind) {
       }
       choices.push({ ...entry, item });
     }
-    if (country && choices.length > 1) {
+    if ((country || target) && choices.length > 1) {
       choices.sort((a, b) => priority(a) - priority(b));
       const first = choices[0];
       const baseline = scores[first.route];
@@ -173,7 +180,10 @@ function manifest(net, kind) {
         }
       }
     }
-    if (!primary && choices[0]?.host) primary = choices[0].host;
+    if (!primary && kind === "vod" && choices[0]?.host) primary = choices[0].host;
+    for (const { host, region, deadline } of choices) {
+      if (host && deadline > now && hosts.size < 12 && !hosts.has(host)) hosts.set(host, region || null);
+    }
     if (probe && net.onWifi && !samples.has(format)) {
       const sample = sampleFor(choices, format, country);
       if (sample) samples.set(format, sample);
@@ -181,8 +191,10 @@ function manifest(net, kind) {
     return choices.map(entry => entry.item);
   }
 
-  function record() {
-    save(net, kind, { primary, blocked }, CACHE);
+  function record(firstLiveHost) {
+    // Live format health can move fMP4 ahead of TS after individual URL lists were sorted.
+    if (firstLiveHost) primary = media(firstLiveHost).host;
+    save(net, kind, { primary, blocked, hosts: Object.fromEntries(hosts) }, CACHE);
     const groups = [...samples.values()];
     const comparable = groups.length > 1 || groups[0]?.urls.length > 1;
     if (comparable) {
@@ -405,16 +417,20 @@ function processResponse(net) {
   const live = $request.url.includes("/getRoomPlayInfo");
   const { choose, record, health } = manifest(net, live ? "live" : "vod");
   let body;
+  let firstLiveHost;
   if (typeof $response.body === "string") {
     const json = JSON.parse($response.body);
     if (json.code !== 0 || !(live ? liveJson(json, choose, health) : vodJson(json, choose))) return {};
+    if (live) {
+      firstLiveHost = json.data.playurl_info.playurl.stream[0]?.format?.[0]?.codec?.[0]?.url_info?.[0]?.host;
+    }
     body = JSON.stringify(json);
   } else {
     body = grpcFrame($response.body, choose);
     if (!body) return {};
   }
   try {
-    record();
+    record(firstLiveHost);
   } catch {
     // A scheduling or storage failure must not undo the PCDN filtering.
     console.log("SelfSurge Bilibili: could not queue a sample");
@@ -465,7 +481,7 @@ async function range(item, start, size) {
   return { item, bytes: reply.body, total: +match[3], mbps: size * 8 / reply.ms / 1000 };
 }
 
-async function measureVod(candidates, active, country) {
+async function measureVod(candidates, active, country, target) {
   const scores = {};
   const screened = [];
   const small = 128 * 1024;
@@ -490,7 +506,7 @@ async function measureVod(candidates, active, country) {
   if (!screened.length || !active()) return {};
   const incumbent = screened.shift();
   const challenger = screened.sort((a, b) =>
-    tier(a.item, country) - tier(b.item, country) || b.mbps - a.mbps)[0];
+    tier(a.item, country, target) - tier(b.item, country, target) || b.mbps - a.mbps)[0];
   const finalists = [incumbent, challenger].filter(Boolean);
   const timed = await Promise.all(finalists.map(row => range(row.item, small, large)));
   for (const [i, row] of timed.entries()) {
@@ -524,28 +540,31 @@ async function probe(net, manual) {
   }
   const geo = cached(net, "geo");
   if (!manual && !pending.length && (geo || !KINDS.some(kind => cached(net, kind)))) return;
-  if (cached(net, "running")) return;
+  if (cached(net, "running")) return "正在检测，请稍候";
   save(net, "running", {}, 24000);
   try {
     let country = geo?.country;
     if (!geo || manual) {
       country = await locate();
-      if (network().id !== net.id) return;
+      if (network().id !== net.id) return "网络已切换，请重新检测";
+      if (!country && geo?.country) return "未能更新出口，保留上次结果";
       save(net, "geo", { country }, country ? CACHE : COOLDOWN);
       if (country !== geo?.country) {
         for (const kind of KINDS) write(kind + "Rank", null);
       }
     }
-    if (!country) return;
+    if (!country) return "未能识别出口，请稍后重试";
+    if (!pending.length) return net.onWifi ? "已更新出口，暂无可测速的播放清单" : "已更新出口，非 Wi-Fi 下不测速";
     for (const [kind, sample] of pending) {
       const active = () => Date.now() < sample.until && network().id === net.id;
       if (!active() || read(kind + "Sample")?.at !== sample.at) continue;
       // The timer is a fallback for dispatch, not a retry of the same download.
       write(kind + "Sample", { ...sample, used: true });
+      const target = cached(net, kind + "Override")?.target;
       const candidates = sample.groups.flatMap(({ urls, format }) =>
         urls.map(url => media(url, format)).filter(entry => entry.host)
-          .sort((a, b) => tier(a, country) - tier(b, country)).slice(0, format ? 2 : 3));
-      const scores = kind === "vod" ? await measureVod(candidates, active, country) : await checkLive(candidates, active);
+          .sort((a, b) => tier(a, country, target) - tier(b, country, target)).slice(0, format ? 2 : 3));
+      const scores = kind === "vod" ? await measureVod(candidates, active, country, target) : await checkLive(candidates, active);
       if (!active()) continue;
       const values = Object.values(scores);
       const usable = values.some(n => n > 0);
@@ -561,11 +580,18 @@ function panel(net) {
   const country = cached(net, "geo")?.country;
   const location = country === "CN" ? "中国大陆优先" : country ? country + " · 海外优先" : "原生顺序";
   const lines = [location + (net.onWifi ? " · Wi-Fi" : " · 暂停测速")];
+  let hasManifest = false;
   for (const kind of KINDS) {
     const seen = cached(net, kind);
     const rank = cached(net, kind + "Rank");
     const name = kind === "vod" ? "点播" : "直播";
+    const override = cached(net, kind + "Override");
+    if (override) {
+      const target = REGIONS[override.target] || override.target.split(".")[0];
+      lines.push(name + "临时优先 " + target + " · 剩余 " + Math.ceil((override.until - Date.now()) / MINUTE) + " 分钟");
+    }
     if (!seen) continue;
+    hasManifest = true;
     const host = seen.primary?.split(".")[0] || "无已识别线路";
     lines.push(name + "清单 " + host + " · 过滤 " + seen.blocked + " 条");
     if (!rank) continue;
@@ -575,11 +601,89 @@ function panel(net) {
       (kind === "vod" ? " " + n.toFixed(1) + " Mbps" : " " + node.split("/")[1] + " 可用")).join(" / ") || "检测未通过") +
       " · " + age + " 分钟前");
   }
-  if (lines.length === 1) lines.push("等待播放清单");
+  if (!hasManifest) lines.push("等待播放清单");
   else if (net.onWifi && KINDS.some(kind => cached(net, kind + "Sample"))) {
     lines.push("点击重测最近的主备线路");
   }
   return { title: "哔哩哔哩 · PCDN 拦截", content: lines.join("\n") };
+}
+
+// Never serialize the sample cache: its URLs include short-lived playback signatures.
+function settingsState(net) {
+  const geo = cached(net, "geo");
+  const state = {
+    country: geo?.country, wifi: net.onWifi, running: !!cached(net, "running"),
+    regions: REGIONS, durations: DURATIONS,
+  };
+  for (const kind of KINDS) {
+    const seen = cached(net, kind);
+    const rank = cached(net, kind + "Rank");
+    const scores = geo?.country && rank?.country === geo.country ? rank.scores : null;
+    const override = cached(net, kind + "Override");
+    state[kind] = {
+      seenAt: seen?.at, primary: seen?.primary, blocked: seen?.blocked,
+      canProbe: net.onWifi && !!cached(net, kind + "Sample"),
+      checkedAt: scores && rank.at, failed: scores && !Object.keys(scores).length,
+      hosts: Object.entries(seen?.hosts || {}).map(([host, region]) => ({
+        host, region, speed: scores?.[host], ts: scores?.[host + "/ts"], fmp4: scores?.[host + "/fmp4"],
+      })),
+      override: override && {
+        target: override.target, until: override.until, minutes: (override.until - override.at) / MINUTE,
+      },
+    };
+  }
+  return state;
+}
+
+function reply(status, message, state) {
+  return { response: {
+    status, headers: {
+      "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store",
+      "X-Content-Type-Options": "nosniff", "Cross-Origin-Resource-Policy": "same-origin",
+    },
+    body: JSON.stringify({ message, state }),
+  } };
+}
+
+async function settings(net) {
+  const headers = {};
+  for (const [key, value] of Object.entries($request.headers)) headers[key.toLowerCase()] = value;
+  const origin = "https://app.bilibili.com";
+  // The custom header requires a preflight across origins. Never grant CORS or
+  // pass an unrecognized action through to the upstream app server.
+  if ($request.url !== origin + "/settings/selfsurge-playback/api" ||
+      headers["x-selfsurge-playback"] !== "1" || (headers.origin && headers.origin !== origin)) {
+    return reply(403, "请从播放优化面板操作");
+  }
+  if ($request.method === "GET") return reply(200, "", settingsState(net));
+  if ($request.method !== "POST") return reply(405, "不支持的请求");
+  if (headers.origin !== origin || !/^application\/json(?:;|$)/i.test(headers["content-type"])) {
+    return reply(403, "请从播放优化面板操作");
+  }
+  let command;
+  try {
+    command = JSON.parse($request.body);
+  } catch {
+    return reply(400, "请求格式有误");
+  }
+  if (command?.action === "probe") {
+    const message = await probe(net, true);
+    return reply(200, message || "检测完成", settingsState(network()));
+  }
+  if (command?.action !== "override" || !KINDS.includes(command.kind)) return reply(400, "不支持的操作");
+  const { kind, target, minutes } = command;
+  const key = kind + "Override";
+  if (target === "auto") {
+    if (!write(key, null)) return reply(500, "未能恢复自动选线，请重试");
+  } else {
+    if (typeof target !== "string" || !DURATIONS.includes(minutes)) return reply(400, "请选择线路和时长");
+    if (!Object.keys(REGIONS).includes(target) && !Object.keys(cached(net, kind)?.hosts || {}).includes(target)) {
+      return reply(409, "清单已更新，请重新选择线路", settingsState(net));
+    }
+    if (!save(net, key, { target }, minutes * MINUTE)) return reply(500, "未能保存偏好，请重试");
+  }
+  const message = kind === "vod" ? "已保存，重新打开视频后生效" : "已保存，重新进入直播间后生效";
+  return reply(200, target === "auto" ? "已恢复自动选线" : message, settingsState(net));
 }
 
 async function main() {
@@ -588,6 +692,7 @@ async function main() {
     return {};
   }
   const net = network();
+  if ($script.type === "http-request") return settings(net);
   if ($script.type === "http-response") return processResponse(net);
   const manual = typeof $trigger !== "undefined" && $trigger === "button";
   if ($script.type === "cron" || manual) await probe(net, manual);
@@ -597,5 +702,5 @@ async function main() {
 main().then(result => $done(result), () => {
   // Do not log errors containing signed URLs. Leave unsupported responses intact.
   console.log("SelfSurge Bilibili: skipped " + $script.type);
-  $done({});
+  $done($script.type === "http-request" ? reply(500, "操作失败，请重试") : {});
 });

@@ -1,15 +1,17 @@
 #!name=哔哩哔哩播放优化
-#!desc=拦截已知 PCDN，按出口地区选择点播和直播线路。仅在 Wi-Fi 测速。需 Surge iOS 5.14+、脚本和 HTTP/2 解密。请停用 Redirect 等选线模块，并将本模块放在 B 站去广告模块下方（越靠下优先级越高）。
+#!desc=拦截已知 PCDN，按出口地区选择点播和直播线路。B 站「我的」可打开「播放优化」测速和临时选线，使用 Enhanced 时从「Biliverse 哔哩万象」进入。请停用 Redirect，将本模块放在 Enhanced 和去广告模块下方。需 Surge iOS 5.14+、重写、脚本和 HTTP/2 解密。
 #!category=视频
 #!author=SelfSurge
 #!system=ios
+#!requirement=CORE_VERSION>=20
+#!openUrl=bilibili://web/general?url=https%3A%2F%2Fapp.bilibili.com%2Fsettings%2Fselfsurge-playback
 #!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/Bilibili.png
 #!raw-url=https://raw.githubusercontent.com/msdx321/SelfSurge/main/modules/Bilibili_Playback.sgmodule
 #!arguments=removePlayerAds:true
 #!arguments-desc=removePlayerAds 同时移除新版播放器的推广提示和广告片段。若已在 Biliverse ADBlock 关闭此功能，请在这里也设为 false。
 
 # Source: https://raw.githubusercontent.com/msdx321/SelfSurge/main/modules/Bilibili_Playback.sgmodule
-# 同一响应只会执行首个匹配的脚本。仅接管播放清单，保留主配置对媒体连接的分流。
+# 同一响应只会执行首个匹配的脚本。保留主配置对媒体连接的分流。
 
 [Rule]
 DOMAIN-WILDCARD,*pcdn*.biliapi.net,REJECT,pre-matching
@@ -27,7 +29,17 @@ DOMAIN,upos-sz-mirror14b.bilivideo.com,REJECT,pre-matching
 ^https?://api\.bilibili\.com/x/pd-proxy/tracker(?:\?|$) - reject
 ^https?://api\.live\.bilibili\.com/xlive/open-interface/v2/tracker/conf(?:\?|$) - reject
 
+[Body Rewrite]
+# 先补充原生「我的」。Enhanced 重建菜单时保留它自己的入口，不抢占它的响应脚本。
+http-response-jq ^https?://app\.bili(?:bili\.com|api\.net)/x/v2/account/mine(?:/ipad)?(?:\?|$) 'def add_entry: {id: 183652421, title: "播放优化", uri: "bilibili://web/general?url=https%3A%2F%2Fapp.bilibili.com%2Fsettings%2Fselfsurge-playback", icon: "https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/Bilibili.png", common_op_item: {}} as $entry | if any(.[]; .id == $entry.id or .uri == $entry.uri) then . else . + [$entry] end; if .code == 0 and (.data | type) == "object" then .data |= (if (.ipad_more_sections | type) == "array" then .ipad_more_sections |= add_entry elif (.sections_v2 | type) == "array" then (.sections_v2[] | select((.items | type) == "array" and (.title == "更多服务" or any(.items[]; .uri == "bilibili://user_center/setting"))) | .items) |= add_entry else . end) else . end'
+
+[Map Local]
+# 在 Enhanced 的 PreferencePanes 首页添加链接，保留原有模块及其设置接口。
+^https://app\.bilibili\.com/settings/home\.json(?:\?|$) data-type=file data="https://raw.githubusercontent.com/msdx321/SelfSurge/main/resources/Bilibili/home.json" status-code=200 header="Content-Type:application/json|Cache-Control:no-store"
+^https://app\.bilibili\.com/settings/selfsurge-playback(?:\?|$) data-type=file data="https://raw.githubusercontent.com/msdx321/SelfSurge/main/resources/Bilibili/playback.html" status-code=200 header="Content-Type:text/html|Cache-Control:no-store|X-Frame-Options:DENY"
+
 [Script]
+SelfSurge-Bili-Settings = type=http-request,pattern=^https://app\.bilibili\.com/settings/selfsurge-playback/api$,requires-body=true,max-size=2048,timeout=22,engine=webview,script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/Bilibili/playback.js
 SelfSurge-Bili-Player = type=http-response,pattern=^https?://(?:grpc|app)\.bili(?:bili\.com|api\.net)/bilibili\.(?:app\.playerunite\.v1\.Player/PlayViewUnite|app\.playurl\.v1\.PlayURL/PlayView|pgc\.gateway\.player\.v2\.PlayURL/PlayView)$,requires-body=true,binary-body-mode=true,max-size=524288,engine=webview,argument="{{{removePlayerAds}}}",script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/Bilibili/playback.js
 SelfSurge-Bili-VOD = type=http-response,pattern=^https?://api\.bili(?:bili\.com|api\.net)/(?:x/player/(?:wbi/)?playurl|pgc/player/(?:api|web)/(?:v2/)?playurl(?:/html5)?)(?:\?|$),requires-body=true,max-size=524288,engine=webview,script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/Bilibili/playback.js
 SelfSurge-Bili-Live = type=http-response,pattern=^https?://api\.live\.bilibili\.com/xlive/(?:app|web)-room/v2/index/getRoomPlayInfo(?:\?|$),requires-body=true,max-size=524288,engine=webview,script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/Bilibili/playback.js

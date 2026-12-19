@@ -1418,6 +1418,16 @@
     "modules/vgTime.sgmodule": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partV/vgTime.sgmodule"
   },
   "resources": {
+    "resources/Bilibili/home.json": {
+      "sha256": "7126500552a37f4505a4bbf90385a1c3e31a4186f2deb1b28f5cf3fbad262e32",
+      "transformation": "add-playback-link",
+      "upstream_sha256": "ebc6828c5c96e630f381b6bb63d533f08c16285ae4335b3eb2f0bd0e1d7b2ed8",
+      "url": "https://biliverse.github.io/settings/home.json"
+    },
+    "resources/Bilibili/playback.html": {
+      "sha256": "fe30607003577ab5cc1c179ac42a822a003118d3fde33d7d6fa61e5b1566e60a",
+      "url": "https://raw.githubusercontent.com/msdx321/SelfSurge/main/resources/Bilibili/playback.html"
+    },
     "resources/JQLang/Amap/search_poi_detail.jq": {
       "sha256": "7def102b752835f8cbe63167b75dbe19997cb532f7e35d8283de4eeb5f2d4eb6",
       "url": "https://kelee.one/Resource/JQLang/Amap/search_poi_detail.jq"
@@ -1509,7 +1519,7 @@
       "url": "https://kelee.one/Resource/JavaScript/Bilibili/Bilibili_proto_response_kokoryh.js"
     },
     "scripts/Bilibili/playback.js": {
-      "sha256": "ad564b7f8a5576490a707c3d4ee747b187a81571fe8333624c2e04824f82d165",
+      "sha256": "9a1940d6bcf02e5cf089e10fcee43de5f6979b83825390c483f7dfb9aaf97463",
       "url": "https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/Bilibili/playback.js"
     },
     "scripts/Bixin/common_tab.js": {
@@ -3442,7 +3452,7 @@
       "coverage": "playback",
       "format": "surge",
       "reason": "过滤已知 PCDN，按出口地区和实测结果排列原生点播与直播地址。",
-      "source_sha256": "3dd490bbd36f502b0b8b24990410a20866a25ef91741b5c056135d72f423936a",
+      "source_sha256": "66f1a589353558f5269cdd58dbf6a74b579a0c7efaff2df4efa871d8ea481aa4",
       "upstream": "SelfSurge"
     },
     "Bilibili_remove_ads.sgmodule": {

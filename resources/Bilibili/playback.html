@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>播放优化</title>
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #f6f7f8; --surface: #fff; --text: #18191c; --sub: #636973;
+    --line: #e6e8eb; --accent: #c42b64; --pink: #fb7299; --good: #087c68;
+  }
+  :root.dark {
+    color-scheme: dark;
+    --bg: #0d0e0f; --surface: #191b1e; --text: #f1f2f3; --sub: #afb4bc;
+    --line: #313338; --accent: #ff90b1; --good: #61d6b7;
+  }
+  * { box-sizing: border-box }
+  body {
+    margin: 0 auto; max-width: 940px; color: var(--text); background: var(--bg);
+    padding: env(safe-area-inset-top) max(16px, env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+    font: 15px/1.5 -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+    font-variant-numeric: tabular-nums; -webkit-text-size-adjust: 100%;
+  }
+  h1, h2, p { margin: 0 }
+  h1 { font-size: 19px }
+  h2 { font-size: 16px; font-weight: 600 }
+  [hidden] { display: none !important }
+  button, select {
+    min-height: 44px; margin: 0; padding: 0; font: inherit; background: none;
+    color: var(--accent); border: 0; cursor: pointer; touch-action: manipulation;
+  }
+  button:disabled, select:disabled { opacity: .46; cursor: default }
+  :focus-visible { outline: 2px solid var(--pink); outline-offset: 2px }
+  svg { width: 20px; height: 20px; flex: none; vertical-align: middle; stroke: currentColor;
+    fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round }
+  .row { display: flex; align-items: center; gap: 10px }
+  .spread { justify-content: space-between }
+  .sub, small { color: var(--sub); font-size: 13px }
+  header { min-height: 58px }
+  #back, #refresh { min-width: 44px }
+  #back { text-align: left; margin-right: -23px }
+  #refresh { margin-right: -11px; color: var(--sub) }
+  .shield { margin-left: auto; font-size: 12px; color: var(--good); gap: 4px }
+  .shield svg { width: 16px }
+  .sheet { background: var(--surface); border-radius: 14px; padding: 0 16px }
+  .network { padding: 18px 14px; flex-wrap: wrap }
+  .television { color: var(--pink); width: 41px; height: 41px; stroke-width: 2.8 }
+  #country { font-size: 18px; font-weight: 600 }
+  #detect { margin-left: auto; padding: 0 14px; border: 1px solid var(--accent); border-radius: 22px; font-size: 14px; font-weight: 500 }
+  #message { font-size: 13px; padding: 9px 2px 0; color: var(--accent) }
+  #message:empty { display: none }
+  nav { display: flex; border-bottom: 1px solid var(--line); margin: 6px 0 16px }
+  nav button { position: relative; flex: 1; font-size: 16px; min-height: 52px; color: var(--sub) }
+  nav button[aria-pressed=true] { color: var(--accent); font-weight: 600 }
+  nav button[aria-pressed=true]::after {
+    position: absolute; content: ""; height: 3px; width: 32px; left: calc(50% - 16px);
+    bottom: -1px; border-radius: 2px; background: var(--pink);
+  }
+  nav small { margin-left: 5px; font-size: 11px; color: var(--accent) }
+  main { display: grid; align-items: start; gap: 20px }
+  section { min-width: 0 }
+  section > .spread { min-height: 28px; margin: 0 2px 8px }
+  .hint { margin: 8px 3px 0; font-size: 12px; color: var(--sub); overflow-wrap: anywhere }
+  .host { padding: 13px 0 }
+  .host + .host, label + label { border-top: 1px solid var(--line) }
+  .host p { overflow-wrap: anywhere; font-size: 12px; margin-top: 3px }
+  .host b { font-size: 14px; font-weight: 500 }
+  .host strong { font-size: 14px; font-weight: 600; text-align: right }
+  .host em { margin-left: 6px; font-size: 12px; color: var(--accent); font-style: normal }
+  .bar { margin-top: 8px; border-radius: 2px; background: var(--line) }
+  .bar div { height: 4px; background: var(--pink); border-radius: inherit }
+  #empty { padding: 20px 2px }
+  #empty p { margin-top: 5px }
+  #mode { overflow-wrap: anywhere; text-align: right; max-width: 72% }
+  #mode.active { color: var(--accent) }
+  label { min-height: 54px }
+  label span { flex: none }
+  select {
+    font-size: 16px; flex: 1; min-width: 0; text-align: right; text-align-last: right;
+    text-overflow: ellipsis; color: var(--text); appearance: none; -webkit-appearance: none;
+  }
+  label svg { color: var(--sub); width: 15px }
+  .actions { margin-top: 12px }
+  .actions button { padding: 0 12px; font-weight: 500; border-radius: 10px }
+  #apply { flex: 1; color: #fff; background: #c42b64 }
+  #reset { background: var(--surface) }
+  @media (min-width: 700px) {
+    body { padding-inline: max(30px, env(safe-area-inset-left), env(safe-area-inset-right)) }
+    main { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 28px }
+    .network { padding: 22px }
+    nav { margin-bottom: 20px }
+  }
+  @media (max-width: 355px) {
+    .television { display: none }
+    .network { padding: 14px 12px }
+    #detect { padding: 0 10px }
+  }
+</style>
+<script>
+  const dark = matchMedia("(prefers-color-scheme: dark)");
+  const theme = navigator.userAgent.match(/themeId\/(1|2)\b/)?.[1];
+  function applyTheme() {
+    document.documentElement.classList.toggle("dark", theme ? theme === "2" : dark.matches);
+  }
+  applyTheme();
+  dark.addEventListener("change", applyTheme);
+</script>
+</head>
+<body>
+<header class="row">
+  <button id="back" aria-label="返回哔哩万象" hidden><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
+  <h1>播放优化</h1>
+  <span class="row shield" hidden><svg viewBox="0 0 24 24"><path d="m12 2 9 4v5q0 7-9 11-9-4-9-11V6Z M8 12l3 3 5-6"/></svg>已知 PCDN 拦截</span>
+  <button id="refresh" aria-label="刷新状态"><svg viewBox="0 0 24 24"><path d="M20 5v6h-6 M20 11a8 8 0 1 0-2 7"/></svg></button>
+</header>
+<div class="row sheet network">
+  <svg class="television" viewBox="0 0 44 44" aria-hidden="true">
+    <path d="m12 4 7 7m13-7-7 7"/><rect x="3" y="11" width="38" height="28" rx="8"/>
+    <path d="M11 28v-5m6 9V19m6 9v-6m6 4v-7m6 10v-5"/>
+  </svg>
+  <div><p id="country">正在读取状态</p><p id="network" class="sub"></p></div>
+  <button id="detect" disabled>检测线路</button>
+</div>
+<p id="message" role="status"></p>
+<nav aria-label="播放类型">
+  <button id="vod" aria-pressed="true">点播<small hidden>临时</small></button>
+  <button id="live" aria-pressed="false">直播<small hidden>临时</small></button>
+</nav>
+<main hidden>
+  <section>
+    <div class="row spread"><h2>最近清单</h2><small id="blocked"></small></div>
+    <div class="sheet">
+      <div id="empty" hidden><b></b><p class="sub"></p></div>
+      <div id="hosts"></div>
+    </div>
+    <p id="sample" class="hint"></p>
+  </section>
+  <section>
+    <div class="row spread"><h2>临时选线</h2><small id="mode"></small></div>
+    <div class="sheet">
+      <label class="row">
+        <span>优先线路</span><select id="target"></select>
+        <svg viewBox="0 0 20 20"><path d="m4 7 6 6 6-6"/></svg>
+      </label>
+      <label class="row">
+        <span>有效时长</span><select id="minutes"></select>
+        <svg viewBox="0 0 20 20"><path d="m4 7 6 6 6-6"/></svg>
+      </label>
+    </div>
+    <div class="row actions">
+      <button id="reset" hidden>恢复自动</button><button id="apply" disabled>应用临时偏好</button>
+    </div>
+    <p id="explain" class="hint"></p>
+  </section>
+</main>
+<script>
+  const el = id => document.getElementById(id);
+  const target = el("target");
+  const minutes = el("minutes");
+  const clock = time => new Date(time).toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit", hour12: false });
+  let state, timer, busy = false, kind = "vod";
+
+  function element(tag, text, className) {
+    const node = document.createElement(tag);
+    if (text) node.textContent = text;
+    if (className) node.className = className;
+    return node;
+  }
+
+  function renderHosts(data) {
+    el("hosts").replaceChildren();
+    el("blocked").textContent = data.seenAt ? clock(data.seenAt) + " · 过滤 " + data.blocked + " 条 PCDN" : "";
+    el("empty").hidden = data.hosts.length > 0;
+    const live = kind === "live";
+    if (!data.hosts.length) {
+      el("empty").firstElementChild.textContent = data.seenAt ? "清单中没有可选的 CDN" : live ? "还没有直播记录" : "还没有点播记录";
+      el("empty").lastElementChild.textContent = (live ? "进入直播间" : "播放视频") + "后回来刷新，或先选一个优先地区。";
+      el("sample").textContent = "";
+      return;
+    }
+    const peak = Math.max(0, ...data.hosts.map(row => row.speed || 0));
+    for (const { host, region, speed, ts, fmp4 } of data.hosts) {
+      const row = element("div", "", "host");
+      const line = element("div", "", "row spread");
+      const label = element("b", state.regions[region] || "其他");
+      if (host === data.primary) label.append(element("em", "清单首选"));
+      else if (host === data.override?.target) label.append(element("em", "临时优先"));
+      let result = speed > 0 ? speed.toFixed(1) + " Mbps" : speed === -1 ? "未通过" : "未测速";
+      if (live) {
+        result = [["fMP4", fmp4], ["TS", ts]].filter(([, n]) => n)
+          .map(([format, n]) => format + (n > 0 ? " 可用" : " 失败")).join(" / ") || "未检测";
+      }
+      line.append(label, element("strong", result, speed > 0 || fmp4 > 0 || ts > 0 ? "" : "sub"));
+      row.append(line, element("p", host, "sub"));
+      if (speed > 0) {
+        const bar = element("div", "", "bar");
+        const fill = element("div");
+        fill.style.width = 100 * speed / peak + "%";
+        bar.append(fill);
+        row.append(bar);
+      }
+      el("hosts").append(row);
+    }
+    const note = live ? "仅检查 HLS 播放列表是否可用。" : "测速仅比较同一视频的主备地址。";
+    const status = !state.wifi ? "非 Wi-Fi 下暂停测速。" : !data.canProbe ? "暂无可重测的主备地址。" : "";
+    const last = data.checkedAt ? clock(data.checkedAt) + (data.failed ? " 检测未通过。" : " 检测 · ") : "";
+    el("sample").textContent = last + status + note;
+  }
+
+  function renderSelection(data, keepDraft) {
+    const selected = keepDraft && target.value;
+    const duration = keepDraft && Number(minutes.value);
+    const { override } = data;
+    const mode = el("mode");
+    mode.classList.toggle("active", !!override);
+    mode.textContent = override ? (state.regions[override.target] || "指定 CDN") + " · " + clock(override.until) + " 恢复自动" : "自动";
+    el("reset").hidden = !override;
+    target.replaceChildren(new Option("选择地区或 CDN", ""));
+    const regions = element("optgroup");
+    regions.label = "优先地区";
+    for (const [id, label] of Object.entries(state.regions)) regions.append(new Option(label, id));
+    target.append(regions);
+    if (data.hosts.length) {
+      const nodes = element("optgroup");
+      nodes.label = "最近清单里的 CDN";
+      for (const { host } of data.hosts) nodes.append(new Option(host, host));
+      target.append(nodes);
+    }
+    target.value = selected || override?.target || "";
+    if (target.selectedIndex < 0) target.selectedIndex = 0;
+    minutes.replaceChildren(...state.durations.map(n => new Option(n < 60 ? n + " 分钟" : n / 60 + " 小时", n)));
+    minutes.value = duration || override?.minutes || 30;
+    const next = kind === "vod" ? "下次打开视频时生效。" : "下次进入直播间时生效。";
+    const missing = override && !state.regions[override.target] && !data.hosts.some(row => row.host === override.target);
+    const hint = missing ? "仍优先 " + override.target + "，清单中没有时自动回退。" : next + "线路不可用时自动回退。";
+    el("explain").textContent = hint + "到期或切网后恢复自动。";
+    updateAction();
+  }
+
+  function updateAction() {
+    el("apply").disabled = !target.value;
+    el("apply").textContent = target.value === state[kind].override?.target ? "重新计时" : "应用临时偏好";
+  }
+
+  function render(keepDraft) {
+    for (const key of ["vod", "live"]) {
+      el(key).setAttribute("aria-pressed", key === kind);
+      el(key).querySelector("small").hidden = !state?.[key].override;
+    }
+    if (!state) return;
+    let region = state.country;
+    if (region && Intl.DisplayNames) {
+      region = new Intl.DisplayNames(["zh-CN"], { type: "region" }).of(region);
+    }
+    el("country").textContent = region ? region + "出口" : "出口待检测";
+    const auto = state.country === "CN" ? "默认中国大陆优先" : state.country ? "默认海外优先" : "保留原始顺序";
+    el("network").textContent = (state.wifi ? "Wi-Fi" : "非 Wi-Fi") + " · " + auto;
+    el("detect").textContent = state.running ? "检测中…" : state.vod.canProbe || state.live.canProbe ? "检测线路" : "检测出口";
+    el("detect").disabled = state.running;
+    document.querySelector(".shield").hidden = false;
+    document.querySelector("main").hidden = false;
+    renderHosts(state[kind]);
+    renderSelection(state[kind], keepDraft);
+  }
+
+  async function update(command) {
+    if (busy) return;
+    clearTimeout(timer);
+    busy = true;
+    const buttons = ["refresh", "detect", "apply", "reset", "target", "minutes"];
+    for (const id of buttons) el(id).disabled = true;
+    el("message").textContent = "";
+    if (command?.action === "probe") el("detect").textContent = "检测中…";
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 25000);
+    try {
+      const response = await fetch("/settings/selfsurge-playback/api", {
+        method: command ? "POST" : "GET", credentials: "omit", cache: "no-store", redirect: "error",
+        headers: { "X-SelfSurge-Playback": "1", "Content-Type": "application/json" },
+        body: JSON.stringify(command), signal: controller.signal,
+      });
+      const data = await response.json();
+      if (data.state) state = data.state;
+      else if (response.ok || !data.message) throw Error();
+      el("message").textContent = data.message || "";
+      if (!state) throw Error();
+      const next = Math.min(state.running ? 1500 : 60000,
+        ...[state.vod, state.live].filter(x => x.override).map(x => x.override.until - Date.now() + 100));
+      timer = setTimeout(() => { if (!document.hidden) update(); }, Math.max(next, 1000));
+    } catch {
+      state = null;
+      document.querySelector("main").hidden = true;
+      document.querySelector(".shield").hidden = true;
+      el("country").textContent = "无法连接本机面板";
+      el("network").textContent = "";
+      el("detect").textContent = "检测线路";
+      el("message").textContent = "请确认 Surge 已开启模块、脚本、重写和 HTTPS 解密，再点右上角刷新。";
+    } finally {
+      clearTimeout(timeout);
+      busy = false;
+      for (const id of buttons) el(id).disabled = !state && id !== "refresh";
+      render(command?.action !== "override");
+    }
+  }
+
+  for (const key of ["vod", "live"]) {
+    el(key).onclick = () => {
+      if (busy || key === kind) return;
+      kind = key;
+      el("message").textContent = "";
+      render(false);
+    };
+  }
+  if (new URLSearchParams(location.search).get("from") === "biliverse") {
+    el("back").hidden = false;
+    el("back").onclick = () => history.length > 1 ? history.back() : location.replace("/settings/");
+  }
+  target.onchange = updateAction;
+  el("apply").onclick = () => update({ action: "override", kind, target: target.value, minutes: Number(minutes.value) });
+  el("reset").onclick = () => update({ action: "override", kind, target: "auto" });
+  el("refresh").onclick = () => update();
+  el("detect").onclick = () => update({ action: "probe" });
+  window.addEventListener("pageshow", () => update());
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) update(); });
+</script>
+</body>
+</html>
