@@ -813,6 +813,9 @@ async function runProbe(state, manualKind) {
     hosts: kind === "vod" ? groups?.flatMap(group => group.hosts) : undefined };
   metrics.job = job;
   if (!write("metrics", metrics)) return "无法保存检测状态";
+  const timeout = 3;
+  const requestWindow = timeout * 1000 + 200;
+  const concurrency = net.onWifi ? (manual ? 5 : 3) : 2;
   const deadline = now + 18500;
   let validUntil = deadline;
   const rows = {};
@@ -820,7 +823,7 @@ async function runProbe(state, manualKind) {
   let cursor;
 
   function active() {
-    if (Date.now() + 3200 > validUntil || network().id !== net.id) return false;
+    if (Date.now() + requestWindow > validUntil || network().id !== net.id) return false;
     const latest = read("preferences");
     return latest?.epoch === prefs.epoch && (net.onWifi || (net.onCell && latest.cellularAuto === true)) &&
       read("metrics")?.job?.id === job.id;
@@ -832,12 +835,26 @@ async function runProbe(state, manualKind) {
     rows[item.route] = { score, at, until: at + ttl * MINUTE, ...detail };
   }
 
+  // A slow mirror holds one slot only. Recheck network, consent and time
+  // before admitting each new transfer, including a replacement for a failure.
+  async function runConcurrent(items, probe) {
+    let next = 0;
+    async function worker() {
+      while (next < items.length) {
+        if (!active()) { partial = true; return; }
+        const index = next++;
+        await probe(items[index], index);
+      }
+    }
+    await Promise.all(Array.from({ length: Math.min(concurrency, items.length) }, worker));
+  }
+
   // Never send cookies or follow redirects with signed media URLs.
   function get(url, headers = {}, binary = false) {
     return new Promise(resolve => {
       const start = Date.now();
       $httpClient.get({
-        url, headers, timeout: 3, "auto-cookie": false, "auto-redirect": false, "binary-mode": binary,
+        url, headers, timeout, "auto-cookie": false, "auto-redirect": false, "binary-mode": binary,
       }, (error, res, body) => {
         if (error || !res) {
           // Transport errors may contain signed URLs. Persist only a category.
@@ -908,39 +925,40 @@ async function runProbe(state, manualKind) {
     // can finish within the same request and total time limits.
     const small = (manual && !pool ? 128 : 64) * 1024;
     const maxSize = (manual ? (pool ? 512 : 1024) : 256) * 1024;
-    const screened = [];
     let reference, content;
-    for (let i = 0; i < candidates.length; i += 2) {
-      if (candidates[i].extra && (!reference || (manual && !content))) {
-        for (const item of candidates.slice(i)) result(item, -1, { error: "原生对照失败" });
-        return;
-      }
-      if (!active()) { partial = true; return; }
-      const batch = candidates.slice(i, i + 2);
-      const results = await Promise.all(batch.map(item => range(item, 0, small)));
+
+    function matches(item, row, sample) {
+      if (row.error) result(item, -1, row);
+      else if (!sample && item.extra) result(item, -1, { error: "原生对照失败" });
+      else if ((reference && row.total !== reference.total) || (sample && !sameBytes(sample.bytes, row.bytes))) {
+        result(item, -1, { error: "内容不符" });
+      } else return true;
+      return false;
+    }
+
+    // Process the initial results in native order even if an extra mirror
+    // finishes first. Only native responses can establish either reference.
+    const controls = manual ? candidates.filter(item => !item.extra) : candidates;
+    const batchSize = manual ? concurrency : candidates.length;
+    for (let i = 0; i < controls.length; i += batchSize) {
+      const batch = controls.slice(i, i + batchSize);
+      const results = [];
+      await runConcurrent(batch, async (item, index) => {
+        results[index] = await range(item, 0, small);
+      });
+      if (results.length < batch.length) return;
+      const screened = [];
       for (const [j, row] of results.entries()) {
-        if (row.error) {
-          result(batch[j], -1, row);
-          continue;
-        }
-        // Only a native response can establish the reference. Two extra
-        // mirrors agreeing with each other do not validate either one.
-        if (!reference && row.item.extra) {
-          result(row.item, -1, { error: "原生对照失败" });
-          continue;
-        }
-        if (!reference) reference = row;
-        else if (row.total !== reference.total || !sameBytes(reference.bytes, row.bytes)) {
-          result(row.item, -1, { error: "内容不符" });
-          continue;
-        }
-        screened.push({ item: row.item, mbps: row.mbps });
-        if (manual || !(row.item.score > 0)) result(row.item, 0, { screened: true });
+        const item = batch[j];
+        if (!matches(item, row, reference)) continue;
+        reference ||= row;
+        screened.push({ item, mbps: row.mbps });
+        if (manual || !(item.score > 0)) result(item, 0, { screened: true });
       }
-      // Automatic probes compare the incumbent with the fastest challenger.
-      // Manual probes finish each pair before starting another, so a slow
-      // mirror cannot consume the time needed to measure the native control.
-      if (!screened.length || (!manual && i + 2 < candidates.length)) continue;
+      if (!screened.length) {
+        if (!manual) return;
+        continue;
+      }
       const large = Math.min(maxSize, reference.total - small);
       if (large < small) {
         for (const item of candidates) result(item, 0, { error: "样本过短" });
@@ -948,22 +966,33 @@ async function runProbe(state, manualKind) {
       }
       if (!active()) { partial = true; return; }
       const [first, ...others] = screened;
-      const finalists = [first, ...others.sort((a, b) => b.mbps - a.mbps).slice(0, 1)];
+      const finalists = manual ? screened : [first, ...others.sort((a, b) => b.mbps - a.mbps).slice(0, 1)];
       const timed = await Promise.all(finalists.map(row => range(row.item, small, large)));
       for (const [j, row] of timed.entries()) {
         const { item } = finalists[j];
-        if (!content && item.extra) {
-          result(item, -1, { error: "原生对照失败" });
-          continue;
-        }
-        if (row.error || row.total !== reference.total || (content && !sameBytes(content, row.bytes))) {
-          result(item, -1, { error: row.error || "内容不符" });
-          continue;
-        }
-        content ||= row.bytes;
+        if (!matches(item, row, content)) continue;
+        content ||= row;
         result(item, row.mbps);
       }
-      screened.length = 0;
+      if (!manual) return;
+      if (!content) continue;
+
+      // With both native ranges available, each remaining CDN can progress
+      // from screening to timing without waiting for any other CDN.
+      await runConcurrent(candidates.slice(i + batch.length), async item => {
+        if (!matches(item, await range(item, 0, small), reference)) return;
+        if (!active()) {
+          partial = true;
+          result(item, 0, { screened: true });
+          return;
+        }
+        const row = await range(item, small, large);
+        if (matches(item, row, content)) result(item, row.mbps);
+      });
+      return;
+    }
+    for (const item of candidates) {
+      if (item.extra) result(item, -1, { error: "原生对照失败" });
     }
   }
 
@@ -1077,7 +1106,7 @@ async function runProbe(state, manualKind) {
     let remaining = 12;
     for (const group of groups) {
       validUntil = Math.min(group.until, deadline);
-      if (group.until <= Date.now() + 3200) { partial = true; continue; }
+      if (group.until <= Date.now() + requestWindow) { partial = true; continue; }
       if (!active()) { partial = true; break; }
       let candidates = candidatesFor(group);
       if (kind === "vod") {
@@ -1099,11 +1128,7 @@ async function runProbe(state, manualKind) {
         }
         await measureVod(candidates);
       } else {
-        candidates = candidates.filter(item => !rows[item.route]);
-        for (let i = 0; i < candidates.length; i += 2) {
-          if (!active()) { partial = true; break; }
-          await Promise.all(candidates.slice(i, i + 2).map(checkLive));
-        }
+        await runConcurrent(candidates.filter(item => !rows[item.route]), checkLive);
       }
     }
     if (network().id !== net.id) return "网络已切换，请重新检测";
