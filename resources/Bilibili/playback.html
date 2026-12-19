@@ -205,13 +205,21 @@
     const direct = {
       cached: "已命中测速缓存，直接请求 CDN",
       idle: "本次没有新的测速任务，直接请求 CDN",
-      unsupported: "没有可安全切换的同档备用地址",
+      measured: "测速已更新，下次打开视频时选线",
+      single: "这份清单没有提供同档备用线路",
+      path: "同档线路的文件路径不同，保留原始地址",
+      invalid: "地址格式或有效期不符合切线条件",
+      avoided: "临时偏好已排除备用线路",
+      unsupported: "这份清单未启用切线，请重新打开视频",
       storage: "本地入口保存失败，已保留原始地址",
     };
     let status = "等待下一份点播清单";
     let detail = "";
     if (!state.mayProbe) status = "当前网络暂停自动切线";
-    else if (data.routeMode === "mapped") {
+    else if (data.noBackup) {
+      status = "通过检测的同档线路不足两条";
+      detail = state.running ? "正在重新测速。" : "可点「完整测速」重试。两分钟后播放新视频时可自动重测。";
+    } else if (data.routeMode === "mapped") {
       if (!last) status = "已生成切线入口，尚未收到请求";
       else if (!last.sameManifest) status = "最近的入口请求来自其他清单";
       else {
@@ -235,10 +243,14 @@
     el("blocked").textContent = data.seenAt ? clock(data.seenAt) + " · 过滤 " + data.blocked + " 条 PCDN" : "";
     el("empty").hidden = data.hosts.length > 0;
     const live = kind === "live";
+    const video = data.video;
+    const summary = video ? video.tracks + " 组视频流，同组最多 " + video.maxUrls + " 条地址。按域名合并显示。" +
+      (video.unknown ? "未识别 " + video.unknown + " 条。" : "") +
+      (video.expired ? "已过期 " + video.expired + " 条。" : "") : "";
     if (!data.hosts.length) {
       el("empty").firstElementChild.textContent = data.seenAt ? "清单中没有可选的 CDN" : live ? "还没有直播记录" : "还没有点播记录";
       el("empty").lastElementChild.textContent = (live ? "进入直播间" : "播放视频") + "后回来刷新，或先选一个优先地区。";
-      el("sample").textContent = "";
+      el("sample").textContent = summary;
       return;
     }
     const peak = Math.max(0, ...data.hosts.map(row => row.speed || 0));
@@ -250,7 +262,7 @@
       if (host === data.primary) label.append(element("em", "清单首选"));
       else if (host === data.override?.target) label.append(element("em", data.override.avoid ? "暂避" : "临时优先"));
       if (host === data.recommended) label.append(element("em", "测速推荐", "recommended"));
-      let result = speed > 0 ? speed.toFixed(1) + " Mbps" : speed === -1 ? "未通过" : "未测速";
+      let result = speed > 0 ? speed.toFixed(1) + " Mbps" : route.error || (speed === -1 ? "未通过" : "未测速");
       if (live) {
         result = ["fmp4", "ts"].filter(key => route[key]).map(key => {
           const format = key === "ts" ? "TS" : "fMP4";
@@ -272,7 +284,7 @@
       el("hosts").append(row);
     }
     const note = live ? "耗时为播放列表请求时间。完整测速会抽测同源分片。直播在重新获取清单时选线。" :
-      (data.reason ? "本次清单" + data.reason + "。" : "") + "切换清晰度时复用各线路的测速结果。";
+      (data.reason ? "本次清单" + data.reason + "。" : "") + (summary || "切换清晰度时复用各线路的测速结果。");
     const status = !(state.mayProbe ?? state.wifi) ? "当前网络暂停测速。" : !data.canProbe ? "暂无可重测的清单。" : "";
     const last = data.checkedAt ? clock(data.checkedAt) + (data.failed ? " 检测未通过。" : " 检测 · ") : "";
     el("sample").textContent = last + status + note;
