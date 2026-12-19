@@ -1,5 +1,5 @@
 #!name=哔哩哔哩播放优化
-#!desc=拦截已知 PCDN，按出口地区选择点播和直播线路。B 站「我的」可打开「播放优化」测速和临时选线，使用 Enhanced 时从「Biliverse 哔哩万象」进入。请停用 Redirect，将本模块放在 Enhanced 和去广告模块下方。需 Surge iOS 5.14+、重写、脚本和 HTTP/2 解密。
+#!desc=拦截已知 PCDN，仅在播放或使用 B 站「播放优化」时运行脚本。可在「我的」中测速、临时选线或开启蜂窝网络自动测速，使用 Enhanced 时从「Biliverse 哔哩万象」进入。请停用 Redirect，将本模块放在 Enhanced 和去广告模块下方。需 Surge iOS 5.14+、重写、脚本和 HTTP/2 解密。
 #!category=视频
 #!author=SelfSurge
 #!system=ios
@@ -43,12 +43,6 @@ SelfSurge-Bili-Settings = type=http-request,pattern=^https://app\.bilibili\.com/
 SelfSurge-Bili-Player = type=http-response,pattern=^https?://(?:grpc|app)\.bili(?:bili\.com|api\.net)/bilibili\.(?:app\.playerunite\.v1\.Player/PlayViewUnite|app\.playurl\.v1\.PlayURL/PlayView|pgc\.gateway\.player\.v2\.PlayURL/PlayView)$,requires-body=true,binary-body-mode=true,max-size=524288,engine=webview,argument="{{{removePlayerAds}}}",script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/Bilibili/playback.js
 SelfSurge-Bili-VOD = type=http-response,pattern=^https?://api\.bili(?:bili\.com|api\.net)/(?:x/player/(?:wbi/)?playurl|pgc/player/(?:api|web)/(?:v2/)?playurl(?:/html5)?)(?:\?|$),requires-body=true,max-size=524288,engine=webview,script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/Bilibili/playback.js
 SelfSurge-Bili-Live = type=http-response,pattern=^https?://api\.live\.bilibili\.com/xlive/(?:app|web)-room/v2/index/getRoomPlayInfo(?:\?|$),requires-body=true,max-size=524288,engine=webview,script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/Bilibili/playback.js
-SelfSurge-Bili-Probe = type=cron,cronexp="*/6 * * * *",wake-system=false,timeout=22,engine=webview,script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/Bilibili/playback.js
-SelfSurge-Bili-Network = type=event,event-name=network-changed,engine=jsc,script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/Bilibili/playback.js
-SelfSurge-Bili-Panel = type=generic,timeout=22,engine=webview,script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/Bilibili/playback.js
-
-[Panel]
-SelfSurge-Bili = title="哔哩哔哩播放优化",content="播放后点击检测线路",script-name=SelfSurge-Bili-Panel,update-interval=60
 
 [MITM]
 hostname = %APPEND% grpc.biliapi.net, grpc.bilibili.com, app.bilibili.com, app.biliapi.net, api.bilibili.com, api.biliapi.net, api.live.bilibili.com
