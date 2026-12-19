@@ -1985,9 +1985,9 @@
       "url": "https://kelee.one/Resource/JavaScript/Node_detection_tool/NodeUnlockDetection.js"
     },
     "scripts/adapted/Rewrite-Parser.js": {
-      "sha256": "6495c5203e21ca57623b516f4f69bc6cb4cd96f323734afd5da6d294b9610780",
+      "sha256": "da9a86b5cd6de437fc9ad3f0c9c8e63de9d7cbb17699cf869bd1c782f01731b1",
       "transformation": "script-hub-arguments",
-      "upstream_sha256": "bf7a27284a64a62c595ac6d54b55d38a152cb95832839d71de5d1942c590ee9d",
+      "upstream_sha256": "11c62b5b34016325bc794b5b7a106f92ceead0cc448c29165a03461546deb21d",
       "url": "https://raw.githubusercontent.com/Script-Hub-Org/Script-Hub/main/Rewrite-Parser.js"
     },
     "scripts/adapted/a2c92c9925998d99.js": {
@@ -2149,7 +2149,7 @@
       "url": "https://raw.githubusercontent.com/ddgksf2013/Scripts/refs/heads/master/shunfeng_json.js"
     },
     "scripts/upstream/504806e4bf45ae11.js": {
-      "sha256": "283d432e6e69d70491049d5db792bdb63355cd840aea4175ca34a1eca023b4e4",
+      "sha256": "ba46b18d66cd2f35baf42e0abac4f0f79e4a8855d9c397bd1b3d824efe37ae6f",
       "url": "https://github.com/sub-store-org/Sub-Store/releases/latest/download/cron-sync-artifacts.min.js"
     },
     "scripts/upstream/5123ae634fe0813c.js": {
@@ -2213,7 +2213,7 @@
       "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Scripts/X/X_ads.js"
     },
     "scripts/upstream/7ded59db32c0c77c.js": {
-      "sha256": "0077b31ea84355fd0d99bac734c4e6d2deebc405b9651ce5366df281159335ec",
+      "sha256": "ca3ce01152f24ce0ca976e51f0d2ebb3ea4bc47f426d9b6eba0d09f2099d9eee",
       "url": "https://github.com/sub-store-org/Sub-Store/releases/latest/download/sub-store-0.min.js"
     },
     "scripts/upstream/884e36ed7bfefa03.js": {
@@ -2241,7 +2241,7 @@
       "url": "https://raw.githubusercontent.com/ddgksf2013/Scripts/refs/heads/master/caixinads.js"
     },
     "scripts/upstream/966e5950297fd9c8.js": {
-      "sha256": "35b1c075ee820862eeb471c969a688bf426312630bcbd06f05df257d0fcdf4b3",
+      "sha256": "1b388eef98c86269e03fda5d39b122f4dd8f718141ff566e93389619be0f2292",
       "url": "https://github.com/sub-store-org/Sub-Store/releases/latest/download/sub-store-1.min.js"
     },
     "scripts/upstream/9894f7225d37af86.js": {
@@ -2321,7 +2321,7 @@
       "url": "https://raw.githubusercontent.com/VirgilClyne/Cloudflare/main/js/1.1.1.1.request.js"
     },
     "scripts/upstream/d1171e6520deae64.js": {
-      "sha256": "bf7a27284a64a62c595ac6d54b55d38a152cb95832839d71de5d1942c590ee9d",
+      "sha256": "11c62b5b34016325bc794b5b7a106f92ceead0cc448c29165a03461546deb21d",
       "url": "https://raw.githubusercontent.com/Script-Hub-Org/Script-Hub/main/Rewrite-Parser.js"
     },
     "scripts/upstream/d33dfbad90e630f2.js": {
