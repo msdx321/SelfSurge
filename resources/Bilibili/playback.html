@@ -49,15 +49,16 @@
   .television { color: var(--pink); width: 41px; height: 41px; stroke-width: 2.8 }
   #country { font-size: 18px; font-weight: 600 }
   #detect { margin-left: auto; padding: 0 14px; border: 1px solid var(--accent); border-radius: 22px; font-size: 14px; font-weight: 500 }
-  .cellular { padding: 12px 0; border-top: 1px solid var(--line); cursor: pointer }
-  .cellular .sub { margin-top: 3px; font-size: 12px }
-  #cellular {
+  .option { padding: 12px 0; border-top: 1px solid var(--line); cursor: pointer }
+  .option .sub { margin-top: 3px; font-size: 12px }
+  .option small { margin-left: 6px; color: var(--accent) }
+  .option input {
     appearance: none; -webkit-appearance: none; flex: none; width: 48px; height: 28px;
     margin: 0; padding: 3px; background: #858b92; border-radius: 16px; cursor: pointer;
   }
-  #cellular::before { content: ""; display: block; width: 22px; height: 22px; border-radius: 50%; background: white }
-  #cellular:checked { background: var(--accent) }
-  #cellular:checked::before { transform: translateX(20px) }
+  .option input::before { content: ""; display: block; width: 22px; height: 22px; border-radius: 50%; background: white }
+  .option input:checked { background: var(--accent) }
+  .option input:checked::before { transform: translateX(20px) }
   #message { font-size: 13px; padding: 9px 2px 0; color: var(--accent) }
   #message:empty { display: none }
   nav { display: flex; border-bottom: 1px solid var(--line); margin: 6px 0 16px }
@@ -73,12 +74,14 @@
   section > .spread { min-height: 28px; margin: 0 2px 8px }
   .hint { margin: 8px 3px 0; font-size: 12px; color: var(--sub); overflow-wrap: anywhere }
   .host { padding: 13px 0 }
-  .host + .host, label + label { border-top: 1px solid var(--line) }
+  .host + .host, label + label, #routing:not([hidden]) ~ #hosts:not(:empty) { border-top: 1px solid var(--line) }
   .host p { overflow-wrap: anywhere; font-size: 12px; margin-top: 3px }
   .host b { font-size: 14px; font-weight: 500 }
   .host strong { font-size: 14px; font-weight: 600; text-align: right; white-space: pre-line }
   .host .live { font-size: 12px; line-height: 1.65 }
   .host em { margin-left: 6px; font-size: 12px; color: var(--accent); font-style: normal }
+  .host em.recommended { color: var(--good) }
+  #routing b { font-weight: 600 }
   .bar { margin-top: 8px; border-radius: 2px; background: var(--line) }
   .bar div { height: 4px; background: var(--pink); border-radius: inherit }
   #empty { padding: 20px 2px }
@@ -134,9 +137,13 @@
     <div><p id="country">正在读取状态</p><p id="network" class="sub"></p></div>
     <button id="detect" disabled>检测线路</button>
   </div>
-  <label class="row spread cellular" hidden>
+  <label class="row spread option" hidden>
     <div>蜂窝网络测速<p class="sub" id="cellularNote">允许自动和手动测速使用移动数据。</p></div>
     <input id="cellular" type="checkbox" role="switch" aria-label="蜂窝网络测速" aria-describedby="cellularNote" disabled>
+  </label>
+  <label class="row spread option" hidden>
+    <div>播放中自动切线<small>点播实验</small><p class="sub" id="dynamicNote"></p></div>
+    <input id="dynamic" type="checkbox" role="switch" aria-label="播放中自动切线" aria-describedby="dynamicNote" disabled>
   </label>
 </div>
 <p id="message" role="status"></p>
@@ -148,6 +155,11 @@
   <section>
     <div class="row spread"><h2>最近清单</h2><small id="blocked"></small></div>
     <div class="sheet">
+      <div id="routing" class="host" hidden>
+        <b id="routeStatus"></b>
+        <p id="routeDetail" class="sub"></p>
+        <p id="lastRedirect" class="sub"></p>
+      </div>
       <div id="empty" hidden><b></b><p class="sub"></p></div>
       <div id="hosts"></div>
     </div>
@@ -185,7 +197,40 @@
     return node;
   }
 
+  function renderRouting(data) {
+    const visible = kind === "vod" && state.dynamic && (data.seenAt || data.redirect);
+    el("routing").hidden = !visible;
+    if (!visible) return;
+    const last = data.redirect;
+    const direct = {
+      cached: "已命中测速缓存，直接请求 CDN",
+      idle: "本次没有新的测速任务，直接请求 CDN",
+      unsupported: "没有可安全切换的同档备用地址",
+      storage: "本地入口保存失败，已保留原始地址",
+    };
+    let status = "等待下一份点播清单";
+    let detail = "";
+    if (!state.mayProbe) status = "当前网络暂停自动切线";
+    else if (data.routeMode === "mapped") {
+      if (!last) status = "已生成切线入口，尚未收到请求";
+      else if (!last.sameManifest) status = "最近的入口请求来自其他清单";
+      else {
+        status = last.changedAt ? "已发出换线重定向" : !last.again ? "等待播放器再次请求" :
+          last.different ? "已收到不同 Range 请求" : "播放器已再次请求入口";
+        detail = !last.range ? "尚未观察到 Range 请求。" : !last.different ? "尚未观察到新的字节范围。" :
+          last.changedAt ? "已收到不同 Range 请求。播放器是否采用新线路取决于客户端。" :
+          "新线路至少快 30% 才会自动切换，切换后保持 60 秒。";
+      }
+    } else if (direct[data.routeMode]) status = direct[data.routeMode];
+    el("routeStatus").textContent = status;
+    el("routeDetail").textContent = detail;
+    const evidence = last?.different ? "收到不同 Range" : last?.again ? "收到重复请求" : "仅收到一次请求";
+    el("lastRedirect").textContent = last ? "最近重定向 · " + clock(last.at) + " · " + last.host +
+      (last.sameManifest ? "" : "（其他清单，" + evidence + "）") : "";
+  }
+
   function renderHosts(data) {
+    renderRouting(data);
     el("hosts").replaceChildren();
     el("blocked").textContent = data.seenAt ? clock(data.seenAt) + " · 过滤 " + data.blocked + " 条 PCDN" : "";
     el("empty").hidden = data.hosts.length > 0;
@@ -204,6 +249,7 @@
       const label = element("b", state.regions[region] || "其他");
       if (host === data.primary) label.append(element("em", "清单首选"));
       else if (host === data.override?.target) label.append(element("em", data.override.avoid ? "暂避" : "临时优先"));
+      if (host === data.recommended) label.append(element("em", "测速推荐", "recommended"));
       let result = speed > 0 ? speed.toFixed(1) + " Mbps" : speed === -1 ? "未通过" : "未测速";
       if (live) {
         result = ["fmp4", "ts"].filter(key => route[key]).map(key => {
@@ -225,7 +271,7 @@
       }
       el("hosts").append(row);
     }
-    const note = live ? "耗时为播放列表请求时间。完整测速会抽测可用的同源分片。" :
+    const note = live ? "耗时为播放列表请求时间。完整测速会抽测同源分片。直播在重新获取清单时选线。" :
       (data.reason ? "本次清单" + data.reason + "。" : "") + "切换清晰度时复用各线路的测速结果。";
     const status = !(state.mayProbe ?? state.wifi) ? "当前网络暂停测速。" : !data.canProbe ? "暂无可重测的清单。" : "";
     const last = data.checkedAt ? clock(data.checkedAt) + (data.failed ? " 检测未通过。" : " 检测 · ") : "";
@@ -266,7 +312,8 @@
     if (target.selectedIndex < 0) target.selectedIndex = 0;
     minutes.replaceChildren(...state.durations.map(n => new Option(n < 60 ? n + " 分钟" : n / 60 + " 小时", n)));
     minutes.value = duration || override?.minutes || 30;
-    const next = kind === "vod" ? "下次打开视频时生效。" : "下次进入直播间时生效。";
+    const next = kind === "live" ? "下次进入直播间时生效。" : data.routeMode === "mapped" ?
+      "再次请求切线入口时尝试应用，否则下次打开视频生效。" : "下次打开视频时生效。";
     const missing = override && !state.regions[override.target] && !data.hosts.some(row => row.host === override.target);
     const hint = override?.avoid ? "暂避 " + override.target + "，仅在没有其他可用线路时回退。" :
       missing ? "仍优先 " + override.target + "，清单中没有时自动回退。" : next + "线路不可用时自动回退。";
@@ -295,8 +342,14 @@
       state.country === "CN" ? "中国大陆优先" : state.country === "HK" ? "香港优先" :
       state.country ? "海外优先" : "保留原始顺序";
     el("network").textContent = (state.wifi ? "Wi-Fi" : state.cellular ? "蜂窝网络" : "其他网络") + " · " + mode;
-    document.querySelector(".cellular").hidden = !("cellularAuto" in state);
+    el("cellular").parentElement.hidden = !("cellularAuto" in state);
     el("cellular").checked = state.cellularAuto === true;
+    el("dynamic").parentElement.hidden = false;
+    el("dynamic").disabled = !state.switchAvailable || !!request;
+    el("dynamic").checked = !!state.dynamic;
+    el("dynamicNote").textContent = !state.switchAvailable ? "请更新播放优化模块和外部资源。" :
+      state.dynamic && state.cellular && !state.cellularAuto ? "蜂窝网络下已暂停。开启蜂窝网络测速后可用。" :
+      "仅在点播需要测速时启用。播放器再次请求时尝试换线，已建立的连接不受影响。";
     el("detect").textContent = state[kind].canProbe ? "完整测速" : "检测出口";
     if (state.running && !el("message").textContent) el("message").textContent = "正在检测，稍后可刷新查看结果。";
     document.querySelector(".shield").hidden = false;
@@ -319,7 +372,7 @@
   async function update(command) {
     if (document.hidden || request) return;
     clearTimeout(expiry);
-    const buttons = ["refresh", "detect", "apply", "reset", "target", "minutes", "cellular"];
+    const buttons = ["refresh", "detect", "apply", "reset", "target", "minutes", "cellular", "dynamic"];
     for (const id of buttons) el(id).disabled = true;
     el("message").textContent = "";
     if (command?.action === "probe") el("detect").textContent = "检测中…";
@@ -343,7 +396,7 @@
       state = null;
       document.querySelector("main").hidden = true;
       document.querySelector(".shield").hidden = true;
-      document.querySelector(".cellular").hidden = true;
+      for (const option of document.querySelectorAll(".option")) option.hidden = true;
       el("country").textContent = "无法连接本机面板";
       el("network").textContent = "";
       el("detect").textContent = "检测线路";
@@ -371,7 +424,9 @@
     el("back").onclick = () => history.length > 1 ? history.back() : location.replace("/settings/");
   }
   target.onchange = updateAction;
-  el("cellular").onchange = () => update({ action: "cellular", enabled: el("cellular").checked });
+  for (const action of ["cellular", "dynamic"]) {
+    el(action).onchange = () => update({ action, enabled: el(action).checked });
+  }
   el("apply").onclick = () => update({
     action: "override", kind, target: target.value.replace(/^avoid:/, ""),
     avoid: target.value.startsWith("avoid:"), minutes: Number(minutes.value),

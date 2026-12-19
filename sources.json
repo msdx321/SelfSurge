@@ -1425,7 +1425,7 @@
       "url": "https://biliverse.github.io/settings/home.json"
     },
     "resources/Bilibili/playback.html": {
-      "sha256": "9a55b6cac432a1beb547b24a415a66f288bd5caf3dfb4ee452f91b269262fe18",
+      "sha256": "784297b98f131646bf7290c91955e4e6dd3fb1e96caffa875f623c30aafdcb38",
       "url": "https://raw.githubusercontent.com/msdx321/SelfSurge/main/resources/Bilibili/playback.html"
     },
     "resources/JQLang/Amap/search_poi_detail.jq": {
@@ -1519,7 +1519,7 @@
       "url": "https://kelee.one/Resource/JavaScript/Bilibili/Bilibili_proto_response_kokoryh.js"
     },
     "scripts/Bilibili/playback.js": {
-      "sha256": "923e69394a1d09d4f29ebe3f85013595bf38d5e11d0f63902b8cc803b9b1ac74",
+      "sha256": "99fbcaaabf5ee201306602e2d2a99fe4431140b9b5161c6a59f143794f9130d2",
       "url": "https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/Bilibili/playback.js"
     },
     "scripts/Bixin/common_tab.js": {
@@ -3452,7 +3452,7 @@
       "coverage": "playback",
       "format": "surge",
       "reason": "过滤已知 PCDN，按出口地区和实测结果排列原生点播与直播地址。",
-      "source_sha256": "9d36121d5adbda4d34fcb4e30c8b89283bfe6d4a478cb2910d42f2894f97eb05",
+      "source_sha256": "48515858600892ac1f70e06c3d940d1f60978f40d4f04277faf9f4a0bd37ce7d",
       "upstream": "SelfSurge"
     },
     "Bilibili_remove_ads.sgmodule": {

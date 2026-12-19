@@ -1,5 +1,5 @@
 #!name=哔哩哔哩播放优化
-#!desc=拦截已知 PCDN，仅在播放或使用 B 站「播放优化」时运行脚本。可在「我的」中测速、临时选线或开启蜂窝网络自动测速，使用 Enhanced 时从「Biliverse 哔哩万象」进入。请停用 Redirect，将本模块放在 Enhanced 和去广告模块下方。需 Surge iOS 5.14+、重写、脚本和 HTTP/2 解密。
+#!desc=拦截已知 PCDN，仅在播放或使用 B 站「播放优化」时运行脚本。可在「我的」中测速、临时选线，按需开启蜂窝测速和点播自动切线（实验）。使用 Enhanced 时从「Biliverse 哔哩万象」进入。请停用 Redirect，将本模块放在 Enhanced 和去广告模块下方。需 Surge iOS 5.14+、重写、脚本和 HTTP/2 解密。
 #!category=视频
 #!author=SelfSurge
 #!system=ios
@@ -39,9 +39,11 @@ http-response-jq ^https?://app\.bili(?:bili\.com|api\.net)/x/v2/account/mine(?:/
 ^https://app\.bilibili\.com/settings/selfsurge-playback(?:\?|$) data-type=file data="https://raw.githubusercontent.com/msdx321/SelfSurge/main/resources/Bilibili/playback.html" status-code=200 header="Content-Type:text/html|Cache-Control:no-store|X-Frame-Options:DENY"
 
 [Script]
-SelfSurge-Bili-Settings = type=http-request,pattern=^https://app\.bilibili\.com/settings/selfsurge-playback/api$,requires-body=true,max-size=2048,timeout=22,engine=webview,script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/Bilibili/playback.js
-SelfSurge-Bili-Player = type=http-response,pattern=^https?://(?:grpc|app)\.bili(?:bili\.com|api\.net)/bilibili\.(?:app\.playerunite\.v1\.Player/PlayViewUnite|app\.playurl\.v1\.PlayURL/PlayView|pgc\.gateway\.player\.v2\.PlayURL/PlayView)$,requires-body=true,binary-body-mode=true,max-size=524288,engine=webview,argument="{{{removePlayerAds}}}",script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/Bilibili/playback.js
-SelfSurge-Bili-VOD = type=http-response,pattern=^https?://api\.bili(?:bili\.com|api\.net)/(?:x/player/(?:wbi/)?playurl|pgc/player/(?:api|web)/(?:v2/)?playurl(?:/html5)?)(?:\?|$),requires-body=true,max-size=524288,engine=webview,script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/Bilibili/playback.js
+# v2 标记表示本模块含本地切线入口。只处理本机生成的地址，不解密视频 CDN。
+SelfSurge-Bili-Route = type=http-request,pattern=^https://app\.bilibili\.com/settings/selfsurge-playback/route/,timeout=2,engine=webview,script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/Bilibili/playback.js
+SelfSurge-Bili-Settings-v2 = type=http-request,pattern=^https://app\.bilibili\.com/settings/selfsurge-playback/api$,requires-body=true,max-size=2048,timeout=22,engine=webview,script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/Bilibili/playback.js
+SelfSurge-Bili-Player-v2 = type=http-response,pattern=^https?://(?:grpc|app)\.bili(?:bili\.com|api\.net)/bilibili\.(?:app\.playerunite\.v1\.Player/PlayViewUnite|app\.playurl\.v1\.PlayURL/PlayView|pgc\.gateway\.player\.v2\.PlayURL/PlayView)$,requires-body=true,binary-body-mode=true,max-size=524288,engine=webview,argument="{{{removePlayerAds}}}",script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/Bilibili/playback.js
+SelfSurge-Bili-VOD-v2 = type=http-response,pattern=^https?://api\.bili(?:bili\.com|api\.net)/(?:x/player/(?:wbi/)?playurl|pgc/player/(?:api|web)/(?:v2/)?playurl(?:/html5)?)(?:\?|$),requires-body=true,max-size=524288,engine=webview,script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/Bilibili/playback.js
 SelfSurge-Bili-Live = type=http-response,pattern=^https?://api\.live\.bilibili\.com/xlive/(?:app|web)-room/v2/index/getRoomPlayInfo(?:\?|$),requires-body=true,max-size=524288,engine=webview,script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/Bilibili/playback.js
 
 [MITM]

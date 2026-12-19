@@ -1,8 +1,11 @@
-// Only playback responses and the in-app settings API enter this script.
-// A playback response may launch one bounded probe without waiting for the CDN.
+// Only playback responses can start an automatic probe. The local redirect
+// and settings endpoints never wait for, fetch or relay the player's media.
 const KINDS = ["vod", "live"];
 const REGIONS = { overseas: "海外", hk: "香港", cn: "中国大陆" };
 const DURATIONS = [15, 30, 60, 120];
+const ROUTE = "https://app.bilibili.com/settings/selfsurge-playback/route/";
+// Installed modules may update the shared script before the request matcher.
+const HAS_ROUTE = /-v2$/.test($script.name) && !!globalThis.crypto?.getRandomValues;
 
 // This function and runProbe are also sent to a one-shot Surge session. Keep
 // their dependencies local. Never put a URL or request data into script text.
@@ -21,7 +24,11 @@ function playbackState() {
   }
 
   function write(key, value) {
-    return $persistentStore.write(JSON.stringify(value), PREFIX + key);
+    try {
+      return $persistentStore.write(JSON.stringify(value), PREFIX + key);
+    } catch {
+      return false;
+    }
   }
 
   function network() {
@@ -47,7 +54,8 @@ function playbackState() {
   if (prefs?.net !== net.id) {
     // Network changes are observed on the next Bilibili request. A new epoch
     // also invalidates old samples when returning to the previous network.
-    prefs = { net: net.id, epoch: now, cellularAuto: prefs?.cellularAuto === true };
+    prefs = { net: net.id, epoch: now, cellularAuto: prefs?.cellularAuto === true,
+      switchSince: prefs?.switchSince || 0 };
     write("preferences", prefs);
   }
   for (const kind of ["vod", "live"]) {
@@ -138,19 +146,33 @@ function playbackState() {
     return (b.score || 0) - (a.score || 0) || priority;
   }
 
-  return { MINUTE, now, net, network, prefs, mayProbe, metrics, country, scores,
+  function rankVod(entry) {
+    entry.score = scores[entry.host];
+    entry.priority = entry.deadline <= now ? 6 : entry.score === -1 ? 5 : tier(entry, country, prefs.vod);
+  }
+
+  function byCoverage(a, b) {
+    return b.regions - a.regions || b.urls.length - a.urls.length;
+  }
+
+  return { MINUTE, now, net, network, prefs, mayProbe, metrics, country, scores, rankVod, byCoverage,
     read, write, snapshot, media, tier, compareVod };
 }
 
-function dispatch(state, kind, groups) {
-  const { metrics, now, country, write } = state;
-  if (typeof $httpAPI !== "function" || metrics.job) return;
-  const needsGeo = !(metrics.geoUntil > now);
-  const due = country && state.mayProbe && !(metrics[kind]?.nextAt > now) && groups.some(group => group.due);
-  if (!needsGeo && !due) return;
+function canSchedule({ metrics, country, mayProbe, now }, kind) {
+  return mayProbe && (country || !(metrics.geoUntil > now)) && !(metrics[kind]?.nextAt > now);
+}
 
-  // A missed dispatch expires by itself. Only a new playback request can retry.
-  metrics.job = { kind, queued: true, until: now + 22000 };
+function dispatch(state, kind, groups) {
+  const { metrics, now, write } = state;
+  if (typeof $httpAPI !== "function" || metrics.job) return;
+  const due = canSchedule(state, kind) ? groups.filter(group => group.due).sort(state.byCoverage) : [];
+  if (metrics.geoUntil > now && !due.length) return;
+
+  // Pin one comparison per format until the worker takes it. A prefetch
+  // may replace the panel snapshot while the exit lookup is in flight.
+  const queued = due.filter((group, i) => due.findIndex(g => g.format === group.format) === i);
+  metrics.job = { kind, queued: true, groups: queued, until: now + 22000 };
   if (!write("metrics", metrics)) return;
   $httpAPI("POST", "/v1/scripting/evaluate", {
     mock_type: "generic", engine: "webview", timeout: 20,
@@ -159,7 +181,36 @@ function dispatch(state, kind, groups) {
   }, () => {});
 }
 
-function manifest(state, kind) {
+// A Location must be the exact, time-limited HTTPS URL from this track.
+// Reject normalized paths, credentials, fragments and header delimiters.
+function redirectable(entry, now) {
+  return entry.host && Number.isFinite(entry.deadline) && entry.deadline > now &&
+    entry.url.length <= 8192 && /^\/upgcxcode\/[\w./-]+\.m4s$/.test(entry.path) &&
+    entry.url.startsWith("https://" + entry.host + entry.path + "?") &&
+    !/[^\x21-\x7e]|[#\\]|%0[ad]/i.test(entry.url);
+}
+
+function routeLog({ read, prefs, net }) {
+  const log = read("routeLog");
+  return log?.net === net.id && log.epoch === prefs.epoch && log.switchSince === prefs.switchSince
+    ? log.events : [];
+}
+
+// Bound storage even during rapid prefetch. Skip recently used slots and
+// always verify the full nonce, so a recycled slot cannot serve another video.
+function newSession(state) {
+  const recent = routeLog(state).slice(0, 4);
+  let slot = state.read("routeSlot") || 0;
+  do {
+    slot = (slot + 1) % 16;
+  } while (recent.some(event => event.key[0] === slot.toString(16)));
+  const nonce = crypto.getRandomValues(new Uint8Array(16));
+  const id = slot.toString(16) + Array.from(nonce, b => b.toString(16).padStart(2, "0")).join("");
+  if (!state.write("routeSlot", slot)) return;
+  return { id, net: state.net.id, epoch: state.prefs.epoch, switchSince: state.prefs.switchSince, tracks: [] };
+}
+
+function manifest(state, kind, allowRoutes) {
   const { net, prefs, country, scores, now, mayProbe, write, media, tier, MINUTE } = state;
   const override = prefs[kind];
   const hosts = new Map();
@@ -167,7 +218,52 @@ function manifest(state, kind) {
   const groups = [];
   const sampled = new Set();
   let blocked = 0;
-  let primary, reason;
+  let primary, reason, videoHosts;
+  const dynamic = kind === "vod" && HAS_ROUTE && prefs.switchSince && mayProbe;
+  const job = state.metrics.job;
+  const pendingHosts = job?.kind === "vod" ? job.hosts || job.groups?.[0]?.hosts : undefined;
+  const canStart = !job && typeof $httpAPI === "function" && canSchedule(state, kind);
+  let session, comparison;
+  let routeMode = dynamic ? (allowRoutes ? "unsupported" : "storage") : undefined;
+  let routeBytes = 0;
+
+  function localUrl(choices) {
+    if (routeMode === "storage") return;
+    const first = choices[0];
+    if (first.score > 0 && choices.some(e => e.host !== first.host && e.score > 0 && e.priority < 4)) {
+      routeMode = "cached";
+      return;
+    }
+    if (!redirectable(first, now + 30000) || first.priority >= 4) return;
+    const mirrors = new Map();
+    for (const e of choices) {
+      if (e.path === first.path && !mirrors.has(e.host) && redirectable(e, now + 30000)) mirrors.set(e.host, e);
+      if (mirrors.size === 12) break;
+    }
+    const alternatives = [...mirrors.values()].filter(e => e.host !== first.host && e.priority < 4);
+    if (!alternatives.length) return;
+    // A single automatic comparison can serve multiple qualities, but a
+    // disjoint mirror set would pay for redirects without getting a result.
+    const covers = list => list.includes(first.host) && alternatives.some(e => list.includes(e.host));
+    const group = canStart && groups.find(g => g.due && covers(g.hosts) &&
+      (!comparison || comparison.hosts.every(host => g.hosts.includes(host))));
+    if (!group && !(pendingHosts && covers(pendingHosts))) {
+      routeMode = "idle";
+      return;
+    }
+    const urls = [...mirrors.values()].map(e => e.url);
+    const size = urls.reduce((sum, url) => sum + url.length, 0);
+    if (routeBytes + size > 96 * 1024 || session?.tracks.length >= 32) return;
+    session ||= newSession(state);
+    if (!session) {
+      routeMode = "storage";
+      return;
+    }
+    if (group) comparison = group;
+    routeBytes += size;
+    const index = session.tracks.push(urls) - 1;
+    return ROUTE + session.id + index.toString(16).padStart(2, "0") + ".m4s";
+  }
 
   // One comparison always uses the same representation. Keep additional
   // tracks only when they provide a new host for a manual check.
@@ -200,6 +296,7 @@ function manifest(state, kind) {
       available.length >= 2 && (!available[0].score || !available[1].score);
     groups.push({
       format, due, hosts: [...seen], urls: entries.map(e => e.url),
+      incumbent: dynamic && !format ? entries[0].host : undefined,
       regions: new Set(entries.map(e => e.region)).size,
       until: Math.min(now + 7 * MINUTE, ...entries.map(e => e.deadline - 15000)),
     });
@@ -216,8 +313,8 @@ function manifest(state, kind) {
       }
       entry.item = item;
       // Plain host scores belong to VOD only. FLV shares no HLS health data.
-      if (kind === "vod" || format) entry.score = scores[entry.route];
       if (format) {
+        entry.score = scores[entry.route];
         if (entry.host && item.stream_ttl > 0) {
           entry.deadline = Math.min(entry.deadline, now + item.stream_ttl * 1000);
         }
@@ -225,7 +322,8 @@ function manifest(state, kind) {
         // when the other HLS format has a confirmed working playlist.
         if (entry.score) health.set(format, Math.max(health.get(format) ?? -1, entry.score));
       }
-      entry.priority = entry.deadline <= now ? 6 : entry.score === -1 ? 5 : tier(entry, country, override);
+      if (kind === "vod") state.rankVod(entry);
+      else entry.priority = entry.deadline <= now ? 6 : entry.score === -1 ? 5 : tier(entry, country, override);
       choices.push(entry);
     }
     if (!choices.length) return [];
@@ -250,6 +348,7 @@ function manifest(state, kind) {
     }
     if (!primary && kind === "vod" && first.host) {
       primary = first.host;
+      if (probe) videoHosts = choices.filter(e => e.host && e.deadline > now).slice(0, 12).map(e => e.host);
       reason = first.priority === -1 ? "按临时偏好排序" : first.score > 0 ? "按实测速度排序" :
         country ? "按出口地区排序" : "保留原始顺序";
     }
@@ -259,7 +358,17 @@ function manifest(state, kind) {
     // Keep a recent sample so enabling mobile data immediately allows a
     // manual check. The worker rechecks consent before each transfer batch.
     if (probe && (mayProbe || net.onCell) && choices.length >= (format ? 1 : 2)) collect(choices, format);
-    return choices.map(entry => entry.item);
+    const ordered = choices.map(entry => entry.item);
+    if (dynamic && probe && choices.length >= 2) {
+      const local = localUrl(choices);
+      // The client can retry every real address, including the old primary.
+      if (local) ordered.unshift(local);
+    }
+    return ordered;
+  }
+
+  function saveRoutes() {
+    return !session || write("route." + session.id[0], session);
   }
 
   function record(firstLiveHost) {
@@ -267,11 +376,12 @@ function manifest(state, kind) {
     if (!hosts.size && !blocked) return;
     if (sampled.size < 2 && groups.length) groups[0].due = false;
     const seen = { net: net.id, epoch: prefs.epoch, at: now, primary, blocked, reason,
-      hosts: Object.fromEntries(hosts), groups };
-    if (write(kind + "Sample", seen) && hosts.size) dispatch(state, kind, groups);
+      hosts: Object.fromEntries(hosts), groups, videoHosts,
+      routeMode: session ? "mapped" : routeMode, session: session?.id, switchSince: prefs.switchSince };
+    if (write(kind + "Sample", seen) && hosts.size) dispatch(state, kind, comparison ? [comparison] : groups);
   }
 
-  return { choose, record, health };
+  return { choose, record, health, saveRoutes };
 }
 
 // An undefined result means this is not a playback manifest. A false result
@@ -289,7 +399,8 @@ function vodJson(body, choose) {
     const backups = ["backup_url", "backupUrl"].filter(key => Array.isArray(track[key]));
     const originals = [...bases.map(key => track[key]), ...backups.flatMap(key => track[key])];
     if (!originals.length) return true;
-    const urls = choose([...new Set(originals.filter(Boolean))], value => value, video && bases.length > 0);
+    const urls = choose([...new Set(originals.filter(Boolean))], value => value,
+      video && bases.length > 0 && backups.length > 0);
     if (!urls.length) {
       changed = true;
       return false;
@@ -449,10 +560,11 @@ function playReply(bytes, choose, url) {
     const main = links.find(field => field.id === base && field.value.length);
     const ordered = links.filter(field => field.id === base + 1 && field.value.length);
     if (main) ordered.unshift(main);
-    const urls = choose(ordered, field => decoder.decode(field.value), base === 1);
+    const urls = choose(ordered, field => decoder.decode(field.value), base === 1 && !!main);
     if (!urls.length) return null;
     if (main && urls.length === links.length && urls.every((field, i) => field === ordered[i])) return msg;
-    const newFields = urls.map((field, i) => bytesField(i ? base + 1 : base, field.value));
+    const newFields = urls.map((field, i) => bytesField(i ? base + 1 : base,
+      typeof field === "string" ? new TextEncoder().encode(field) : field.value));
     return join(parts.flatMap(field => field === links[0] ? newFields : isUrl(field) ? [] : [field.raw]));
   }
 
@@ -499,10 +611,10 @@ function grpcFrame(frame, choose) {
   return out;
 }
 
-function processResponse() {
+function processResponse(allowRoutes = true) {
   if ($response.status !== 200 || !$response.body) return {};
   const live = $request.url.includes("/getRoomPlayInfo");
-  const { choose, record, health } = manifest(playbackState(), live ? "live" : "vod");
+  const { choose, record, health, saveRoutes } = manifest(playbackState(), live ? "live" : "vod", allowRoutes);
   let body = $response.body;
   let firstLiveHost;
   if (typeof body === "string") {
@@ -518,6 +630,9 @@ function processResponse() {
     body = grpcFrame(body, choose);
     if (!body) return {};
   }
+  // Never publish an unresolvable local address. Rebuild from the original
+  // input on storage failure, retaining PCDN filtering and native fallbacks.
+  if (!saveRoutes()) return processResponse(false);
   try {
     record(firstLiveHost);
   } catch {
@@ -535,7 +650,9 @@ async function runProbe(state, manualKind) {
   if (manual && metrics.job) return "正在检测，请稍后刷新";
   if (!manual && !metrics.job?.queued) return;
   const kind = manualKind || metrics.job.kind;
-  const job = { kind, id: Math.random(), until: now + 21000 };
+  const groups = manual ? snapshot(kind)?.groups : metrics.job.groups;
+  const job = { kind, id: Math.random(), until: now + 21000,
+    hosts: kind === "vod" ? groups?.flatMap(group => group.hosts) : undefined };
   metrics.job = job;
   if (!write("metrics", metrics)) return "无法保存检测状态";
   const deadline = now + 18500;
@@ -689,6 +806,12 @@ async function runProbe(state, manualKind) {
     }
     items.sort(kind === "vod" ? state.compareVod : (a, b) => a.priority - b.priority);
     if (manual) return items;
+    // Keep the manifest's actual first choice in the comparison, even if
+    // geo lookup just changed the region order during cold start.
+    if (kind === "vod" && group.incumbent) {
+      const current = items.findIndex(item => item.host === group.incumbent);
+      if (current > 0) items.unshift(items.splice(current, 1)[0]);
+    }
     // Give each region one slot before filling from the same region.
     const regions = new Set();
     const first = [], rest = [];
@@ -719,12 +842,9 @@ async function runProbe(state, manualKind) {
     if (!mayProbe) return "已更新出口，当前网络未开启测速";
     if (!manual && metrics[kind]?.nextAt > now) return;
 
-    const groups = snapshot(kind)?.groups.filter(group => manual || group.due) || [];
-    if (!groups.length) return "已更新出口，暂无可检测的播放清单";
-    groups.sort((a, b) => b.regions - a.regions || b.urls.length - a.urls.length);
-    const formats = new Set();
+    if (!groups?.length) return "已更新出口，暂无可检测的播放清单";
+    if (manual) groups.sort(state.byCoverage);
     for (const group of groups) {
-      if (!manual && formats.has(group.format)) continue;
       validUntil = Math.min(group.until, deadline);
       if (group.until <= Date.now() + 3200) { partial = true; continue; }
       if (!active()) { partial = true; break; }
@@ -747,7 +867,6 @@ async function runProbe(state, manualKind) {
           await Promise.all(candidates.slice(i, i + 2).map(checkLive));
         }
       }
-      formats.add(group.format);
     }
     if (network().id !== net.id) return "网络已切换，请重新检测";
     const results = Object.values(rows);
@@ -759,7 +878,7 @@ async function runProbe(state, manualKind) {
     metrics.routes = Object.fromEntries(recent.slice(0, 36));
     if (partial) return "检测已停止，已保留完成的结果";
     if (metrics[kind].failed) return "没有通过检测的线路，请重新打开视频或直播间";
-    return "已检测 " + results.length + " 条线路，下次播放时应用";
+    return "已检测 " + results.length + " 条线路";
   } finally {
     if (read("metrics")?.job?.id === job.id) {
       delete metrics.job;
@@ -768,12 +887,76 @@ async function runProbe(state, manualKind) {
   }
 }
 
+function redirect() {
+  const headers = { "Cache-Control": "no-store", "Referrer-Policy": "no-referrer" };
+  const gone = { response: { status: 410, headers } };
+  const { method, url } = $request;
+  if (method !== "GET" && method !== "HEAD") {
+    return { response: { status: 405, headers: { ...headers, Allow: "GET, HEAD" } } };
+  }
+  const match = /^([a-f0-9]{33})([a-f0-9]{2})\.m4s$/.exec(url.slice(ROUTE.length));
+  if (!match) return gone;
+  const [, id, index] = match;
+  const state = playbackState();
+  const { net, prefs, now, read, write, media, rankVod, compareVod, MINUTE } = state;
+  const session = read("route." + id[0]);
+  if (session?.id !== id) return gone;
+  const urls = session.tracks[parseInt(index, 16)];
+  if (!urls?.length) return gone;
+  const entries = urls.map(raw => media(raw));
+  const valid = entries.filter(e => e.path === entries[0].path && redirectable(e, now + 5000));
+  if (!valid.length) return gone;
+
+  // Old entries still resolve to an original address after an opt-out or
+  // a network change. Do not start a probe or import new network scores.
+  let target = valid[0];
+  if (state.mayProbe && prefs.switchSince && session.switchSince === prefs.switchSince &&
+      session.net === net.id && session.epoch === prefs.epoch) {
+    const key = id + index;
+    const log = routeLog(state);
+    const prior = log.find(event => event.key === key);
+    const current = valid.find(e => e.host === (prior?.host || entries[0].host));
+    const requestHeaders = {};
+    for (const [name, value] of Object.entries($request.headers || {})) requestHeaders[name.toLowerCase()] = value;
+    const range = /^bytes=\d{1,16}-\d{0,16}$/i.test(requestHeaders.range) ? requestHeaders.range : null;
+    const conditional = "if-range" in requestHeaders || "if-match" in requestHeaders;
+    if (conditional && !current) return gone;
+    target = current || target;
+    if (!conditional && (!prior || (method === "GET" && range))) {
+      for (const entry of valid) rankVod(entry);
+      const best = valid.sort(compareVod)[0];
+      // Only a new Range can move an established stream. A failed host or
+      // an explicit user decision takes precedence over the stability window.
+      const preference = (best.priority === -1 && current?.priority !== -1) || (prior?.manual && !prefs.vod);
+      const stable = !prior?.changedAt || now - prior.changedAt >= MINUTE;
+      const faster = best.score > 0 && (!prior || (current?.score > 0 && best.score >= current.score * 1.3));
+      if (!current || current.priority >= 4 || preference || (stable && faster)) target = best;
+    }
+
+    // Sample the first revisit, different byte ranges and route changes.
+    // Steady playback needs at most one small log write per minute.
+    if (method === "GET") {
+      const changed = prior && prior.host !== target.host;
+      const different = prior?.different || !!(range && prior?.range && range !== prior.range);
+      if (!prior?.again || changed || (range && !prior.range) || different !== prior.different ||
+          prior.manual !== !!prefs.vod || now - prior.at >= MINUTE) {
+        const event = { key, host: target.host, at: now, again: !!prior, range: prior?.range || range,
+          different, changedAt: changed ? now : prior?.changedAt, manual: !!prefs.vod };
+        const events = [event, ...log.filter(e => e.key !== key).slice(0, 15)];
+        write("routeLog", { net: net.id, epoch: prefs.epoch, switchSince: prefs.switchSince, events });
+      }
+    }
+  }
+  return { response: { status: 307, headers: { ...headers, Location: target.url } } };
+}
+
 // Expose only display values. In particular, never send a signed URL, network
 // identifier or job token to the in-app page.
 function settingsState(state) {
   const { net, prefs, metrics, country, mayProbe, snapshot, scores } = state;
   const view = {
     country, wifi: net.onWifi, cellular: net.onCell, cellularAuto: prefs.cellularAuto,
+    dynamic: HAS_ROUTE && !!prefs.switchSince, switchAvailable: HAS_ROUTE,
     mayProbe, running: !!metrics.job, regions: REGIONS, durations: DURATIONS,
   };
   for (const kind of KINDS) {
@@ -799,6 +982,19 @@ function settingsState(state) {
         target: override.target, until: override.until, minutes: override.minutes, avoid: override.avoid,
       },
     };
+    if (kind === "vod") {
+      view.vod.recommended = seen?.videoHosts?.filter(host => scores[host] > 0)
+        .sort((a, b) => scores[b] - scores[a])[0];
+      if (view.dynamic && mayProbe) {
+        if (seen?.switchSince === prefs.switchSince) view.vod.routeMode = seen.routeMode;
+        const last = routeLog(state)[0];
+        if (last && last.at + 30 * state.MINUTE > state.now) {
+          view.vod.redirect = { host: last.host, at: last.at, changedAt: last.changedAt,
+            again: last.again, range: !!last.range, different: last.different,
+            sameManifest: !!seen?.session && last.key.startsWith(seen.session) };
+        }
+      }
+    }
   }
   return view;
 }
@@ -836,6 +1032,13 @@ async function settings() {
   }
   const state = playbackState();
   const { prefs, write, snapshot, now, MINUTE } = state;
+  if (command?.action === "dynamic" && typeof command.enabled === "boolean") {
+    if (!HAS_ROUTE) return reply(409, "请先更新播放优化模块和外部资源", settingsState(state));
+    prefs.switchSince = command.enabled ? prefs.switchSince || now : 0;
+    if (!write("preferences", prefs)) return reply(500, "未能保存自动切线设置");
+    return reply(200, command.enabled ? "已开启，下次需要测速的点播可尝试切线" : "已关闭自动切线",
+      settingsState(playbackState()));
+  }
   if (command?.action === "cellular" && typeof command.enabled === "boolean") {
     prefs.cellularAuto = command.enabled;
     if (!write("preferences", prefs)) return reply(500, "未能保存蜂窝网络设置");
@@ -862,12 +1065,14 @@ async function settings() {
     prefs[kind] = { target, minutes, avoid, until: now + minutes * MINUTE };
   }
   if (!write("preferences", prefs)) return reply(500, "未能保存偏好，请重试");
-  const message = kind === "vod" ? "已保存，重新打开视频后生效" : "已保存，重新进入直播间后生效";
-  return reply(200, target === "auto" ? "已恢复自动选线" : message, settingsState(state));
+  const view = settingsState(state);
+  const message = kind === "live" ? "已保存，重新进入直播间后生效" :
+    view.vod.routeMode === "mapped" ? "已保存，下次请求切线入口时尝试应用" : "已保存，重新打开视频后生效";
+  return reply(200, target === "auto" ? "已恢复自动选线" : message, view);
 }
 
 async function main() {
-  if ($script.type === "http-request") return settings();
+  if ($script.type === "http-request") return $request.url.startsWith(ROUTE) ? redirect() : settings();
   if ($script.type === "http-response") return processResponse();
   return {};
 }

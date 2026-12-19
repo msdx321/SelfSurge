@@ -1382,7 +1382,7 @@
   {
     "category": "视频",
     "date": "",
-    "description": "拦截已知 PCDN，仅在播放或使用 B 站「播放优化」时运行脚本。可在「我的」中测速、临时选线或开启蜂窝网络自动测速，使用 Enhanced 时从「Biliverse 哔哩万象」进入。请停用 Redirect，将本模块放在 Enhanced 和去广告模块下方。需 Surge iOS 5.14+、重写、脚本和 HTTP/2 解密。",
+    "description": "拦截已知 PCDN，仅在播放或使用 B 站「播放优化」时运行脚本。可在「我的」中测速、临时选线，按需开启蜂窝测速和点播自动切线（实验）。使用 Enhanced 时从「Biliverse 哔哩万象」进入。请停用 Redirect，将本模块放在 Enhanced 和去广告模块下方。需 Surge iOS 5.14+、重写、脚本和 HTTP/2 解密。",
     "file": "Bilibili_Playback.sgmodule",
     "icon": "https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/Bilibili.png",
     "name": "哔哩哔哩播放优化",
@@ -1396,7 +1396,7 @@
       "URL Rewrite": 2,
       "Body Rewrite": 1,
       "Map Local": 2,
-      "Script": 4,
+      "Script": 5,
       "MITM": 1
     },
     "system": "iOS",
