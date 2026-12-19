@@ -226,9 +226,7 @@
       el("hosts").append(row);
     }
     const note = live ? "耗时为播放列表请求时间。完整测速会抽测可用的同源分片。" :
-      (data.reason ? data.reason + "。" : "") + (data.bitrate ?
-        "参考轨道 " + data.bitrate.toFixed(1) + " Mbps，目标 " + (data.bitrate * 1.5).toFixed(1) + " Mbps。" :
-        "仅比较相同轨道的 CDN。");
+      (data.reason ? "本次清单" + data.reason + "。" : "") + "切换清晰度时复用各线路的测速结果。";
     const status = !(state.mayProbe ?? state.wifi) ? "当前网络暂停测速。" : !data.canProbe ? "暂无可重测的清单。" : "";
     const last = data.checkedAt ? clock(data.checkedAt) + (data.failed ? " 检测未通过。" : " 检测 · ") : "";
     el("sample").textContent = last + status + note;
@@ -292,9 +290,11 @@
       region = new Intl.DisplayNames(["zh-CN"], { type: "region" }).of(region);
     }
     el("country").textContent = region ? region + "出口" : "出口待检测";
-    const auto = state.country === "CN" ? "中国大陆优先" : state.country === "HK" ? "香港优先" :
+    const mode = state[kind].override ? "临时选线" :
+      kind === "vod" && state.vod.hosts.some(row => row.speed > 0) ? "实测速度优先" :
+      state.country === "CN" ? "中国大陆优先" : state.country === "HK" ? "香港优先" :
       state.country ? "海外优先" : "保留原始顺序";
-    el("network").textContent = (state.wifi ? "Wi-Fi" : state.cellular ? "蜂窝网络" : "其他网络") + " · " + auto;
+    el("network").textContent = (state.wifi ? "Wi-Fi" : state.cellular ? "蜂窝网络" : "其他网络") + " · " + mode;
     document.querySelector(".cellular").hidden = !("cellularAuto" in state);
     el("cellular").checked = state.cellularAuto === true;
     el("detect").textContent = state[kind].canProbe ? "完整测速" : "检测出口";

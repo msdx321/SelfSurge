@@ -130,8 +130,16 @@ function playbackState() {
     return entry.region === (country === "CN" ? "cn" : "overseas") ? 0 : 2;
   }
 
+  // All qualities share host measurements. Keep explicit preferences and
+  // unusable URLs in their own tiers, then break speed ties by exit region.
+  function compareVod(a, b) {
+    const priority = a.priority - b.priority;
+    if (a.priority >= 4 || b.priority >= 4 || (a.priority === -1) !== (b.priority === -1)) return priority;
+    return (b.score || 0) - (a.score || 0) || priority;
+  }
+
   return { MINUTE, now, net, network, prefs, mayProbe, metrics, country, scores,
-    read, write, snapshot, media, tier };
+    read, write, snapshot, media, tier, compareVod };
 }
 
 function dispatch(state, kind, groups) {
@@ -159,11 +167,11 @@ function manifest(state, kind) {
   const groups = [];
   const sampled = new Set();
   let blocked = 0;
-  let primary, bitrate, reason;
+  let primary, reason;
 
   // One comparison always uses the same representation. Keep additional
   // tracks only when they provide a new host for a manual check.
-  function collect(choices, format, bandwidth) {
+  function collect(choices, format) {
     if (choices.every(e => !e.host || sampled.has(e.route))) return;
     const seen = new Set();
     const entries = [];
@@ -187,21 +195,19 @@ function manifest(state, kind) {
       if (group.format === format && group.hosts.every(host => seen.has(host))) groups.splice(i, 1);
     }
     const available = entries.filter(entry => entry.priority < 4);
-    const first = available[0]?.score;
-    const healthy = first > 0 && (!bandwidth || first >= bandwidth * 1.5);
+    // A cached primary and backup cover every quality offering that pair.
+    const due = format ? available.length > 0 && !available[0].score :
+      available.length >= 2 && (!available[0].score || !available[1].score);
     groups.push({
-      format, bandwidth, hosts: [...seen], urls: entries.map(e => e.url),
+      format, due, hosts: [...seen], urls: entries.map(e => e.url),
       regions: new Set(entries.map(e => e.region)).size,
       until: Math.min(now + 7 * MINUTE, ...entries.map(e => e.deadline - 15000)),
-      due: !healthy && available.length >= (format ? 1 : 2) && available.some(e => !e.score),
     });
   }
 
-  // Retain original signed URLs and whole live url_info objects. Only a
-  // comparable measurement may displace a working regional preference.
-  function choose(items, getUrl, probe = false, format = "", bits = 0) {
+  // Rank only the signed URLs actually supplied for this representation.
+  function choose(items, getUrl, probe = false, format = "") {
     const choices = [];
-    const bandwidth = bits > 0 && Number.isFinite(bits) ? bits / 1e6 : 0;
     for (const item of items) {
       const entry = media(getUrl(item), format);
       if (entry.peer) {
@@ -223,19 +229,12 @@ function manifest(state, kind) {
       choices.push(entry);
     }
     if (!choices.length) return [];
-    if (choices.length > 1) choices.sort((a, b) => a.priority - b.priority);
+    if (choices.length > 1) choices.sort(kind === "vod" ? state.compareVod : (a, b) => a.priority - b.priority);
     const first = choices[0];
-    const enough = bandwidth && first.score >= bandwidth * 1.5;
-    let best = first;
-    if (kind === "vod" && first.score > 0 && !enough) {
-      for (const entry of choices) {
-        if (entry.priority >= 4 || (first.priority === -1 && entry.priority !== -1)) continue;
-        if (entry.score > best.score) best = entry;
-      }
-      if (best.score < first.score * 1.25 && (!bandwidth || best.score < bandwidth * 1.5)) best = first;
-    } else if (format && first.score === 1) {
+    if (format && first.score === 1) {
       // Playlist times are comparable within a region. Crossing regions
       // requires a manual measurement of actual media on both routes.
+      let best = first;
       for (const entry of choices) {
         if (entry.score !== 1 || entry.priority >= 4 || (first.priority === -1 && entry.priority !== -1)) continue;
         const a = state.metrics.routes[best.route];
@@ -244,15 +243,14 @@ function manifest(state, kind) {
           if (b.mbps >= a.mbps * 1.25) best = entry;
         } else if (entry.priority === best.priority && b.ms * 1.25 < a.ms) best = entry;
       }
+      if (best !== first) {
+        choices.splice(choices.indexOf(best), 1);
+        choices.unshift(best);
+      }
     }
-    if (best !== first) {
-      choices.splice(choices.indexOf(best), 1);
-      choices.unshift(best);
-    }
-    if (!primary && kind === "vod" && choices[0].host) {
-      primary = choices[0].host;
-      bitrate = bandwidth;
-      reason = first.priority === -1 ? "临时优先" : best !== first ? "实测速度更快" : enough ? "首选带宽充足" :
+    if (!primary && kind === "vod" && first.host) {
+      primary = first.host;
+      reason = first.priority === -1 ? "按临时偏好排序" : first.score > 0 ? "按实测速度排序" :
         country ? "按出口地区排序" : "保留原始顺序";
     }
     for (const { host, region, deadline } of choices) {
@@ -260,7 +258,7 @@ function manifest(state, kind) {
     }
     // Keep a recent sample so enabling mobile data immediately allows a
     // manual check. The worker rechecks consent before each transfer batch.
-    if (probe && (mayProbe || net.onCell) && choices.length >= (format ? 1 : 2)) collect(choices, format, bandwidth);
+    if (probe && (mayProbe || net.onCell) && choices.length >= (format ? 1 : 2)) collect(choices, format);
     return choices.map(entry => entry.item);
   }
 
@@ -268,7 +266,7 @@ function manifest(state, kind) {
     if (firstLiveHost) primary = media(firstLiveHost).host;
     if (!hosts.size && !blocked) return;
     if (sampled.size < 2 && groups.length) groups[0].due = false;
-    const seen = { net: net.id, epoch: prefs.epoch, at: now, primary, blocked, bitrate, reason,
+    const seen = { net: net.id, epoch: prefs.epoch, at: now, primary, blocked, reason,
       hosts: Object.fromEntries(hosts), groups };
     if (write(kind + "Sample", seen) && hosts.size) dispatch(state, kind, groups);
   }
@@ -291,8 +289,7 @@ function vodJson(body, choose) {
     const backups = ["backup_url", "backupUrl"].filter(key => Array.isArray(track[key]));
     const originals = [...bases.map(key => track[key]), ...backups.flatMap(key => track[key])];
     if (!originals.length) return true;
-    const urls = choose([...new Set(originals.filter(Boolean))], value => value,
-      video && bases.length > 0, "", track.bandwidth);
+    const urls = choose([...new Set(originals.filter(Boolean))], value => value, video && bases.length > 0);
     if (!urls.length) {
       changed = true;
       return false;
@@ -452,8 +449,7 @@ function playReply(bytes, choose, url) {
     const main = links.find(field => field.id === base && field.value.length);
     const ordered = links.filter(field => field.id === base + 1 && field.value.length);
     if (main) ordered.unshift(main);
-    const bits = base === 1 ? parts.find(field => field.id === 3 && field.wire === 0)?.value : 0;
-    const urls = choose(ordered, field => decoder.decode(field.value), base === 1, "", bits);
+    const urls = choose(ordered, field => decoder.decode(field.value), base === 1);
     if (!urls.length) return null;
     if (main && urls.length === links.length && urls.every((field, i) => field === ordered[i])) return msg;
     const newFields = urls.map((field, i) => bytesField(i ? base + 1 : base, field.value));
@@ -556,8 +552,7 @@ async function runProbe(state, manualKind) {
 
   function result(item, score, detail = {}) {
     const at = Date.now();
-    const slow = item.bandwidth && score < item.bandwidth * 1.5;
-    const ttl = score < 0 ? 5 : slow ? 10 : 30;
+    const ttl = score < 0 ? 5 : 30;
     rows[item.route] = { score, at, until: at + ttl * MINUTE, ...detail };
   }
 
@@ -688,17 +683,17 @@ async function runProbe(state, manualKind) {
     const items = group.urls.map(url => media(url, group.format))
       .filter(item => item.host && item.deadline > Date.now() + 5000);
     for (const item of items) {
-      item.bandwidth = group.bandwidth;
+      item.score = metrics.routes[item.route]?.score;
       item.format = group.format;
       item.priority = tier(item, metrics.country, override);
     }
-    items.sort((a, b) => a.priority - b.priority);
+    items.sort(kind === "vod" ? state.compareVod : (a, b) => a.priority - b.priority);
     if (manual) return items;
     // Give each region one slot before filling from the same region.
     const regions = new Set();
     const first = [], rest = [];
     for (const item of items) {
-      if (item.priority === 4 || metrics.routes[item.route]?.score === -1) continue;
+      if (item.priority === 4 || item.score === -1) continue;
       if (regions.has(item.region)) rest.push(item);
       else first.push(item);
       regions.add(item.region);
@@ -798,7 +793,7 @@ function settingsState(state) {
     });
     view[kind] = {
       seenAt: seen?.at, primary: seen?.primary, blocked: seen?.blocked, hosts,
-      bitrate: seen?.bitrate, reason: seen?.reason, canProbe: !!seen?.groups.length,
+      reason: seen?.reason, canProbe: !!seen?.groups.length,
       checkedAt: country && metrics[kind]?.at, failed: metrics[kind]?.failed,
       override: override && {
         target: override.target, until: override.until, minutes: override.minutes, avoid: override.avoid,
