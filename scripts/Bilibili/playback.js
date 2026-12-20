@@ -6,7 +6,10 @@ const DURATIONS = [15, 30, 60, 120];
 const ROUTE = "https://app.bilibili.com/settings/selfsurge-playback/route/";
 // Installed modules may update the shared script before the request matcher.
 const HAS_ROUTE = /-v2$/.test($script.name) && !!globalThis.crypto?.getRandomValues;
-const HAS_VIEW = typeof $argument !== "undefined" && $argument === "pip";
+const HAS_UNITE = typeof $argument !== "undefined" && $argument === "pip-unite";
+const HAS_VIEW = HAS_UNITE || (typeof $argument !== "undefined" && $argument === "pip");
+const GRPC_TRAILERS = typeof $environment !== "undefined" && parseInt($environment["surge-version"], 10) >= 6;
+const LEGACY_PLAY = "https://grpc.biliapi.net/bilibili.app.playurl.v1.PlayURL/PlayView";
 
 // This function and runProbe are also sent to a one-shot Surge session. Keep
 // their dependencies local. Never put a URL or request data into script text.
@@ -67,7 +70,7 @@ function playbackState() {
     // also invalidates old samples when returning to the previous network.
     prefs = { net: net.id, epoch: now, cellularAuto: prefs?.cellularAuto === true,
       switchSince: prefs?.switchSince || 0, rescue: prefs?.rescue === true, audio: prefs?.audio === true,
-      pipScene: prefs?.pipScene === true, pipNew: prefs?.pipNew === true };
+      pipScene: prefs?.pipScene === true, pipNew: prefs?.pipNew === true, unite: prefs?.unite === true };
     write("preferences", prefs);
   }
   for (const kind of ["vod", "live"]) {
@@ -993,7 +996,7 @@ function playReply(bytes, choose, url, pipScene) {
   return rewrite(bytes, handlers);
 }
 
-function grpcFrame(frame, transform) {
+function grpcPayload(frame) {
   if (frame.length < 5 || frame[0] > 1 ||
       new DataView(frame.buffer, frame.byteOffset).getUint32(1) !== frame.length - 5) return;
   let bytes = frame.subarray(5);
@@ -1003,8 +1006,10 @@ function grpcFrame(frame, transform) {
     bytes = $utils.ungzip(bytes);
     if (!bytes || bytes.length > 2097152) return;
   }
-  const result = transform(bytes);
-  if (result === bytes) return frame;
+  return bytes;
+}
+
+function packGrpc(result) {
   // gRPC allows each message to be uncompressed even with grpc-encoding: gzip.
   const out = new Uint8Array(5 + result.length);
   new DataView(out.buffer).setUint32(1, result.length);
@@ -1012,20 +1017,208 @@ function grpcFrame(frame, transform) {
   return out;
 }
 
-function processResponse(allowRoutes = true) {
-  if ($response.status !== 200 || !$response.body) return {};
+function grpcFrame(frame, transform) {
+  const bytes = grpcPayload(frame);
+  if (!bytes) return;
+  const result = transform(bytes);
+  return result === bytes ? frame : packGrpc(result);
+}
+
+// PlayView carries VideoVod fields inline. Only translate known ordinary
+// UGC requests; never discard an unfamiliar mode or a restriction flag.
+function uniteRequest(frame) {
+  if (!frame?.length || frame.length > 32768) return;
+  const bytes = grpcPayload(frame);
+  if (!bytes || bytes.length > 32768) return;
+  const vod = [], source = [], values = new Map();
+  for (const { id, wire, value, raw } of fields(bytes)) {
+    if (values.has(id)) return;
+    values.set(id, value);
+    if (id === 9 || id === 10) {
+      if (wire !== 2) return;
+      source.push(bytesField(id - 7, value));
+    } else if (wire !== 0 || !Number.isSafeInteger(value) || raw[0] !== id * 8) {
+      return;
+    } else if (id === 6 || id === 11 || id === 13) {
+      if (value) return; // Download, teenagers mode, Story.
+    } else if (id <= 8) {
+      vod.push(raw);
+    } else if (id === 12 || id === 14) {
+      // prefer_codec_type and voice_balance are fields 9 and 10 in VideoVod.
+      vod.push(Uint8Array.of((id === 12 ? 9 : 10) * 8), raw.subarray(1));
+    } else return;
+  }
+  const aid = values.get(1), cid = values.get(2);
+  if (!aid || !cid) return;
+  return { aid, cid, body: packGrpc(join([bytesField(1, join(vod)), ...source])) };
+}
+
+function part(parts, id, wire = 2) {
+  const found = parts.filter(f => f.id === id);
+  if (!found.length) return;
+  if (found.length !== 1 || found[0].wire !== wire) throw Error("protobuf");
+  return found[0].value;
+}
+
+function controlMap(bytes) {
+  const map = new Map();
+  if (!bytes) return map;
+  for (const f of fields(bytes)) {
+    if (f.id !== 1) continue;
+    if (f.wire !== 2) throw Error("control");
+    const entry = fields(f.value);
+    const key = part(entry, 1, 0), value = part(entry, 2);
+    if (!key || !value) continue;
+    if (map.has(key)) throw Error("control");
+    map.set(key, value);
+  }
+  return map;
+}
+
+// Unite uses ConfType keys for both maps. PlayView has two different
+// positional layouts. Keep arc restrictions separate from device choices.
+function legacyControls(arc, device) {
+  const limits = [], choices = [];
+  for (let slot = 1; slot <= 31; slot++) {
+    // Background play moved from slot 1 to key 9. Screen recording has
+    // slot 29 only in PlayArcConf, before colour filters and lossless.
+    const type = slot === 1 ? 9 : slot <= 9 ? slot - 1 : slot;
+    const arcType = slot === 29 ? 34 : slot >= 30 ? slot - 1 : type;
+    if (arc.has(arcType)) limits.push(bytesField(slot, arc.get(arcType)));
+    if (slot > 30 || !device.has(type)) continue;
+    const choice = part(fields(device.get(type)), 1);
+    const permission = fields(arc.get(type) || []);
+    const show = part(permission, 1, 0) === 1 && !part(permission, 2, 0);
+    // Old clients expect both the visibility/switch and the typed value.
+    // Preserve an explicit false oneof, distinct from an absent choice.
+    const cloud = [Uint8Array.of(8, +show, 16, type, 26, 2, 8, +show)];
+    if (choice?.length) cloud.push(bytesField(4, choice));
+    choices.push(bytesField(slot, join(cloud)));
+  }
+  return [bytesField(2, join(choices)), bytesField(5, join(limits))];
+}
+
+function legacyReply(frame, request) {
+  const data = grpcPayload(frame);
+  if (!data) return;
+  const parts = fields(data);
+  const info = part(parts, 1), arc = part(parts, 6);
+  if (!info || !arc || part(parts, 7)?.length || part(parts, 10)?.length) return;
+  const video = fields(arc);
+  if (part(video, 1, 0) !== 1 || part(video, 2, 0) !== request.aid ||
+      part(video, 3, 0) !== request.cid || part(video, 4, 0) || part(video, 5, 0) ||
+      part(video, 6)?.length || part(video, 9, 0)) return;
+  const limits = controlMap(part(parts, 2)), choices = controlMap(part(parts, 3));
+  if (!limits.size || !choices.size) return;
+  // VodInfo and VideoInfo share DASH wire fields. Do not copy the other
+  // top-level fields by number (e.g. Unite supplement 5 is NOT play_arc).
+  const result = [bytesField(1, info), ...legacyControls(limits, choices)];
+  const event = part(parts, 4);
+  if (event) result.push(bytesField(6, event));
+  return packGrpc(join(result));
+}
+
+// Check again after normal CDN selection: PCDN removal may have dropped
+// the selected video or its audio. Do not publish a broken local reply.
+function checkDash(reply) {
+  const info = fields(part(fields(reply), 1));
+  const quality = part(info, 1, 0);
+  const decoder = new TextDecoder();
+  const hasUrl = bytes => bytes && /^(?:https?:)?\/\/[^/\s]+\//i.test(decoder.decode(bytes));
+  const audio = new Set();
+  for (const f of info) {
+    if (f.id !== 6) continue;
+    const track = fields(f.value);
+    const id = part(track, 1, 0);
+    if (id && hasUrl(part(track, 2))) audio.add(id);
+  }
+  if (quality && audio.size) {
+    for (const f of info) {
+      if (f.id !== 5) continue;
+      const stream = fields(f.value), dash = part(stream, 2);
+      if (!dash) continue;
+      const meta = fields(part(stream, 1)), track = fields(dash);
+      const audioId = part(track, 7, 0);
+      if (part(meta, 1, 0) === quality && !part(meta, 4, 0) &&
+          hasUrl(part(track, 1)) && (!audioId || audio.has(audioId))) return;
+    }
+  }
+  throw Error("dash");
+}
+
+// Send only to the same gRPC origin. No redirects, cookie jar, header
+// persistence or replay of authentication data on another connection target.
+function fetchUnite(body) {
+  const headers = { "content-type": "application/grpc", te: "trailers", "grpc-accept-encoding": "gzip" };
+  for (const [key, value] of Object.entries($request.headers)) {
+    const name = key.toLowerCase();
+    if (/^(?:x-bili-[a-z0-9-]+|authorization|buvid|user-agent)$/.test(name)) headers[name] = value;
+  }
+  return new Promise(resolve => {
+    $httpClient.post({
+      url: "https://grpc.biliapi.net/bilibili.app.playerunite.v1.Player/PlayViewUnite",
+      headers, body, timeout: 3, "binary-mode": true, "auto-cookie": false, "auto-redirect": false,
+    }, (error, res, data) => {
+      if (error || !res) return resolve({ reason: "新版接口超时或连接失败" });
+      if (res.status !== 200) return resolve({ reason: "新版接口 HTTP " + Number(res.status) });
+      const status = Object.entries(res.trailers || res.headers || {}).find(
+        ([key]) => key.toLowerCase() === "grpc-status");
+      if (!status) return resolve({ reason: "未收到 gRPC 状态" });
+      if (String(status[1]) !== "0") return resolve({ reason: "新版接口 gRPC " + Number(status[1]) });
+      if (!data?.length || data.length > 524288) return resolve({ reason: "新版响应大小异常" });
+      resolve({ frame: data });
+    });
+  });
+}
+
+async function tryUnite() {
+  if (!GRPC_TRAILERS || $request.method !== "POST" || !isPadPlayer() ||
+      JSON.parse($persistentStore.read("SelfSurge.BiliPlayback.preferences") || "null")?.unite !== true) return {};
+  const { read, write, net, now, network } = playbackState();
+  const last = read("uniteResult");
+  if (last?.path === net.path && last.until > now) return {};
+  function fallback(reason, cooldown = false) {
+    const at = Date.now();
+    write("uniteResult", { at, path: net.path, reason, until: cooldown ? at + 60000 : 0 });
+    return {};
+  }
+  let reason = "请求格式或模式不支持";
+  try {
+    const request = uniteRequest($request.body);
+    if (!request) return fallback(reason);
+    reason = "新版接口调用失败";
+    const result = await fetchUnite(request.body);
+    if (!read("preferences")?.unite || network().path !== net.path) return {};
+    if (!result.frame) return fallback(result.reason, true);
+    reason = "新版响应不兼容";
+    const original = legacyReply(result.frame, request);
+    if (!original) return fallback(reason);
+    reason = "缺少可用的音视频轨道";
+    const converted = processResponse(true, { status: 200, body: original, converted: true });
+    const at = Date.now();
+    write("uniteResult", { at, path: net.path, ms: at - now });
+    return { response: { status: 200, headers: { "content-type": "application/grpc" },
+      trailers: { "grpc-status": "0" }, body: converted.body || original } };
+  } catch {
+    // A parse error must pass the original bytes and headers through unchanged.
+    return fallback(reason);
+  }
+}
+
+function processResponse(allowRoutes = true, response = $response) {
+  if (response.status !== 200 || !response.body) return {};
   if ($request.url.endsWith("/bilibili.app.view.v1.View/View")) {
     const cleanAds = $argument !== "false";
     const newWindow = isPadPlayer() &&
       JSON.parse($persistentStore.read("SelfSurge.BiliPlayback.preferences") || "null")?.pipNew === true;
     if (!newWindow && !cleanAds) return {};
-    const body = grpcFrame($response.body, bytes => viewReply(bytes, newWindow, cleanAds));
-    return body && body !== $response.body ? { body } : {};
+    const body = grpcFrame(response.body, bytes => viewReply(bytes, newWindow, cleanAds));
+    return body && body !== response.body ? { body } : {};
   }
   const live = $request.url.includes("/getRoomPlayInfo");
   const state = playbackState();
   const { choose, record, health, saveRoutes } = manifest(state, live ? "live" : "vod", allowRoutes);
-  let body = $response.body;
+  let body = response.body;
   let firstLiveHost;
   if (typeof body === "string") {
     const json = JSON.parse(body);
@@ -1037,19 +1230,23 @@ function processResponse(allowRoutes = true) {
     }
     if (changed) body = JSON.stringify(json);
   } else {
-    body = grpcFrame(body, bytes => playReply(bytes, choose, $request.url, state.prefs.pipScene));
+    body = grpcFrame(body, bytes => {
+      const result = playReply(bytes, choose, $request.url, state.prefs.pipScene);
+      if (response.converted) checkDash(result);
+      return result;
+    });
     if (!body) return {};
   }
   // Never publish an unresolvable local address. Rebuild from the original
   // input on storage failure, retaining PCDN filtering and native fallbacks.
-  if (!saveRoutes()) return processResponse(false);
+  if (!saveRoutes()) return processResponse(false, response);
   try {
     record(firstLiveHost);
   } catch {
     // A scheduling or storage failure must not undo the PCDN filtering.
     console.log("SelfSurge Bilibili: could not record playback");
   }
-  return body === $response.body ? {} : { body };
+  return body === response.body ? {} : { body };
 }
 
 // A manifest can contain several qualities with overlapping CDN lists.
@@ -1700,9 +1897,17 @@ function settingsState(state) {
     country, wifi: net.onWifi, cellular: net.onCell, cellularAuto: prefs.cellularAuto,
     rescue: !!prefs.rescue, audio: !!prefs.audio,
     pipScene: !!prefs.pipScene, pipNew: !!prefs.pipNew, viewAvailable: HAS_VIEW,
+    unite: !!prefs.unite, uniteAvailable: HAS_UNITE && GRPC_TRAILERS,
     dynamic: HAS_ROUTE && !!prefs.switchSince, switchAvailable: HAS_ROUTE,
     mayProbe, running: metrics.job?.kind, regions: REGIONS, durations: DURATIONS,
   };
+  if (prefs.unite) {
+    const last = state.read("uniteResult");
+    if (last?.path === net.path) {
+      const { at, reason, until, ms } = last;
+      view.uniteResult = { at, reason, until, ms };
+    }
+  }
   for (const kind of KINDS) {
     const seen = snapshot(kind);
     const override = prefs[kind];
@@ -1822,8 +2027,11 @@ async function settings() {
   const state = playbackState();
   const { prefs, write, now, MINUTE } = state;
   const experiments = { audio: "音频镜像", rescue: "重复请求自动换线",
-    pipScene: "移除小窗场景限制", pipNew: "新版小窗" };
+    pipScene: "移除小窗场景限制", pipNew: "新版小窗", unite: "新版播放接口转换" };
   if (Object.keys(experiments).includes(command?.action) && typeof command.enabled === "boolean") {
+    if (command.action === "unite" && command.enabled && !(HAS_UNITE && GRPC_TRAILERS)) {
+      return reply(409, "需要 Surge iOS 6.0 及新版播放优化模块", settingsState(state));
+    }
     if (command.action === "pipNew" && command.enabled && !HAS_VIEW) {
       return reply(409, "请先更新播放优化模块和外部资源", settingsState(state));
     }
@@ -1832,8 +2040,9 @@ async function settings() {
     }
     prefs[command.action] = command.enabled;
     if (!write("preferences", prefs)) return reply(500, "未能保存实验设置");
+    if (command.action === "unite") write("uniteResult", null);
     const label = experiments[command.action];
-    const note = command.action.startsWith("pip") ? "，请重新打开视频测试" : "";
+    const note = command.action.startsWith("pip") || command.action === "unite" ? "，请重新打开视频测试" : "";
     return reply(200, (command.enabled ? "已开启" : "已关闭") + label + note, settingsState(playbackState()));
   }
   if (command?.action === "quick" || command?.action === "relieve") {
@@ -1901,6 +2110,10 @@ async function settings() {
 }
 
 async function main() {
+  if ($script.name === "SelfSurge-Bili-Unite-v2") {
+    if ($script.type !== "http-request" || $request.url !== LEGACY_PLAY) return {};
+    return tryUnite().catch(() => ({}));
+  }
   if ($script.type === "http-request") return $request.url.startsWith(ROUTE) ? redirect() : settings();
   if ($script.type === "http-response") return processResponse();
   return {};

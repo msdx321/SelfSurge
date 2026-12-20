@@ -1396,7 +1396,7 @@
       "URL Rewrite": 2,
       "Body Rewrite": 1,
       "Map Local": 2,
-      "Script": 6,
+      "Script": 7,
       "MITM": 1
     },
     "system": "iOS",
