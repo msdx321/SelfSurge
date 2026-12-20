@@ -10,11 +10,12 @@ from converters.loon import convert_lpx
 from converters.quantumult import convert_qx
 from converters.scripts import select_script_engines
 from converters.surge import surge_module
+from converters.syntax import _split_parameters
 from integration import integrate
 from fetch import PUBLISHED_MODULE_PREFIX, PUBLISHED_PREFIX, fetch_bytes, fetch_text
 from mirrors import (
     YOUTUBE_LICENSE_URL, YOUTUBE_MODULE_NAME, YOUTUBE_MODULE_URL, YOUTUBE_REFERENCE_URL,
-    YOUTUBE_RESOURCE_PATHS, mirror, preload,
+    YOUTUBE_RESOURCE_PATHS, YOUTUBE_RESPONSE_URL, mirror, preload,
 )
 from selection import LEGACY_NAMES, select
 from startupads import STARTUP_MODULE_NAME, STARTUP_MODULE_URL, configure_fallback, startup_module
@@ -124,13 +125,6 @@ def weibo_home_tabs(module: str) -> str:
 
 
 def youtube_module(source: str) -> str:
-    for url, relative in YOUTUBE_RESOURCE_PATHS.items():
-        if url == YOUTUBE_LICENSE_URL:
-            continue
-        if url not in source:
-            raise ValueError(f"YouTube module is missing dependency: {url}")
-        source = source.replace(url, PUBLISHED_PREFIX + relative.as_posix())
-
     lines = source.splitlines()
     header_end = next(
         (index for index, line in enumerate(lines) if not line.startswith("#!")),
@@ -146,19 +140,31 @@ def youtube_module(source: str) -> str:
         )
         header.insert(desc_index + 1, "#!category=去广告")
 
-    body = lines[header_end:]
-    while body and not body[0]:
-        body.pop(0)
+    # Keep playback initialization and video CDN traffic in the app.
+    response, = (line for line in lines if line.startswith("youtube.response = "))
+    options = dict(field.split("=", 1) for field in _split_parameters(response.partition("=")[2]))
+    if options.get("type") != "http-response" or options.get("script-path") != YOUTUBE_RESPONSE_URL:
+        raise ValueError("unexpected Maasea YouTube response script")
+    options["script-path"] = PUBLISHED_PREFIX + YOUTUBE_RESOURCE_PATHS[YOUTUBE_RESPONSE_URL].as_posix()
+    options["pattern"] = (
+        r"^https:\/\/youtubei\.googleapis\.com\/youtubei\/v1\/"
+        r"(browse|next|player|search|reel\/reel_watch_sequence|guide|account\/get_setting|get_watch)(\?.*)?$"
+    )
     license_path = YOUTUBE_RESOURCE_PATHS[YOUTUBE_LICENSE_URL]
-    notes = [
+    body = [
         "",
         f"# Source: {YOUTUBE_MODULE_URL}",
         f"# Selected via ddgksf2013: {YOUTUBE_REFERENCE_URL}",
-        "# Modified by SelfSurge: added category metadata and mirrored script paths.",
+        "# Modified by SelfSurge: mirror only the response script for selected YouTube API endpoints.",
         f"# License: Apache-2.0 {PUBLISHED_PREFIX}{license_path.as_posix()}",
         "",
+        "[Script]",
+        "youtube.response = " + ",".join(f"{key}={value}" for key, value in options.items()),
+        "",
+        "[MITM]",
+        "hostname = %APPEND% youtubei.googleapis.com",
     ]
-    return "\n".join(header + notes + body).rstrip() + "\n"
+    return "\n".join(header + body) + "\n"
 
 
 def _preserve_urls(files: dict[Path, bytes], modules: dict, resources: dict) -> None:
@@ -198,8 +204,7 @@ def build() -> tuple[dict[Path, bytes], dict, list[dict]]:
                 source = fetch_text(source_url)
                 module = youtube_module(source)
                 decisions[name].update(upstream="Maasea / ddgksf2013", format="surge",
-                                       source_sha256=hashlib.sha256(source.encode()).hexdigest(),
-                                       reason="沿用墨鱼推荐的 Maasea 原生 Surge 版本，保留分离的请求与响应脚本。")
+                                       source_sha256=hashlib.sha256(source.encode()).hexdigest())
                 decisions[name]["alternatives"].append({"upstream": "Kelee", "url": candidate.url})
             elif candidate.format == "loon":
                 module = convert_lpx(candidate.text, source_url=source_url,

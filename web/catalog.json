@@ -14402,7 +14402,7 @@
     "warnings": [],
     "source": "https://raw.githubusercontent.com/Maasea/sgmodule/master/YouTube.Enhance.sgmodule",
     "sections": {
-      "Script": 3,
+      "Script": 1,
       "MITM": 1
     },
     "alternatives": [
@@ -14416,7 +14416,7 @@
         "url": "https://kelee.one/Tool/Loon/Lpx/YouTube_remove_ads.lpx"
       }
     ],
-    "reason": "沿用墨鱼推荐的 Maasea 原生 Surge 版本，保留分离的请求与响应脚本。",
+    "reason": "仅使用 Maasea 的响应脚本处理信息流和播放器等接口。播放初始化由客户端处理，部分视频广告可能保留。",
     "arguments": "屏蔽上传按钮:true,屏蔽选段按钮:true,屏蔽Shorts按钮:false,字幕翻译语言:off,启用调试模式:false",
     "help": "- 屏蔽参数：[true, false] \\n- 翻译参数：[语言代码, off] \\n\\n1. 语言代码遵循 Google Translate Languages Codes, 当填入 off 时关闭翻译\\n2. 开启调试模式用于输出更多日志"
   },

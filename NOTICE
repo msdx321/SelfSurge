@@ -38,10 +38,11 @@ from https://github.com/k6nfmm7dbr-commits/douyin-lite. SelfSurge translates
 their ad hostname regex to a Surge wildcard. The MIT license is included at
 resources/licenses/douyin-lite-LICENSE.
 
-YouTube_remove_ads.sgmodule and its mirrored scripts come from Maasea's
-Apache-2.0-licensed native Surge module. SelfSurge adds category metadata and
-replaces its script URLs with local mirrors. The upstream license is mirrored
-at resources/licenses/Maasea-sgmodule-LICENSE.
+YouTube_remove_ads.sgmodule adapts Maasea's Apache-2.0-licensed Surge module.
+SelfSurge runs the mirrored response script on selected YouTube API endpoints
+and leaves playback initialization and video CDN traffic untouched. The request
+script remains available for older subscriptions. The upstream license is
+mirrored at resources/licenses/Maasea-sgmodule-LICENSE.
 
 ddgksf2013 app modules are adapted from
 https://github.com/ddgksf2013/Rewrite/tree/master/AdBlock.

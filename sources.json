@@ -1838,6 +1838,7 @@
       "url": "https://kelee.one/Resource/JavaScript/YouTube/YouTube_Subtitles_Translate/YouTube_Subtitles_response.js"
     },
     "scripts/YouTube/YouTube_remove_ads/YouTube_remove_ads_request.js": {
+      "retained": true,
       "sha256": "3ecca15e06e76a31720092c581180f648ef2c45e494644941ba985c878efbb26",
       "url": "https://raw.githubusercontent.com/Maasea/sgmodule/master/Script/Youtube/youtube.request.js"
     },
@@ -12526,7 +12527,7 @@
       "coverage": "body-or-script",
       "format": "surge",
       "icon_source": "https://github.com/luestr/IconResource/blob/main/App_icon/120px/YouTube.png",
-      "reason": "沿用墨鱼推荐的 Maasea 原生 Surge 版本，保留分离的请求与响应脚本。",
+      "reason": "仅使用 Maasea 的响应脚本处理信息流和播放器等接口。播放初始化由客户端处理，部分视频广告可能保留。",
       "source_sha256": "9c7464733c54417da36aff09482d1287cee5ecd531ad856842912704b5b3f64d",
       "upstream": "Maasea / ddgksf2013"
     },

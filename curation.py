@@ -531,7 +531,7 @@ REVIEWS = {
     "XiaChuFang": Review("XiaChuFang_remove_ads.lpx", "广告接口和食谱页分别处理，跳过依赖历史日期的图片规则。"),
     "XiaoCan": Review("XiaoCan_remove_ads.lpx", "广告请求与主题配置重合，保留原有的客户端规则。"),
     "YiSchool": Review("YiSchool_remove_ads.lpx", "广告目录已包含启动广告，应用列表按字段清理。"),
-    "YouTube": Review("YouTube_remove_ads.lpx", "使用墨鱼推荐的 Maasea 原生 Surge 版本。请求和响应各处理一次。"),
+    "YouTube": Review("YouTube_remove_ads.lpx", "仅使用 Maasea 的响应脚本处理信息流和播放器等接口。播放初始化由客户端处理，部分视频广告可能保留。"),
     "YunmaiScale": Review("YunmaiScale_remove_ads.lpx", "好轻覆盖云麦同一个广告路径，另有首页与弹窗处理。"),
     "Zhibo8": Review("Zhibo8_remove_ads.lpx", "对直播吧的配置只清理广告字段，保留启动所需的配置。"),
     "ZhuanZhuan": Review("ZhuanZhuan_remove_ads.lpx", "保留开屏、弹窗与信息流过滤，不重复改写商品列表。"),

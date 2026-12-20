@@ -7,13 +7,11 @@
 
 # Source: https://raw.githubusercontent.com/Maasea/sgmodule/master/YouTube.Enhance.sgmodule
 # Selected via ddgksf2013: https://raw.githubusercontent.com/ddgksf2013/Rewrite/master/AdBlock/YoutubeAds.conf
-# Modified by SelfSurge: added category metadata and mirrored script paths.
+# Modified by SelfSurge: mirror only the response script for selected YouTube API endpoints.
 # License: Apache-2.0 https://raw.githubusercontent.com/msdx321/SelfSurge/main/resources/licenses/Maasea-sgmodule-LICENSE
 
 [Script]
-youtube.response = type=http-response,pattern=^https:\/\/youtubei\.googleapis\.com\/(youtubei\/v1\/(browse|next|player|search|reel\/reel_watch_sequence|guide|account\/get_setting|get_watch|log_event|config))(\?(.*))?$,requires-body=1,max-size=-1,binary-body-mode=1,script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/YouTube/YouTube_remove_ads/YouTube_remove_ads_response.js,argument="{"captionLang":"{{{字幕翻译语言}}}","blockUpload":{{{屏蔽上传按钮}}},"blockImmersive":{{{屏蔽选段按钮}}},"blockShorts":{{{屏蔽Shorts按钮}}},"debug":{{{启用调试模式}}}}"
-youtube.request.init = type=http-request,pattern=^https?:\/\/[\w-]+\.googlevideo\.com\/initplayback.+&ack.*,requires-body=1,max-size=-1,binary-body-mode=1,script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/YouTube/YouTube_remove_ads/YouTube_remove_ads_request.js,argument="{"captionLang":"{{{字幕翻译语言}}}"}"
-youtube.request.log_event = type=http-request,pattern=^https:\/\/youtubei\.googleapis\.com\/youtubei\/v1\/log_event,requires-body=1,max-size=-1,binary-body-mode=1,script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/YouTube/YouTube_remove_ads/YouTube_remove_ads_request.js
+youtube.response = type=http-response,pattern=^https:\/\/youtubei\.googleapis\.com\/youtubei\/v1\/(browse|next|player|search|reel\/reel_watch_sequence|guide|account\/get_setting|get_watch)(\?.*)?$,requires-body=1,max-size=-1,binary-body-mode=1,script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/YouTube/YouTube_remove_ads/YouTube_remove_ads_response.js,argument="{"captionLang":"{{{字幕翻译语言}}}","blockUpload":{{{屏蔽上传按钮}}},"blockImmersive":{{{屏蔽选段按钮}}},"blockShorts":{{{屏蔽Shorts按钮}}},"debug":{{{启用调试模式}}}}"
 
 [MITM]
-hostname = %APPEND% *.googlevideo.com, youtubei.googleapis.com
+hostname = %APPEND% youtubei.googleapis.com

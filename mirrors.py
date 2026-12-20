@@ -27,18 +27,13 @@ YOUTUBE_REFERENCE_URL = (
 YOUTUBE_LICENSE_URL = (
     "https://raw.githubusercontent.com/Maasea/sgmodule/master/LICENSE"
 )
+YOUTUBE_RESPONSE_URL = (
+    "https://raw.githubusercontent.com/Maasea/sgmodule/master/"
+    "Script/Youtube/youtube.response.js"
+)
 YOUTUBE_RESOURCE_PATHS = {
-    (
-        "https://raw.githubusercontent.com/Maasea/sgmodule/master/"
-        "Script/Youtube/youtube.response.js"
-    ): Path(
+    YOUTUBE_RESPONSE_URL: Path(
         "scripts/YouTube/YouTube_remove_ads/YouTube_remove_ads_response.js"
-    ),
-    (
-        "https://raw.githubusercontent.com/Maasea/sgmodule/master/"
-        "Script/Youtube/youtube.request.js"
-    ): Path(
-        "scripts/YouTube/YouTube_remove_ads/YouTube_remove_ads_request.js"
     ),
     YOUTUBE_LICENSE_URL: Path("resources/licenses/Maasea-sgmodule-LICENSE"),
 }
