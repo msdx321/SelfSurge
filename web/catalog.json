@@ -1396,12 +1396,12 @@
       "URL Rewrite": 2,
       "Body Rewrite": 1,
       "Map Local": 2,
-      "Script": 7,
+      "Script": 5,
       "MITM": 1
     },
     "system": "iOS",
     "arguments": "removePlayerAds:true",
-    "help": "removePlayerAds 同时移除视频详情页广告、新版播放器的推广提示和广告片段。若已在 Biliverse ADBlock 关闭此功能，请在这里也设为 false。",
+    "help": "removePlayerAds 同时移除新版播放器的推广提示和广告片段。若已在 Biliverse ADBlock 关闭此功能，请在这里也设为 false。",
     "requirement": "CORE_VERSION>=20"
   },
   {

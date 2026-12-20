@@ -1425,7 +1425,7 @@
       "url": "https://biliverse.github.io/settings/home.json"
     },
     "resources/Bilibili/playback.html": {
-      "sha256": "647bbe543d943da2b3f4a78e9ba0ad43e9dab5548601cbf75a169e8196118576",
+      "sha256": "9414d77cdfcbb5375b60f4b9b3ae6778272958ad1b6cd8ff97dc40c555432ecb",
       "url": "https://raw.githubusercontent.com/msdx321/SelfSurge/main/resources/Bilibili/playback.html"
     },
     "resources/JQLang/Amap/search_poi_detail.jq": {
@@ -1519,7 +1519,7 @@
       "url": "https://kelee.one/Resource/JavaScript/Bilibili/Bilibili_proto_response_kokoryh.js"
     },
     "scripts/Bilibili/playback.js": {
-      "sha256": "1c9decf62d6fe5d990a979f948e6639f4bfda10b51c981549838dcabd0e5b9c3",
+      "sha256": "73c534f1e74d2ce9842f843c11713e183b939b3d35de20d37144f32c04949d87",
       "url": "https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/Bilibili/playback.js"
     },
     "scripts/Bixin/common_tab.js": {
@@ -3452,7 +3452,7 @@
       "coverage": "playback",
       "format": "surge",
       "reason": "过滤已知 PCDN，验证点播 UPOS 镜像，按出口地区和实测结果选择点播与直播线路。",
-      "source_sha256": "7ff83f3ea5c69bd3d0312d50b0731174b99e082cf7a4f6a7f0d84360eaebc44c",
+      "source_sha256": "48515858600892ac1f70e06c3d940d1f60978f40d4f04277faf9f4a0bd37ce7d",
       "upstream": "SelfSurge"
     },
     "Bilibili_remove_ads.sgmodule": {

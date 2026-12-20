@@ -6,7 +6,7 @@ import re
 import shutil
 import subprocess
 import unittest
-from urllib.parse import unquote, urlsplit
+from urllib.parse import unquote
 from unittest.mock import patch
 
 from generate import (
@@ -283,7 +283,7 @@ class CatalogConversionTest(unittest.TestCase):
         )
         for module in (ROOT / "modules").glob("*.sgmodule"):
             for url in re.findall(raw_prefix + r"[^,\s\"]+", module.read_text()):
-                relative = unquote(urlsplit(url.removeprefix(raw_prefix)).path)
+                relative = unquote(url.removeprefix(raw_prefix))
                 self.assertTrue((ROOT / relative).is_file(), url)
 
     def test_youtube_uses_maasea_surge_module(self) -> None:

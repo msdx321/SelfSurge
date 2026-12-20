@@ -8,7 +8,7 @@
 #!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/Bilibili.png
 #!raw-url=https://raw.githubusercontent.com/msdx321/SelfSurge/main/modules/Bilibili_Playback.sgmodule
 #!arguments=removePlayerAds:true
-#!arguments-desc=removePlayerAds 同时移除视频详情页广告、新版播放器的推广提示和广告片段。若已在 Biliverse ADBlock 关闭此功能，请在这里也设为 false。
+#!arguments-desc=removePlayerAds 同时移除新版播放器的推广提示和广告片段。若已在 Biliverse ADBlock 关闭此功能，请在这里也设为 false。
 
 # Source: https://raw.githubusercontent.com/msdx321/SelfSurge/main/modules/Bilibili_Playback.sgmodule
 # 同一响应只会执行首个匹配的脚本。保留主配置对媒体连接的分流。
@@ -41,10 +41,7 @@ http-response-jq ^https?://app\.bili(?:bili\.com|api\.net)/x/v2/account/mine(?:/
 [Script]
 # v2 标记表示本模块含本地切线入口。只处理本机生成的地址，不解密视频 CDN。
 SelfSurge-Bili-Route = type=http-request,pattern=^https://app\.bilibili\.com/settings/selfsurge-playback/route/,timeout=2,engine=webview,script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/Bilibili/playback.js
-SelfSurge-Bili-Settings-v2 = type=http-request,pattern=^https://app\.bilibili\.com/settings/selfsurge-playback/api$,requires-body=true,max-size=2048,timeout=22,engine=webview,argument=pip-unite,script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/Bilibili/playback.js
-# 单独缓存此入口，避免升级时旧版脚本把播放请求当作面板 API。仅 iPad 在 Surge iOS 6+ 可启用。
-SelfSurge-Bili-Unite-v2 = type=http-request,pattern=^https://grpc\.biliapi\.net/bilibili\.app\.playurl\.v1\.PlayURL/PlayView$,requires-body=true,binary-body-mode=true,max-size=524288,timeout=5,engine=webview,argument="{{{removePlayerAds}}}",script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/Bilibili/playback.js?unite=1
-SelfSurge-Bili-View = type=http-response,pattern=^https://grpc\.biliapi\.net/bilibili\.app\.view\.v1\.View/View$,requires-body=true,binary-body-mode=true,max-size=524288,engine=webview,argument="{{{removePlayerAds}}}",script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/Bilibili/playback.js
+SelfSurge-Bili-Settings-v2 = type=http-request,pattern=^https://app\.bilibili\.com/settings/selfsurge-playback/api$,requires-body=true,max-size=2048,timeout=22,engine=webview,script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/Bilibili/playback.js
 SelfSurge-Bili-Player-v2 = type=http-response,pattern=^https?://(?:grpc|app)\.bili(?:bili\.com|api\.net)/bilibili\.(?:app\.playerunite\.v1\.Player/PlayViewUnite|app\.playurl\.v1\.PlayURL/PlayView|pgc\.gateway\.player\.v2\.PlayURL/PlayView)$,requires-body=true,binary-body-mode=true,max-size=524288,engine=webview,argument="{{{removePlayerAds}}}",script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/Bilibili/playback.js
 SelfSurge-Bili-VOD-v2 = type=http-response,pattern=^https?://api\.bili(?:bili\.com|api\.net)/(?:x/player/(?:wbi/)?playurl|pgc/player/(?:api|web)/(?:v2/)?playurl(?:/html5)?)(?:\?|$),requires-body=true,max-size=524288,engine=webview,script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/Bilibili/playback.js
 SelfSurge-Bili-Live = type=http-response,pattern=^https?://api\.live\.bilibili\.com/xlive/(?:app|web)-room/v2/index/getRoomPlayInfo(?:\?|$),requires-body=true,max-size=524288,engine=webview,script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/Bilibili/playback.js
