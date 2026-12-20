@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import textwrap
 from pathlib import Path
 
 from catalog import catalog_entry, metadata, prepare_module
@@ -24,6 +25,8 @@ ROOT = Path(__file__).parent
 WEIBO_MODULE_NAME = "Weibo_remove_ads.sgmodule"
 BILIBILI_PLAYBACK = "Bilibili_Playback.sgmodule"
 BILIVERSE_HOME = "https://biliverse.github.io/settings/home.json"
+BILIVERSE_PLAYER = "https://raw.githubusercontent.com/Biliverse/ADBlock/v0.7.5/src/process/Response.mjs"
+BILIVERSE_PLAYER_SHA256 = "858c8027bc520721999bfe6baeb2119841ba70cda632293f39c06016d85206af"
 
 
 def bilibili_playback() -> tuple[str, dict]:
@@ -37,13 +40,41 @@ def bilibili_playback() -> tuple[str, dict]:
     }
 
 
+def biliverse_player(script: str, source: bytes) -> str:
+    """Include just ADBlock's three player handlers, with local wire I/O and no logging."""
+    if hashlib.sha256(source).hexdigest() != BILIVERSE_PLAYER_SHA256:
+        raise ValueError("unexpected Biliverse ADBlock player source")
+    response = source.decode()
+    cases = []
+    for reply in ("PlayViewReply", "PlayViewUniteReply", "PGCPlayViewReply"):
+        before, rest = response.split(f"body = {reply}.fromBinary(rawBody);")
+        code, _ = rest.split(f"rawBody = {reply}.toBinary(body);")
+        lines = [line for line in textwrap.dedent(code).strip().splitlines()
+                 if "Console." not in line and "const oldLength =" not in line]
+        block = "\n".join(lines).replace("} else {\n}", "}")
+        if reply == "PlayViewUniteReply":
+            guard = before.rstrip().splitlines()[-1].strip()
+            block = guard + "\n" + textwrap.indent(block, "\t") + "\n}"
+        body = textwrap.indent(block.expandtabs(2), "      ")
+        cases.append(f'    case "{reply}": {{\n{body}\n      break;\n    }}')
+    prefix, start, rest = script.partition("    // Begin generated ADBlock handlers\n")
+    _, end, suffix = rest.partition("    // End generated ADBlock handlers\n")
+    if not start or not end:
+        raise ValueError("missing ADBlock player insertion point")
+    return prefix + start + "\n".join(cases) + "\n" + end + suffix
+
+
 def add_bilibili_resources(files: dict[Path, bytes], resources: dict) -> None:
-    for path in (Path("scripts/Bilibili/playback.js"), Path("resources/Bilibili/playback.html")):
-        files[path] = (ROOT / path).read_bytes()
+    script = Path("scripts/Bilibili/playback.js")
+    page = Path("resources/Bilibili/playback.html")
+    files[script] = biliverse_player((ROOT / script).read_text(encoding="utf-8"), fetch_bytes(BILIVERSE_PLAYER)).encode()
+    files[page] = (ROOT / page).read_bytes()
+    for path in (script, page):
         resources[path.as_posix()] = {
             "url": PUBLISHED_PREFIX + path.as_posix(),
             "sha256": hashlib.sha256(files[path]).hexdigest(),
         }
+    resources[script.as_posix()].update(player_source=BILIVERSE_PLAYER, player_sha256=BILIVERSE_PLAYER_SHA256)
 
     # Enhanced serves its menu with Map Local. Extend that JSON at build time
     # so opening the page needs neither a second script nor a live upstream fetch.

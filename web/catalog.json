@@ -1401,7 +1401,7 @@
     },
     "system": "iOS",
     "arguments": "removePlayerAds:true",
-    "help": "removePlayerAds 同时移除新版播放器的推广提示和广告片段。若已在 Biliverse ADBlock 关闭此功能，请在这里也设为 false。",
+    "help": "removePlayerAds 允许选线后调用内置的 Biliverse ADBlock 播放器去广告逻辑。新版播放器遵循 ADBlock 已保存的 View.AD 设置，未设置时默认开启。若仅在另一个模块的参数中关闭，请在这里也设为 false。",
     "requirement": "CORE_VERSION>=20"
   },
   {

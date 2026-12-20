@@ -71,7 +71,10 @@ remain applicable; SelfSurge does not relicense these sources.
 The Bilibili playback script and resources/Bilibili/playback.html are
 maintained by SelfSurge. The module adds a playback link to the Biliverse
 menu from https://biliverse.github.io/settings/home.json and serves the
-result as resources/Bilibili/home.json.
+result as resources/Bilibili/home.json. The build extracts three playback
+handlers from https://github.com/Biliverse/ADBlock/tree/v0.7.5, omits logging,
+and uses SelfSurge's Protobuf reader and writer. The Apache-2.0 license text
+is included at resources/licenses/Maasea-sgmodule-LICENSE.
 
 Other files under scripts/ and resources/ are unmodified mirrors except for
 scripts/adapted/. These adapters translate Quantumult X status strings

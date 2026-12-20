@@ -65,7 +65,8 @@ function playbackState() {
     // Network changes are observed on the next Bilibili request. A new epoch
     // also invalidates old samples when returning to the previous network.
     prefs = { net: net.id, epoch: now, cellularAuto: prefs?.cellularAuto === true,
-      switchSince: prefs?.switchSince || 0, rescue: prefs?.rescue === true, audio: prefs?.audio === true };
+      switchSince: prefs?.switchSince || 0, rescue: prefs?.rescue === true, audio: prefs?.audio === true,
+      background: prefs?.background === true, cast: prefs?.cast === true };
     write("preferences", prefs);
   }
   for (const kind of ["vod", "live"]) {
@@ -875,16 +876,16 @@ function join(parts) {
   return out;
 }
 
-function bytesField(id, bytes) {
+// Keep the header and payload separate until the parent message is joined.
+function bytesHeader(id, length) {
   // All rewritten tags in the schema below fit in one byte.
   const header = [id * 8 + 2];
-  let length = bytes.length;
   while (length >= 128) {
     header.push((length & 127) | 128);
     length >>>= 7;
   }
   header.push(length);
-  return join([header, bytes]);
+  return header;
 }
 
 // A null child removes that field, or invalidates its parent if required.
@@ -898,15 +899,15 @@ function rewrite(bytes, handlers, required = []) {
       continue;
     }
     changed = true;
-    if (next !== null) parts.push(bytesField(id, next));
+    if (next !== null) parts.push(bytesHeader(id, next.length), next);
     else if (required.includes(id)) return null;
   }
   return changed ? join(parts) : bytes;
 }
 
-function playReply(bytes, choose, url) {
+function playReply(bytes, choose, url, prefs) {
   const decoder = new TextDecoder("utf-8", { fatal: true });
-  const cleanAds = $argument !== "false";
+  let encoder;
   function track(msg, base, audioKind) {
     const parts = fields(msg);
     const isUrl = field => field.wire === 2 && (field.id === base || field.id === base + 1);
@@ -919,9 +920,16 @@ function playReply(bytes, choose, url) {
       "", main ? audioKind : undefined);
     if (!urls.length) return null;
     if (main && urls.length === links.length && urls.every((field, i) => field === ordered[i])) return msg;
-    const newFields = urls.map((field, i) => bytesField(i ? base + 1 : base,
-      typeof field === "string" ? new TextEncoder().encode(field) : field.value));
-    return join(parts.flatMap(field => field === links[0] ? newFields : isUrl(field) ? [] : [field.raw]));
+    const output = [];
+    for (const part of parts) {
+      if (!isUrl(part)) output.push(part.raw);
+      if (part !== links[0]) continue;
+      for (const [i, field] of urls.entries()) {
+        const value = typeof field === "string" ? (encoder ||= new TextEncoder()).encode(field) : field.value;
+        output.push(bytesHeader(i ? base + 1 : base, value.length), value);
+      }
+    }
+    return join(output);
   }
 
   // @biliverse/protobuf 1.1.0: DashVideo 1/2, DashItem 2/3, ResponseUrl 4/5.
@@ -930,25 +938,145 @@ function playReply(bytes, choose, url) {
   const segments = msg => rewrite(msg, { 1: segment => track(segment, 4) }, [1]);
   const stream = msg => rewrite(msg, { 2: video => track(video, 1), 3: segments }, [2, 3]);
   const vod = msg => rewrite(msg, { 5: stream, 6: audio, 7: optionalAudio("dolby"), 9: optionalAudio("flac") });
-  function fragment(msg) {
-    const info = fields(msg).find(field => field.id === 1 && field.wire === 2);
-    if (cleanAds && info && fields(info.value).some(f => f.id === 3 && f.wire === 0 && f.value === 1)) {
-      return null;
-    }
-    return rewrite(msg, { 2: vod });
+  const routed = rewrite(bytes, { 1: vod });
+  // Route the main video first regardless of field order. Defer fragment
+  // URLs until serialization so discarded ads can never become probe samples.
+  const fragments = kept => list => rewrite(list, {
+    1: item => kept && !kept.has(item.byteOffset) ? null : rewrite(item, { 2: vod }),
+  });
+  // Surge runs a single response script. Tail-call ADBlock on the routed
+  // message, with one frame and one $done, even when routing was a no-op.
+  try {
+    return adBlockReply(routed, url, prefs, fragments);
+  } catch {
+    console.log("SelfSurge Bilibili: skipped ADBlock player processing");
+    return routed;
   }
-  const handlers = { 1: vod };
-  if (url.endsWith("/PlayViewUnite")) {
-    if (cleanAds) handlers[9] = view => rewrite(view, { 2: () => null });
-    handlers[10] = list => rewrite(list, { 1: fragment });
-  } else if (cleanAds && url.includes("/bilibili.pgc.")) {
-    handlers[5] = view => rewrite(view, { 8: () => null });
-    handlers[6] = extra => rewrite(extra, { 3: () => new Uint8Array() });
+}
+
+// https://github.com/Biliverse/ADBlock/blob/v0.7.5/src/process/Response.mjs
+// SelfSurge extracts the player branches without logging or transport code.
+// Apache-2.0: https://github.com/Biliverse/ADBlock/blob/v0.7.5/LICENSE
+function adBlockPlayer(reply, body, Settings) {
+  const FragmentType = { AD_FRAGMENT: 1 };
+  switch (reply) {
+    // Begin generated ADBlock handlers
+    case "PlayViewReply": {
+      const oldBackgroundConf = body.playArc?.backgroundPlayConf;
+      if (oldBackgroundConf && (!oldBackgroundConf.isSupport || oldBackgroundConf.disabled)) {
+        body.playArc.backgroundPlayConf.isSupport = true;
+        body.playArc.backgroundPlayConf.disabled = false;
+        body.playArc.backgroundPlayConf.extraContent = null;
+      }
+      break;
+    }
+    case "PlayViewUniteReply": {
+      if (Settings?.View?.AD !== false) {
+        if (body.viewInfo?.promptBar) {
+          body.viewInfo.promptBar = undefined;
+        }
+        if (body.fragmentVideo?.videos?.length) {
+          body.fragmentVideo.videos = body.fragmentVideo.videos.filter(item => item.fragmentInfo?.fragmentType !== FragmentType.AD_FRAGMENT);
+        }
+      }
+      break;
+    }
+    case "PGCPlayViewReply": {
+      if (body.viewInfo?.tryWatchPromptBar) {
+        body.viewInfo.tryWatchPromptBar = undefined;
+      }
+      if (body.playExtConf?.castTips) {
+        body.playExtConf.castTips = { code: 0, message: "" };
+      }
+      break;
+    }
+    // End generated ADBlock handlers
+  }
+}
+
+function adBlockSettings() {
+  try {
+    const stored = JSON.parse($persistentStore.read("Biliverse") || "{}")?.ADBlock?.Settings;
+    const settings = typeof stored === "string" ? JSON.parse(stored) : stored;
+    const ad = settings?.View?.AD;
+    return { View: { AD: ad !== false && ad !== "false" } };
+  } catch {
+    return {};
+  }
+}
+
+// Expose only the fields ADBlock reads. Keep every other field in its
+// original wire representation, including URLs rewritten by playReply.
+function adBlockReply(bytes, url, prefs, fragments) {
+  const value = (msg, id, wire = 2) => msg && fields(msg).find(f => f.id === id && f.wire === wire)?.value;
+  const clean = $argument !== "false";
+  if (url.includes("/bilibili.pgc.")) {
+    if (!clean) return bytes;
+    const prompt = value(value(bytes, 5), 8);
+    const tips = value(value(bytes, 6), 3);
+    const body = { viewInfo: { tryWatchPromptBar: prompt }, playExtConf: { castTips: tips } };
+    adBlockPlayer("PGCPlayViewReply", body);
+    const handlers = {};
+    if (body.viewInfo.tryWatchPromptBar !== prompt) handlers[5] = view => rewrite(view, { 8: () => null });
+    if (body.playExtConf.castTips !== tips) handlers[6] = extra => rewrite(extra, { 3: () => new Uint8Array() });
+    return rewrite(bytes, handlers);
+  }
+
+  // Only release a disabled, explicitly supported control. Never invent
+  // support, change device settings or touch the small-window capability.
+  const unite = url.endsWith("/PlayViewUnite");
+  function control(msg, legacyBackground) {
+    const parts = fields(msg);
+    const flag = id => parts.find(f => f.id === id && f.wire === 0)?.value === 1;
+    if (!flag(1)) return msg;
+    const disabled = flag(2);
+    if (legacyBackground) {
+      const conf = { isSupport: true, disabled };
+      adBlockPlayer("PlayViewReply", { playArc: { backgroundPlayConf: conf } });
+      if (conf.disabled === disabled) return msg;
+    } else if (!disabled) return msg;
+    return join(parts.filter(f => !(f.id === 2 && f.wire === 0) && !(f.id === 3 && f.wire === 2) &&
+      !(unite && f.id === 4 && (f.wire === 0 || f.wire === 2))).map(f => f.raw));
+  }
+  if (!unite) {
+    if (!prefs.background && !prefs.cast) return bytes;
+    return rewrite(bytes, { 5: arc => rewrite(arc, {
+      1: prefs.background && (msg => control(msg, true)), 3: prefs.cast && control,
+    }) });
+  }
+  const handlers = { 10: fragments() };
+  if (prefs.background || prefs.cast) {
+    handlers[2] = arc => rewrite(arc, { 1: entry => {
+      const key = value(entry, 1, 0);
+      return (key === 9 && prefs.background) || (key === 2 && prefs.cast) ?
+        rewrite(entry, { 2: control }) : entry;
+    } });
+  }
+  if (clean) {
+    let promptBar;
+    const videos = [];
+    for (const part of fields(bytes)) {
+      if (part.wire !== 2) continue;
+      if (part.id === 9) promptBar ||= value(part.value, 2);
+      if (part.id !== 10) continue;
+      for (const item of fields(part.value)) {
+        if (item.id !== 1 || item.wire !== 2) continue;
+        const fragmentType = value(value(item.value, 1), 3, 0);
+        videos.push({ offset: item.value.byteOffset, fragmentInfo: { fragmentType } });
+      }
+    }
+    const body = { viewInfo: { promptBar }, fragmentVideo: { videos } };
+    const settings = promptBar || videos.length ? adBlockSettings() : undefined;
+    adBlockPlayer("PlayViewUniteReply", body, settings);
+    if (body.viewInfo.promptBar !== promptBar) handlers[9] = view => rewrite(view, { 2: () => null });
+    if (body.fragmentVideo.videos.length !== videos.length) {
+      handlers[10] = fragments(new Set(body.fragmentVideo.videos.map(item => item.offset)));
+    }
   }
   return rewrite(bytes, handlers);
 }
 
-function grpcFrame(frame, choose) {
+function grpcFrame(frame, choose, prefs) {
   if (frame.length < 5 || frame[0] > 1 ||
       new DataView(frame.buffer, frame.byteOffset).getUint32(1) !== frame.length - 5) return;
   let bytes = frame.subarray(5);
@@ -958,7 +1086,7 @@ function grpcFrame(frame, choose) {
     bytes = $utils.ungzip(bytes);
     if (!bytes || bytes.length > 2097152) return;
   }
-  const result = playReply(bytes, choose, $request.url);
+  const result = playReply(bytes, choose, $request.url, prefs);
   if (result === bytes) return frame;
   // gRPC allows each message to be uncompressed even with grpc-encoding: gzip.
   const out = new Uint8Array(5 + result.length);
@@ -970,7 +1098,8 @@ function grpcFrame(frame, choose) {
 function processResponse(allowRoutes = true) {
   if ($response.status !== 200 || !$response.body) return {};
   const live = $request.url.includes("/getRoomPlayInfo");
-  const { choose, record, health, saveRoutes } = manifest(playbackState(), live ? "live" : "vod", allowRoutes);
+  const state = playbackState();
+  const { choose, record, health, saveRoutes } = manifest(state, live ? "live" : "vod", allowRoutes);
   let body = $response.body;
   let firstLiveHost;
   if (typeof body === "string") {
@@ -983,7 +1112,12 @@ function processResponse(allowRoutes = true) {
     }
     if (changed) body = JSON.stringify(json);
   } else {
-    body = grpcFrame(body, choose);
+    for (const section of [$response.headers, $response.trailers]) {
+      const failed = Object.entries(section || {}).some(([key, value]) =>
+        key.toLowerCase() === "grpc-status" && String(value) !== "0");
+      if (failed) return {};
+    }
+    body = grpcFrame(body, choose, state.prefs);
     if (!body) return {};
   }
   // Never publish an unresolvable local address. Rebuild from the original
@@ -1693,7 +1827,7 @@ function settingsState(state) {
   }
   const view = {
     country, wifi: net.onWifi, cellular: net.onCell, cellularAuto: prefs.cellularAuto,
-    rescue: !!prefs.rescue, audio: !!prefs.audio,
+    rescue: !!prefs.rescue, audio: !!prefs.audio, background: !!prefs.background, cast: !!prefs.cast,
     dynamic: HAS_ROUTE && !!prefs.switchSince, switchAvailable: HAS_ROUTE,
     mayProbe, running: metrics.job?.kind, regions: REGIONS, durations: DURATIONS,
   };
@@ -1838,6 +1972,7 @@ async function settings() {
   const { prefs, write, now, MINUTE } = state;
   const switches = {
     cellular: "蜂窝网络测速", dynamic: "播放中自动切线", rescue: "重复请求自动换线", audio: "音频镜像",
+    background: "后台播放", cast: "投屏",
   };
   const { action, enabled } = command || {};
   if (Object.keys(switches).includes(action) && typeof enabled === "boolean") {

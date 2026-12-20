@@ -259,6 +259,14 @@
         <div>音频镜像<p class="sub" id="audioNote">按音轨类型分别验证镜像，保留原始地址。开启重复请求换线后，已验证的音轨也可换线。</p></div>
         <input id="audio" type="checkbox" role="switch" aria-label="音频镜像" aria-describedby="audioNote">
       </label>
+      <label class="row spread option" hidden>
+        <div>后台播放<p class="sub" id="backgroundNote">仅在播放器声明支持时尝试恢复后台播放。</p></div>
+        <input id="background" type="checkbox" role="switch" aria-label="后台播放" aria-describedby="backgroundNote">
+      </label>
+      <label class="row spread option" hidden>
+        <div>投屏<p class="sub" id="castNote">仅在播放器声明支持时尝试恢复投屏入口。</p></div>
+        <input id="cast" type="checkbox" role="switch" aria-label="投屏" aria-describedby="castNote">
+      </label>
     </div>
   </section>
 </div>
@@ -583,8 +591,10 @@
       (state.rescue ? "已暂停，重新开启自动切线后恢复。" : "请先开启播放中自动切线。") :
       state.rescue && paused ? "当前网络暂停换线。" :
       "20 秒内连续请求同一分段 3 次时尝试换线，同一轨道冷却 5 分钟。拖动进度也可能触发。";
-    el("audio").parentElement.hidden = !("audio" in state);
-    el("audio").checked = !!state.audio;
+    for (const key of ["audio", "background", "cast"]) {
+      el(key).parentElement.hidden = !(key in state);
+      el(key).checked = !!state[key];
+    }
   }
 
   function renderNetwork(data) {

@@ -8,10 +8,11 @@
 #!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/Bilibili.png
 #!raw-url=https://raw.githubusercontent.com/msdx321/SelfSurge/main/modules/Bilibili_Playback.sgmodule
 #!arguments=removePlayerAds:true
-#!arguments-desc=removePlayerAds 同时移除新版播放器的推广提示和广告片段。若已在 Biliverse ADBlock 关闭此功能，请在这里也设为 false。
+#!arguments-desc=removePlayerAds 允许选线后调用内置的 Biliverse ADBlock 播放器去广告逻辑。新版播放器遵循 ADBlock 已保存的 View.AD 设置，未设置时默认开启。若仅在另一个模块的参数中关闭，请在这里也设为 false。
 
 # Source: https://raw.githubusercontent.com/msdx321/SelfSurge/main/modules/Bilibili_Playback.sgmodule
-# 同一响应只会执行首个匹配的脚本。保留主配置对媒体连接的分流。
+# 同一响应只执行首个匹配的脚本。选线后调用 Biliverse ADBlock v0.7.5 的播放分支。
+# 仅提取三个播放接口，沿用本地编解码。后台播放和投屏在「播放优化」中单独开启。
 
 [Rule]
 DOMAIN-WILDCARD,*pcdn*.biliapi.net,REJECT,pre-matching
