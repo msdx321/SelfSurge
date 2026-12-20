@@ -978,10 +978,9 @@ function processResponse(allowRoutes = true) {
 
 // A manifest can contain several qualities with overlapping CDN lists.
 // Only offer shortcuts for hosts that the selected track can actually use.
-function reliefGroup(state, seen, host) {
-  const last = seen.session && routeLog(state)[0];
+function reliefGroup(state, seen, host, last) {
   let track;
-  if (last?.key.startsWith(seen.session)) {
+  if (seen.session && last?.key.startsWith(seen.session)) {
     const session = state.read("route." + seen.session[0]);
     if (session?.id !== seen.session || last.host !== host) return;
     track = session.tracks[parseInt(last.key.slice(-2), 16)]?.map(url => state.media(url));
@@ -1013,7 +1012,7 @@ async function runProbe(state, manualKind, sample, quickHost) {
   }
   let groups = manual ? seen?.groups : metrics.job.groups;
   if (quickHost) {
-    const group = reliefGroup(state, seen, quickHost);
+    const group = reliefGroup(state, seen, quickHost, seen.session && routeLog(state)[0]);
     if (!group) return "该线路没有可比较的同档样本，请重新打开视频";
     groups = [group];
   }
@@ -1664,51 +1663,57 @@ function settingsState(state) {
       }
       view.vod.fastest = hosts.filter(row => row.speed > 0 && (row.extra || seen.videoHosts?.includes(row.host)))
         .sort((a, b) => b.speed - a.speed || state.tier(a, country) - state.tier(b, country))[0]?.host;
-      if (view.dynamic && mayProbe) {
-        if (seen?.switchSince === prefs.switchSince) {
-          const vod = view.vod;
-          vod.routeMode = seen.routeMode;
-          // A manual retry changes the scores, not the URLs already handed
-          // to the player. Only compare hosts offered on the same track.
-          const pairs = seen.groups.map(group => group.hosts.concat((group.extra || [])
-            .map(host => group.pool + host).filter(route => scores[route] > 0)));
-          if (country && !metrics.job && pairs.length && hosts.some(row => row.at) &&
-              pairs.every(pair => pair.filter(host => scores[host] > 0).length < 2)) {
-            vod.noBackup = true;
-          } else if (["failed", "unsupported", "idle"].includes(seen.routeMode) &&
-              pairs.some(pair => pair.filter(host => scores[host] > 0).length >= 2)) {
-            vod.routeMode = "measured";
-          } else if (seen.routeMode === "failed") {
-            vod.routeMode = "idle";
-          }
-        }
-        const last = routeLog(state)[0];
-        if (last && last.at + 30 * state.MINUTE > state.now) {
-          view.vod.redirect = { host: last.host, at: last.at, changedAt: last.changedAt, rescuedAt: last.rescuedAt,
-            again: last.again, range: !!last.range, different: last.different, hold: last.hold,
-            sameManifest: !!seen?.session && last.key.startsWith(seen.session) };
-        }
-      }
+      describeRouting(state, seen, view.vod);
     }
     for (const row of hosts) {
       row.canPrefer = kind === "live" ? !(row.ts || row.fmp4) ||
         (row.ts > 0 && !row.tsFailed) || (row.fmp4 > 0 && !row.fmp4Failed) :
         !row.retryAt && (!row.extra || row.speed > 0);
     }
-    if (kind === "vod" && seen) {
-      const last = view.vod.redirect;
-      const current = last?.sameManifest ? last.host : seen.primary;
-      const pair = current && seen.groups.length && reliefGroup(state, seen, current);
-      if (pair) {
-        const alternatives = hosts.filter(row => row.host !== current && row.speed > 0 &&
-          (row.extra ? pair.extra : pair.hosts)?.includes(row.host));
-        view.vod.backup = alternatives.sort((a, b) => b.speed - a.speed)[0]?.host;
-        view.vod.canQuick = !view.vod.backup;
-      }
-    }
     view[kind].checkedAt = Math.max(0, ...hosts.map(row => row.at || 0));
   }
   return view;
+}
+
+// Keep measured same-track alternatives separate from observed player requests.
+function describeRouting(state, seen, vod) {
+  const { country, metrics, prefs, scores } = state;
+  const { hosts } = vod;
+  let last;
+  if (HAS_ROUTE && prefs.switchSince && state.mayProbe) {
+    last = routeLog(state)[0];
+    if (seen?.switchSince === prefs.switchSince) {
+      vod.routeMode = seen.routeMode;
+      // A manual retry changes the scores, not the URLs already handed
+      // to the player. Only compare hosts offered on the same track.
+      const hasBackup = seen.groups.some(group => {
+        const native = group.hosts.filter(host => scores[host] > 0).length;
+        const extra = group.extra?.filter(host => scores[group.pool + host] > 0).length || 0;
+        return native + extra >= 2;
+      });
+      if (country && !metrics.job && seen.groups.length && hosts.some(row => row.at) && !hasBackup) {
+        vod.noBackup = true;
+      } else if (hasBackup && ["failed", "unsupported", "idle"].includes(seen.routeMode)) {
+        vod.routeMode = "measured";
+      } else if (seen.routeMode === "failed") {
+        vod.routeMode = "idle";
+      }
+    }
+    if (last && last.at + 30 * state.MINUTE > state.now) {
+      vod.redirect = { host: last.host, at: last.at, changedAt: last.changedAt, rescuedAt: last.rescuedAt,
+        again: last.again, range: !!last.range, different: last.different, hold: last.hold,
+        sameManifest: !!seen?.session && last.key.startsWith(seen.session) };
+    }
+  }
+  if (!seen) return;
+  const current = vod.redirect?.sameManifest ? last.host : seen.primary;
+  const pair = current && seen.groups.length && reliefGroup(state, seen, current, last);
+  if (pair) {
+    const alternatives = hosts.filter(row => row.host !== current && row.speed > 0 &&
+      (row.extra ? pair.extra : pair.hosts)?.includes(row.host));
+    vod.backup = alternatives.sort((a, b) => b.speed - a.speed)[0]?.host;
+    vod.canQuick = !vod.backup;
+  }
 }
 
 function reply(status, message, state) {
@@ -1745,23 +1750,33 @@ async function settings() {
   }
   const state = playbackState();
   const { prefs, write, now, MINUTE } = state;
-  if (["audio", "rescue"].includes(command?.action) && typeof command.enabled === "boolean") {
-    if (command.action === "rescue" && command.enabled && !(HAS_ROUTE && prefs.switchSince)) {
+  const switches = {
+    cellular: "蜂窝网络测速", dynamic: "播放中自动切线", rescue: "重复请求自动换线", audio: "音频镜像",
+  };
+  const { action, enabled } = command || {};
+  if (Object.keys(switches).includes(action) && typeof enabled === "boolean") {
+    if (!HAS_ROUTE && (action === "dynamic" || (action === "rescue" && enabled))) {
+      return reply(409, "请先更新播放优化模块和外部资源", settingsState(state));
+    }
+    if (action === "rescue" && enabled && !prefs.switchSince) {
       return reply(409, "请先开启播放中自动切线", settingsState(state));
     }
-    prefs[command.action] = command.enabled;
-    if (!write("preferences", prefs)) return reply(500, "未能保存实验设置");
-    const label = command.action === "audio" ? "音频镜像" : "重复请求自动换线";
-    return reply(200, (command.enabled ? "已开启" : "已关闭") + label, settingsState(playbackState()));
+    if (action === "dynamic") prefs.switchSince = enabled ? prefs.switchSince || now : 0;
+    else if (action === "cellular") prefs.cellularAuto = enabled;
+    else prefs[action] = enabled;
+    if (!write("preferences", prefs)) return reply(500, "未能保存设置，请重试");
+    // Only the cellular switch changes the network eligibility captured by playbackState.
+    const updated = action === "cellular" ? playbackState() : state;
+    return reply(200, (enabled ? "已开启" : "已关闭") + switches[action], settingsState(updated));
   }
-  if (command?.action === "quick" || command?.action === "relieve") {
+  if (action === "quick" || action === "relieve") {
     const current = settingsState(state);
     const { vod } = current;
     const host = vod.redirect?.sameManifest ? vod.redirect.host : vod.primary;
     if (!command.sample || command.sample !== vod.sample || !host || host !== command.host || vod.override) {
       return reply(409, "清单或选线已变化，请刷新后再试", current);
     }
-    if (command.action === "quick") {
+    if (action === "quick") {
       if (!vod.canQuick) return reply(409, "请刷新后确认可用备线", current);
       const message = await runProbe(state, "vod", vod.sample, host);
       const updated = settingsState(playbackState());
@@ -1771,28 +1786,18 @@ async function settings() {
     if (!vod.backup) return reply(409, "没有已验证的同档备线，请先复测", current);
     prefs.vod = { target: host, minutes: 15, avoid: true, until: now + 15 * MINUTE };
     if (!write("preferences", prefs)) return reply(500, "未能保存偏好，请重试");
+    vod.override = prefs.vod;
     return reply(200, "已暂避该线路 15 分钟，" + (vod.routeMode === "mapped" ?
-      "下次请求切线入口时尝试换线" : "重新打开视频后应用"), settingsState(state));
+      "下次请求切线入口时尝试换线" : "重新打开视频后应用"), current);
   }
-  if (command?.action === "dynamic" && typeof command.enabled === "boolean") {
-    if (!HAS_ROUTE) return reply(409, "请先更新播放优化模块和外部资源", settingsState(state));
-    prefs.switchSince = command.enabled ? prefs.switchSince || now : 0;
-    if (!write("preferences", prefs)) return reply(500, "未能保存自动切线设置");
-    return reply(200, command.enabled ? "已开启，下次需要测速的点播可尝试切线" : "已关闭自动切线",
-      settingsState(playbackState()));
-  }
-  if (command?.action === "cellular" && typeof command.enabled === "boolean") {
-    prefs.cellularAuto = command.enabled;
-    if (!write("preferences", prefs)) return reply(500, "未能保存蜂窝网络设置");
-    return reply(200, command.enabled ? "已开启蜂窝网络测速" : "已关闭蜂窝网络测速", settingsState(playbackState()));
-  }
-  if (command?.action === "geo" || command?.action === "probe") {
-    if (command.action === "probe" && !KINDS.includes(command.kind)) return reply(400, "请选择点播或直播");
-    const message = await runProbe(state, command.action === "geo" ? "geo" : command.kind, command.sample);
+  if (action === "geo" || action === "probe") {
+    if (action === "probe" && !KINDS.includes(command.kind)) return reply(400, "请选择点播或直播");
+    const message = await runProbe(state, action === "geo" ? "geo" : command.kind, command.sample);
     return reply(200, message || "检测完成", settingsState(playbackState()));
   }
-  if (command?.action !== "override" || !KINDS.includes(command.kind)) return reply(400, "不支持的操作");
+  if (action !== "override" || !KINDS.includes(command.kind)) return reply(400, "不支持的操作");
   const { kind, target, minutes, avoid = false } = command;
+  const view = settingsState(state);
   if (target === "auto") {
     delete prefs[kind];
   } else {
@@ -1800,19 +1805,18 @@ async function settings() {
       return reply(400, "请选择线路和时长");
     }
     if (avoid || !Object.keys(REGIONS).includes(target)) {
-      const current = settingsState(state);
-      const row = current[kind].hosts.find(row => row.host === target);
-      if (!row || (command.sample && current[kind].sample !== command.sample)) {
-        return reply(409, "清单已更新，请重新选择线路", current);
+      const row = view[kind].hosts.find(row => row.host === target);
+      if (!row || (command.sample && view[kind].sample !== command.sample)) {
+        return reply(409, "清单已更新，请重新选择线路", view);
       }
       if (!avoid && !row.canPrefer) {
-        return reply(409, "该线路尚未通过检测，请先重新测速", current);
+        return reply(409, "该线路尚未通过检测，请先重新测速", view);
       }
     }
     prefs[kind] = { target, minutes, avoid, until: now + minutes * MINUTE };
   }
   if (!write("preferences", prefs)) return reply(500, "未能保存偏好，请重试");
-  const view = settingsState(state);
+  view[kind].override = prefs[kind];
   const message = kind === "live" ? "已保存，重新进入直播间后生效" :
     view.vod.routeMode === "mapped" ? "已保存，下次请求切线入口时尝试应用" : "已保存，重新打开视频后生效";
   return reply(200, target === "auto" ? "已恢复自动选线" : message, view);
