@@ -1425,7 +1425,7 @@
       "url": "https://biliverse.github.io/settings/home.json"
     },
     "resources/Bilibili/playback.html": {
-      "sha256": "933d3a91bd5d265fc3f6adb5e4001a9c9d777ab3d988173130e277b61c75cb73",
+      "sha256": "2c5407140eca29dc1a7702c203bb71c2b26a4f02da6391720c5578195927d6e9",
       "url": "https://raw.githubusercontent.com/msdx321/SelfSurge/main/resources/Bilibili/playback.html"
     },
     "resources/JQLang/Amap/search_poi_detail.jq": {
@@ -1519,7 +1519,7 @@
       "url": "https://kelee.one/Resource/JavaScript/Bilibili/Bilibili_proto_response_kokoryh.js"
     },
     "scripts/Bilibili/playback.js": {
-      "sha256": "4bcd1f62eb5eb1946d9fdd3dd7f8a919c68808a59f2b78aaa07ac799f2cd60dd",
+      "sha256": "3a016d5820598543e514170ddee54040012f32e3ca455dd60b04e63289987bff",
       "url": "https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/Bilibili/playback.js"
     },
     "scripts/Bixin/common_tab.js": {

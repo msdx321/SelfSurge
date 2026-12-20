@@ -90,7 +90,8 @@
   .hint { margin: 8px 3px 0; font-size: 12px; color: var(--sub); overflow-wrap: anywhere }
   .host { padding: 13px 0 }
   .host + .host, label + label, #routing:not([hidden]) ~ #hosts:not(:empty),
-  #pool:not([hidden]) ~ #hosts, #more { border-top: 1px solid var(--line) }
+  #pool:not([hidden]) ~ #hosts, #more, .diagnostic:not([hidden]) ~ :not([hidden]),
+  #routing:not([hidden]) + .diagnostic { border-top: 1px solid var(--line) }
   .host p { overflow-wrap: anywhere; font-size: 12px; margin-top: 3px }
   .host b { font-size: 14px; font-weight: 500 }
   .host strong { flex: none; max-width: 62%; font-size: 14px; font-weight: 600; text-align: right; white-space: pre-line }
@@ -214,6 +215,8 @@
         <p id="routeDetail" class="sub"></p>
         <p id="lastRedirect" class="sub"></p>
       </div>
+      <details class="diagnostic" id="changes" hidden><summary>最近换线</summary></details>
+      <details class="diagnostic" id="tracks" hidden><summary>音轨</summary></details>
       <div id="empty" hidden><b></b><p class="sub"></p></div>
       <div id="pool" class="row spread sub" hidden><span></span><span></span></div>
       <div id="hosts"></div>
@@ -234,7 +237,9 @@
       <details class="budget">
         <summary>测速会用多少流量？</summary>
         <p class="sub">点播自动测速每轮最多请求 960 KiB，含补测每周期最多 3 MB。快速复测最多请求 896 KiB。</p>
-        <p class="sub">手动完整测速每次最多请求 6.75 MiB，仅有原生线路时最多 13.5 MiB。直播自动检测播放列表，手动测速还会抽测分片。</p>
+        <p class="sub">点播完整测速每次最多请求 6.75 MiB，仅有原生线路时最多 13.5 MiB。</p>
+        <p class="sub">直播自动检测每条线路最多请求 4 KiB。Wi-Fi 下会用其中 1 KiB 检查首选线路的同源分片。完整测速每条线路最多请求 32 KiB 列表和 256 KiB 分片。</p>
+        <p class="sub">以上为请求的字节范围。若服务器返回整个文件，实际流量可能更高。</p>
       </details>
     </div>
     <p class="hint">点播和直播的临时选线各自生效，到期或切换网络后恢复自动。</p>
@@ -251,7 +256,7 @@
         <input id="rescue" type="checkbox" role="switch" aria-label="重复请求自动换线" aria-describedby="rescueNote">
       </label>
       <label class="row spread option">
-        <div>音频镜像<p class="sub" id="audioNote">测速时抽查音频，验证通过后可优先使用更快的镜像。保留原始音轨地址。</p></div>
+        <div>音频镜像<p class="sub" id="audioNote">按音轨类型分别验证镜像，保留原始地址。开启重复请求换线后，已验证的音轨也可换线。</p></div>
         <input id="audio" type="checkbox" role="switch" aria-label="音频镜像" aria-describedby="audioNote">
       </label>
     </div>
@@ -269,6 +274,7 @@
     aliov: "阿里云海外", cosov: "腾讯云海外", hwov: "华为云海外",
     cosb: "腾讯云 cosb", alib: "阿里云 alib", hwb: "华为云 hwb", bos: "百度云 BOS",
   };
+  const tracks = { standard: "标准音频", dolby: "杜比", flac: "无损" };
   let state, request, expiry, notice, tab = "vod", kind = "vod";
   const drafts = {};
   el("temporary").open = matchMedia("(min-width: 700px)").matches;
@@ -382,8 +388,40 @@
       (last.sameManifest ? "" : "（其他清单，" + evidence + "）") : "";
   }
 
+  function renderDiagnostics(data) {
+    const now = Date.now();
+    const changes = el("changes");
+    const history = (data.changes || []).filter(change => change.at + 1800000 > now);
+    changes.hidden = !history.length;
+    changes.replaceChildren(element("summary", "最近换线 · " + history.length + " 次"));
+    for (const change of history) {
+      const row = element("div", "", "host");
+      row.append(element("b", clock(change.at) + " · " + (tracks[change.audio] || "视频") +
+        (change.rescue ? " · 重复请求" : "")), element("p", change.from + " → " + change.to, "sub"));
+      changes.append(row);
+    }
+
+    const box = el("tracks");
+    const audio = data.audioTracks || [];
+    box.hidden = !audio.length;
+    const passed = audio.filter(track => track.until > now).length;
+    box.replaceChildren(element("summary", state.audio ? "音频镜像 · " + passed + "/" + audio.length + " 已验证" :
+      "音轨 · " + audio.map(track => tracks[track.type]).join("、")));
+    for (const track of audio) {
+      const row = element("div", "", "host");
+      const verified = track.until > now;
+      const label = element("b", tracks[track.type]);
+      if (state.audio) label.append(element("em", verified ? "已验证" : "暂无有效验证", verified ? "recommended" : ""));
+      row.append(label, element("p", (track.extra ? "清单镜像" : "清单原线") + " · " + (track.host || "未知线路"), "sub"));
+      if (verified) row.append(element("p", "验证通过 · " + track.verified + " · 至 " + clock(track.until), "sub"));
+      if (track.redirect) row.append(element("p", "最近重定向 · " + track.redirect, "sub"));
+      box.append(row);
+    }
+  }
+
   function renderHosts(data) {
     renderRouting(data);
+    renderDiagnostics(data);
     el("hosts").replaceChildren();
     const more = el("more");
     const caption = more.querySelector("summary");
@@ -440,6 +478,10 @@
       if (live) line.lastElementChild.classList.add("live");
       const source = route.discovered ? "其他音视频轨" : route.learned ? "历史" : route.extra ? "扩展" : "原生";
       row.append(line, element("p", extra.length ? source + " · " + host : host, "sub"));
+      if (route.size && route.ms) {
+        row.append(element("p", "初筛 " + route.screenMs + " ms · " + Math.round(route.size / 1024) +
+          " KiB 用时 " + route.ms + " ms", "sub"));
+      }
       if (route.retryAt > Date.now()) {
         const day = new Date(route.retryAt).toDateString() === new Date().toDateString() ? "" : "明天 ";
         row.append(element("p", day + clock(route.retryAt) + " 后可自动重试", "sub"));
@@ -465,8 +507,9 @@
       more.hidden = false;
       caption.textContent = "其他扩展线路（" + (more.childElementCount - 1) + "）" + (failed ? " · " + failed + " 条未通过" : "");
     }
-    const note = live ? "耗时为播放列表请求时间。完整测速会抽测同源分片。直播在重新获取清单时选线。" :
-      (data.reason ? "本次清单" + data.reason + "。" : "") + (summary || "切换清晰度时复用各线路的测速结果。");
+    const note = live ? "Wi-Fi 自动抽查首选线路的同源分片，完整测速会测量分片速度。重新获取直播清单时选线。" :
+      (data.reason ? "本次清单" + data.reason + "。" : "") + (summary || "切换清晰度时复用各线路的测速结果。") +
+      "测速包含请求等待时间。";
     const last = data.checkedAt ? "匹配线路最近检测于 " + clock(data.checkedAt) + "。" : "本清单暂无匹配的检测结果。";
     el("sample").textContent = last + note + (extra.length ?
       " 从各清晰度和音轨发现镜像，每轮最多展示 12 条。扩展线路通过两段校验后才参与选线，同一网络和签名来源下结果可复用 30 分钟。" : "");
@@ -539,7 +582,7 @@
     el("rescueNote").textContent = !state.dynamic ?
       (state.rescue ? "已暂停，重新开启自动切线后恢复。" : "请先开启播放中自动切线。") :
       state.rescue && paused ? "当前网络暂停换线。" :
-      "同一分段连续请求 3 次时尝试换至实测备线。拖动进度也可能触发。";
+      "20 秒内连续请求同一分段 3 次时尝试换线，同一轨道冷却 5 分钟。拖动进度也可能触发。";
     el("audio").parentElement.hidden = !("audio" in state);
     el("audio").checked = !!state.audio;
   }
@@ -603,7 +646,9 @@
       renderSelection(data);
     }
     // Update labels locally when they expire. No polling or network requests.
-    const until = Math.min(!options && data.probeUntil > now ? data.probeUntil : Infinity,
+    const diagnostics = [...(data.audioTracks || []).map(track => track.until),
+      ...(data.changes || []).map(change => change.at + 1800000)];
+    const until = Math.min(...diagnostics.filter(time => time > now), !options && data.probeUntil > now ? data.probeUntil : Infinity,
       state.vod.override?.until ?? Infinity, state.live.override?.until ?? Infinity);
     if (Number.isFinite(until) && !document.hidden) expiry = setTimeout(render, until - now + 50);
   }
