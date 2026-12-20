@@ -6,6 +6,7 @@ const DURATIONS = [15, 30, 60, 120];
 const ROUTE = "https://app.bilibili.com/settings/selfsurge-playback/route/";
 // Installed modules may update the shared script before the request matcher.
 const HAS_ROUTE = /-v2$/.test($script.name) && !!globalThis.crypto?.getRandomValues;
+const HAS_VIEW = typeof $argument !== "undefined" && $argument === "pip";
 
 // This function and runProbe are also sent to a one-shot Surge session. Keep
 // their dependencies local. Never put a URL or request data into script text.
@@ -65,7 +66,8 @@ function playbackState() {
     // Network changes are observed on the next Bilibili request. A new epoch
     // also invalidates old samples when returning to the previous network.
     prefs = { net: net.id, epoch: now, cellularAuto: prefs?.cellularAuto === true,
-      switchSince: prefs?.switchSince || 0, rescue: prefs?.rescue === true, audio: prefs?.audio === true };
+      switchSince: prefs?.switchSince || 0, rescue: prefs?.rescue === true, audio: prefs?.audio === true,
+      pipScene: prefs?.pipScene === true, pipNew: prefs?.pipNew === true };
     write("preferences", prefs);
   }
   for (const kind of ["vod", "live"]) {
@@ -809,7 +811,7 @@ function liveJson(body, choose, health) {
   return changed;
 }
 
-// Protobuf wire fields for the three unary play APIs. Keep unhandled fields as
+// Protobuf wire fields for the unary playback and detail APIs. Keep unhandled fields as
 // byte slices, including unknown extensions, 64-bit values and their original order.
 function fields(bytes) {
   let pos = 0;
@@ -854,14 +856,14 @@ function join(parts) {
 }
 
 function bytesField(id, bytes) {
-  // All rewritten tags in the schema below fit in one byte.
-  const header = [id * 8 + 2];
-  let length = bytes.length;
-  while (length >= 128) {
-    header.push((length & 127) | 128);
-    length >>>= 7;
+  const header = [];
+  for (let value of [id * 8 + 2, bytes.length]) {
+    while (value >= 128) {
+      header.push((value & 127) | 128);
+      value >>>= 7;
+    }
+    header.push(value);
   }
-  header.push(length);
   return join([header, bytes]);
 }
 
@@ -882,7 +884,69 @@ function rewrite(bytes, handlers, required = []) {
   return changed ? join(parts) : bytes;
 }
 
-function playReply(bytes, choose, url) {
+// The iPad client also sends mobi_app/iphone. Only trust its model marker.
+function isPadPlayer() {
+  const headers = $request.headers || {};
+  const key = Object.keys(headers).find(name => name.toLowerCase() === "user-agent");
+  return key && /(?:^|\s)model\/iPad(?:\d|\s|$)/i.test(headers[key]);
+}
+
+// PlayArcConf.small_window_conf.unsupport_scene is a repeated integer.
+// Drop only scene 1 observed on iPad. Leave support and disable flags alone.
+function removeWindowScene(bytes) {
+  const parts = [];
+  let changed = false;
+  for (const { id, wire, value, raw } of fields(bytes)) {
+    if (id === 4 && wire === 0 && value === 1) {
+      changed = true;
+      continue;
+    }
+    if (id === 4 && wire === 2 && value.length) {
+      if (value[value.length - 1] & 128) return bytes;
+      // In a packed varint list, 01 may also terminate a larger number.
+      const keep = value.filter((byte, i) => byte !== 1 || (i > 0 && (value[i - 1] & 128)));
+      if (keep.length !== value.length) {
+        changed = true;
+        if (keep.length) parts.push(bytesField(id, keep));
+        continue;
+      }
+    }
+    parts.push(raw);
+  }
+  return changed ? join(parts) : bytes;
+}
+
+function enableNewWindow(config) {
+  const parts = fields(config);
+  const flags = parts.filter(f => f.id === 11);
+  if (flags.some(f => f.wire !== 0) || flags[flags.length - 1]?.value === 1) return config;
+  const keep = parts.filter(f => f.id !== 11).map(f => f.raw);
+  return join([...keep, Uint8Array.of(11 * 8, 1)]);
+}
+
+// Surge runs one response script. Keep the legacy View ad filters here
+// because this exact endpoint otherwise bypasses Biliverse ADBlock.
+function viewReply(bytes, newWindow, cleanAds) {
+  const handlers = {};
+  if (newWindow) handlers[25] = enableNewWindow;
+  if (cleanAds) {
+    for (const id of [30, 31, 41, 48]) handlers[id] = () => null;
+    const decoder = new TextDecoder();
+    handlers[10] = item => {
+      for (const { id, wire, value } of fields(item)) {
+        if (wire !== 2) continue;
+        if (id === 28 || (id === 32 && value.length)) return null;
+        if (id === 7 && ["cm", "game"].includes(decoder.decode(value))) return null;
+      }
+      return item;
+    };
+    handlers[32] = tab => fields(tab).some(f =>
+      (f.id === 2 && f.wire === 0 && f.value === 3) || (f.id === 11 && f.wire === 2)) ? null : tab;
+  }
+  return rewrite(bytes, handlers);
+}
+
+function playReply(bytes, choose, url, pipScene) {
   const decoder = new TextDecoder("utf-8", { fatal: true });
   const cleanAds = $argument !== "false";
   function track(msg, base, audioKind) {
@@ -916,6 +980,9 @@ function playReply(bytes, choose, url) {
     return rewrite(msg, { 2: vod });
   }
   const handlers = { 1: vod };
+  if (pipScene && url.endsWith("/bilibili.app.playurl.v1.PlayURL/PlayView") && isPadPlayer()) {
+    handlers[5] = arc => rewrite(arc, { 23: removeWindowScene });
+  }
   if (url.endsWith("/PlayViewUnite")) {
     if (cleanAds) handlers[9] = view => rewrite(view, { 2: () => null });
     handlers[10] = list => rewrite(list, { 1: fragment });
@@ -926,7 +993,7 @@ function playReply(bytes, choose, url) {
   return rewrite(bytes, handlers);
 }
 
-function grpcFrame(frame, choose) {
+function grpcFrame(frame, transform) {
   if (frame.length < 5 || frame[0] > 1 ||
       new DataView(frame.buffer, frame.byteOffset).getUint32(1) !== frame.length - 5) return;
   let bytes = frame.subarray(5);
@@ -936,7 +1003,7 @@ function grpcFrame(frame, choose) {
     bytes = $utils.ungzip(bytes);
     if (!bytes || bytes.length > 2097152) return;
   }
-  const result = playReply(bytes, choose, $request.url);
+  const result = transform(bytes);
   if (result === bytes) return frame;
   // gRPC allows each message to be uncompressed even with grpc-encoding: gzip.
   const out = new Uint8Array(5 + result.length);
@@ -947,8 +1014,17 @@ function grpcFrame(frame, choose) {
 
 function processResponse(allowRoutes = true) {
   if ($response.status !== 200 || !$response.body) return {};
+  if ($request.url.endsWith("/bilibili.app.view.v1.View/View")) {
+    const cleanAds = $argument !== "false";
+    const newWindow = isPadPlayer() &&
+      JSON.parse($persistentStore.read("SelfSurge.BiliPlayback.preferences") || "null")?.pipNew === true;
+    if (!newWindow && !cleanAds) return {};
+    const body = grpcFrame($response.body, bytes => viewReply(bytes, newWindow, cleanAds));
+    return body && body !== $response.body ? { body } : {};
+  }
   const live = $request.url.includes("/getRoomPlayInfo");
-  const { choose, record, health, saveRoutes } = manifest(playbackState(), live ? "live" : "vod", allowRoutes);
+  const state = playbackState();
+  const { choose, record, health, saveRoutes } = manifest(state, live ? "live" : "vod", allowRoutes);
   let body = $response.body;
   let firstLiveHost;
   if (typeof body === "string") {
@@ -961,7 +1037,7 @@ function processResponse(allowRoutes = true) {
     }
     if (changed) body = JSON.stringify(json);
   } else {
-    body = grpcFrame(body, choose);
+    body = grpcFrame(body, bytes => playReply(bytes, choose, $request.url, state.prefs.pipScene));
     if (!body) return {};
   }
   // Never publish an unresolvable local address. Rebuild from the original
@@ -1623,6 +1699,7 @@ function settingsState(state) {
   const view = {
     country, wifi: net.onWifi, cellular: net.onCell, cellularAuto: prefs.cellularAuto,
     rescue: !!prefs.rescue, audio: !!prefs.audio,
+    pipScene: !!prefs.pipScene, pipNew: !!prefs.pipNew, viewAvailable: HAS_VIEW,
     dynamic: HAS_ROUTE && !!prefs.switchSince, switchAvailable: HAS_ROUTE,
     mayProbe, running: metrics.job?.kind, regions: REGIONS, durations: DURATIONS,
   };
@@ -1744,14 +1821,20 @@ async function settings() {
   }
   const state = playbackState();
   const { prefs, write, now, MINUTE } = state;
-  if (["audio", "rescue"].includes(command?.action) && typeof command.enabled === "boolean") {
+  const experiments = { audio: "音频镜像", rescue: "重复请求自动换线",
+    pipScene: "移除小窗场景限制", pipNew: "新版小窗" };
+  if (Object.keys(experiments).includes(command?.action) && typeof command.enabled === "boolean") {
+    if (command.action === "pipNew" && command.enabled && !HAS_VIEW) {
+      return reply(409, "请先更新播放优化模块和外部资源", settingsState(state));
+    }
     if (command.action === "rescue" && command.enabled && !(HAS_ROUTE && prefs.switchSince)) {
       return reply(409, "请先开启播放中自动切线", settingsState(state));
     }
     prefs[command.action] = command.enabled;
     if (!write("preferences", prefs)) return reply(500, "未能保存实验设置");
-    const label = command.action === "audio" ? "音频镜像" : "重复请求自动换线";
-    return reply(200, (command.enabled ? "已开启" : "已关闭") + label, settingsState(playbackState()));
+    const label = experiments[command.action];
+    const note = command.action.startsWith("pip") ? "，请重新打开视频测试" : "";
+    return reply(200, (command.enabled ? "已开启" : "已关闭") + label + note, settingsState(playbackState()));
   }
   if (command?.action === "quick" || command?.action === "relieve") {
     const current = settingsState(state);
