@@ -52,6 +52,7 @@
   .option { padding: 12px 0; border-top: 1px solid var(--line); cursor: pointer }
   .option .sub { margin-top: 3px; font-size: 12px }
   .option small { margin-left: 6px; color: var(--accent) }
+  #experiments summary { padding: 12px 0; border-top: 1px solid var(--line); cursor: pointer; font-size: 14px }
   .option input {
     appearance: none; -webkit-appearance: none; flex: none; width: 48px; height: 28px;
     margin: 0; padding: 3px; background: #858b92; border-radius: 16px; cursor: pointer;
@@ -61,6 +62,14 @@
   .option input:checked::before { transform: translateX(20px) }
   #message { font-size: 13px; padding: 9px 2px 0; color: var(--accent) }
   #message:empty { display: none }
+  #availability { padding: 0 0 12px }
+  #availability:empty { display: none }
+  #overview { padding: 12px 0; border-top: 1px solid var(--line); overflow-wrap: anywhere }
+  #overview b { font-size: 15px }
+  #overview p { margin-top: 3px }
+  #overview button { margin: 4px 16px -6px 0; font-size: 14px }
+  .quick { flex-wrap: wrap; gap: 0 18px; margin-bottom: -8px }
+  .quick button { font-size: 13px }
   nav { display: flex; border-bottom: 1px solid var(--line); margin: 6px 0 16px }
   nav button { position: relative; flex: 1; font-size: 16px; min-height: 52px; color: var(--sub) }
   nav button[aria-pressed=true] { color: var(--accent); font-weight: 600 }
@@ -69,7 +78,7 @@
     bottom: -1px; border-radius: 2px; background: var(--pink);
   }
   nav small { margin-left: 5px; font-size: 11px; color: var(--accent) }
-  main { display: grid; align-items: start; gap: 20px }
+  main { display: grid; align-items: start; gap: 20px; margin-top: 16px }
   section { min-width: 0 }
   section > .spread { min-height: 28px; margin: 0 2px 8px }
   .hint { margin: 8px 3px 0; font-size: 12px; color: var(--sub); overflow-wrap: anywhere }
@@ -78,7 +87,7 @@
   #pool:not([hidden]) ~ #hosts, details { border-top: 1px solid var(--line) }
   .host p { overflow-wrap: anywhere; font-size: 12px; margin-top: 3px }
   .host b { font-size: 14px; font-weight: 500 }
-  .host strong { flex: none; font-size: 14px; font-weight: 600; text-align: right; white-space: pre-line }
+  .host strong { flex: none; max-width: 62%; font-size: 14px; font-weight: 600; text-align: right; white-space: pre-line }
   .host .live { font-size: 12px; line-height: 1.65 }
   .host em { margin-left: 6px; font-size: 12px; color: var(--accent); font-style: normal }
   .host em.recommended { color: var(--good) }
@@ -133,6 +142,10 @@
   <span class="row shield" hidden><svg viewBox="0 0 24 24"><path d="m12 2 9 4v5q0 7-9 11-9-4-9-11V6Z M8 12l3 3 5-6"/></svg>已知 PCDN 拦截</span>
   <button id="refresh" aria-label="刷新状态"><svg viewBox="0 0 24 24"><path d="M20 5v6h-6 M20 11a8 8 0 1 0-2 7"/></svg></button>
 </header>
+<nav aria-label="播放类型">
+  <button id="vod" aria-pressed="true">点播<small hidden>临时</small></button>
+  <button id="live" aria-pressed="false">直播<small hidden>临时</small></button>
+</nav>
 <div class="sheet">
   <div class="row network">
     <svg class="television" viewBox="0 0 44 44" aria-hidden="true">
@@ -142,6 +155,8 @@
     <div><p id="country">正在读取状态</p><p id="network" class="sub"></p></div>
     <button id="detect" disabled>检测线路</button>
   </div>
+  <p id="availability" class="sub"></p>
+  <div id="overview" hidden></div>
   <label class="row spread option" hidden>
     <div>蜂窝网络测速<p class="sub" id="cellularNote">允许自动和手动测速使用移动数据。</p></div>
     <input id="cellular" type="checkbox" role="switch" aria-label="蜂窝网络测速" aria-describedby="cellularNote" disabled>
@@ -150,12 +165,19 @@
     <div>播放中自动切线<small>点播实验</small><p class="sub" id="dynamicNote"></p></div>
     <input id="dynamic" type="checkbox" role="switch" aria-label="播放中自动切线" aria-describedby="dynamicNote" disabled>
   </label>
+  <details id="experiments" hidden>
+    <summary>点播实验选项</summary>
+    <label class="row spread option">
+      <div>重复请求自动换线<p class="sub" id="rescueNote"></p></div>
+      <input id="rescue" type="checkbox" role="switch" aria-label="重复请求自动换线" aria-describedby="rescueNote" disabled>
+    </label>
+    <label class="row spread option">
+      <div>音频镜像<p class="sub" id="audioNote">测速时抽查音频内容。验证通过后可优先使用更快的镜像，保留原始音轨地址。</p></div>
+      <input id="audio" type="checkbox" role="switch" aria-label="音频镜像" aria-describedby="audioNote" disabled>
+    </label>
+  </details>
 </div>
 <p id="message" role="status"></p>
-<nav aria-label="播放类型">
-  <button id="vod" aria-pressed="true">点播<small hidden>临时</small></button>
-  <button id="live" aria-pressed="false">直播<small hidden>临时</small></button>
-</nav>
 <main hidden>
   <section>
     <div class="row spread"><h2>最近清单</h2><small id="blocked"></small></div>
@@ -215,6 +237,61 @@
     return node;
   }
 
+  function quickAction(label, host, avoid) {
+    const button = element("button", label);
+    button.setAttribute("aria-label", label + " · " + (provider(host) || host));
+    button.onclick = () => update({ action: "override", kind, target: host, avoid, minutes: 15,
+      sample: state[kind].sample });
+    return button;
+  }
+
+  function renderOverview(data) {
+    const box = el("overview");
+    const last = data.redirect?.sameManifest ? data.redirect : null;
+    const host = last?.host || data.primary;
+    const describe = name => {
+      const speed = data.hosts.find(row => row.host === name)?.speed;
+      return (provider(name) || name) + (speed > 0 ? " · " + speed.toFixed(1) + " Mbps" : "");
+    };
+    const pref = data.override;
+    box.replaceChildren();
+    box.hidden = !host && !pref;
+    if (host) box.append(element("b", (last ? "最近重定向" : "清单首选") + " · " + describe(host)));
+    if (data.fastest && (pref || data.fastest !== data.backup)) box.append(element("p", data.fastest === host ? "该线路实测最快" :
+      "实测最快 · " + describe(data.fastest), "sub"));
+    if (pref) {
+      const name = state.regions[pref.target] || provider(pref.target) || pref.target;
+      box.append(element("p", (pref.avoid ? "暂避 " : "优先 ") + name + " · " + clock(pref.until) + " 恢复自动"));
+    }
+    let note = "";
+    if (kind === "live") note = "重新获取直播清单时应用选线。";
+    else if (last?.rescuedAt && last.changedAt === last.rescuedAt) note = clock(last.rescuedAt) + " 检测到重复请求，已发出换线重定向。";
+    else if (last?.hold === "threshold") note = "上次请求时备用线路提速不足 30%，保留原线。";
+    else if (last?.hold === "stable") note = "上次请求时仍在换线后的 60 秒保持期内。";
+    else if (last) note = "已发出重定向，是否采用取决于播放器。";
+    else if (data.routeMode === "mapped") note = "等待播放器请求切线入口。";
+    else if (data.fastest && data.fastest !== host) note = "重新打开视频时按偏好和实测速度选线。";
+    if (note) box.append(element("p", note, "sub"));
+    if (pref) {
+      const reset = element("button", "恢复自动");
+      reset.onclick = () => el("reset").click();
+      box.append(reset);
+    } else if (kind === "vod" && data.probeUntil > Date.now() && (data.backup || data.canQuick)) {
+      if (data.backup) {
+        box.append(element("p", (data.fastest === data.backup ? "最快备线" : "同档备线") + " · " +
+          describe(data.backup) + "。换线会暂避当前线路 15 分钟。", "sub"));
+      } else if (!state.running) box.append(element("p", "暂无实测备线，可快速复测两条同档线路，最多请求 896 KiB。", "sub"));
+      if (data.backup || !state.running) {
+        const button = element("button", data.backup ? "播放卡顿，尝试换线" : "快速复测");
+        button.onclick = () => update({ action: data.backup ? "relieve" : "quick", sample: data.sample, host });
+        box.append(button);
+      }
+    } else if (kind === "live" && host && data.hosts.some(row => row.host === host) &&
+        data.hosts.some(row => row.host !== host && row.canPrefer)) {
+      box.append(quickAction("暂避此线路 15 分钟", host, true));
+    }
+  }
+
   function renderRouting(data) {
     const visible = kind === "vod" && state.dynamic && (data.seenAt || data.redirect);
     el("routing").hidden = !visible;
@@ -235,8 +312,8 @@
     let detail = "";
     if (!state.mayProbe) status = "当前网络暂停自动切线";
     else if (data.noBackup) {
-      status = "通过检测的同档线路不足两条";
-      detail = state.running ? "正在重新测速。" : "播放新视频时自动重测可用线路。点「完整测速」可跳过冷却。";
+      status = "同档线路中测出速度的不足两条";
+      detail = "仅初筛和未测速的线路不计入。" + (data.probeUntil > Date.now() ? "点「完整测速」可跳过冷却。" : "");
     } else if (data.routeMode === "mapped") {
       if (!last) status = "已生成切线入口，尚未收到请求";
       else if (!last.sameManifest) status = "最近的入口请求来自其他清单";
@@ -245,7 +322,7 @@
           last.different ? "已收到不同 Range 请求" : "播放器已再次请求入口";
         detail = !last.range ? "尚未观察到 Range 请求。" : !last.different ? "尚未观察到新的字节范围。" :
           last.changedAt ? "已收到不同 Range 请求。播放器是否采用新线路取决于客户端。" :
-          "新线路至少快 30% 才会自动切换，切换后保持 60 秒。";
+          "两条线路都有测速结果时，通常提速至少 30% 才会自动切换，切换后保持 60 秒。";
       }
     } else if (direct[data.routeMode]) status = direct[data.routeMode];
     el("routeStatus").textContent = status;
@@ -293,16 +370,19 @@
       const line = element("div", "", "row spread");
       const label = element("b", (!live && provider(host)) || state.regions[region] || "其他");
       if (host === data.primary) label.append(element("em", "清单首选"));
-      else if (host === data.override?.target) label.append(element("em", data.override.avoid ? "暂避" : "临时优先"));
-      if (host === data.recommended) label.append(element("em", "测速推荐", "recommended"));
+      if (host === data.override?.target) label.append(element("em", data.override.avoid ? "暂避" : "临时优先"));
+      if (data.redirect?.sameManifest && host === data.redirect.host) label.append(element("em", "最近重定向"));
+      if (host === data.fastest) label.append(element("em", "实测最快", "recommended"));
       let result = speed > 0 ? speed.toFixed(1) + " Mbps" : route.error ||
         (route.screened ? "仅初筛" : speed === -1 ? "未通过" : route.extra ? "待验证" : "未测速");
       if (live) {
         result = ["fmp4", "ts"].filter(key => route[key]).map(key => {
           const format = key === "ts" ? "TS" : "fMP4";
-          if (route[key] < 0) return format + " 失败";
+          const note = route[key + "Note"];
+          if (route[key] < 0) return format + " 列表失败" + (note ? " · " + note : "");
           const ms = route[key + "Ms"], mbps = route[key + "Mbps"];
-          return format + (ms ? " " + ms + " ms" : " 可用") + (mbps ? " · " + mbps.toFixed(1) + " Mbps" : "");
+          return format + " 列表可达" + (ms ? " " + ms + " ms" : "") +
+            (mbps ? "\n分片 " + mbps.toFixed(1) + " Mbps" : note ? "\n" + note : "");
         }).join("\n") || "未检测";
       }
       line.append(label, element("strong", result, speed > 0 || fmp4 > 0 || ts > 0 ? "" : "sub"));
@@ -320,8 +400,13 @@
         bar.append(fill);
         row.append(bar);
       }
+      const quick = element("div", "", "row quick");
+      if (route.canPrefer) quick.append(quickAction("优先 15 分钟", host, false));
+      else if (route.retryAt || live) quick.append(element("span", "优先前请先复测", "sub"));
+      quick.append(quickAction("暂避 15 分钟", host, true));
+      row.append(quick);
       const show = !route.extra || route === verified[0] || host === data.override?.target ||
-        host === data.primary || host === data.recommended || host === data.redirect?.host;
+        host === data.primary || host === data.fastest || (data.redirect?.sameManifest && host === data.redirect.host);
       if (!show && route.error) failed++;
       (show ? el("hosts") : more).append(row);
     }
@@ -331,9 +416,8 @@
     }
     const note = live ? "耗时为播放列表请求时间。完整测速会抽测同源分片。直播在重新获取清单时选线。" :
       (data.reason ? "本次清单" + data.reason + "。" : "") + (summary || "切换清晰度时复用各线路的测速结果。");
-    const status = !(state.mayProbe ?? state.wifi) ? "当前网络暂停测速。" : !data.canProbe ? "暂无可重测的清单。" : "";
-    const last = data.checkedAt ? clock(data.checkedAt) + (data.failed ? " 检测未通过。" : " 检测 · ") : "";
-    el("sample").textContent = last + status + note + (extra.length ?
+    const last = data.checkedAt ? "匹配线路最近检测于 " + clock(data.checkedAt) + "。" : "本清单暂无匹配的检测结果。";
+    el("sample").textContent = last + note + (extra.length ?
       " 从各清晰度和音轨发现镜像，每轮最多展示 12 条。扩展线路通过两段校验后才参与选线，同一网络和签名来源下结果可复用 30 分钟。" : "");
   }
 
@@ -347,7 +431,8 @@
     const { override } = data;
     const mode = el("mode");
     mode.classList.toggle("active", !!override);
-    mode.textContent = override ? (state.regions[override.target] || (override.avoid ? "暂避 CDN" : "指定 CDN")) +
+    mode.textContent = override ? (state.regions[override.target] ||
+      (override.avoid ? "暂避 " : "优先 ") + (provider(override.target) || "CDN")) +
       " · " + clock(override.until) + " 恢复自动" : "自动";
     el("reset").hidden = !override;
     target.replaceChildren(new Option("选择地区或 CDN", ""));
@@ -360,7 +445,7 @@
       const nodes = element("optgroup");
       nodes.label = "优先 CDN";
       for (const row of data.hosts) {
-        if (!row.extra || row.speed > 0) nodes.append(new Option(name(row.host), row.host));
+        if (row.canPrefer) nodes.append(new Option(name(row.host), row.host));
       }
       target.append(nodes);
       if ("cellularAuto" in state) {
@@ -377,8 +462,8 @@
     const next = kind === "live" ? "下次进入直播间时生效。" : data.routeMode === "mapped" ?
       "再次请求切线入口时尝试应用，否则下次打开视频生效。" : "下次打开视频时生效。";
     const missing = override && !state.regions[override.target] && !data.hosts.some(row => row.host === override.target);
-    const hint = override?.avoid ? "暂避 " + override.target + "，仅在没有其他可用线路时回退。" :
-      missing ? "仍优先 " + override.target + "，清单中没有时自动回退。" : next + "线路不可用时自动回退。";
+    const hint = missing ? "当前清单不含该线路，暂时自动选线。" :
+      override?.avoid ? "仅在没有其他可用线路时回退。" : next + "线路不可用时自动回退。";
     el("explain").textContent = hint + "到期或切网后恢复自动。";
     updateAction();
   }
@@ -406,30 +491,50 @@
     el("network").textContent = (state.wifi ? "Wi-Fi" : state.cellular ? "蜂窝网络" : "其他网络") + " · " + mode;
     el("cellular").parentElement.hidden = !("cellularAuto" in state);
     el("cellular").checked = state.cellularAuto === true;
-    el("cellularNote").textContent = kind === "vod" ?
-      "点播自动测速每轮最多请求 704 KiB，完整测速最多 " +
-      (state.vod.hosts.some(row => row.extra) ? "6.75" : "13.5") + " MiB。" : "允许自动和手动测速使用移动数据。";
-    el("dynamic").parentElement.hidden = false;
+    el("cellularNote").textContent = "点播自动测速每轮最多 960 KiB，每周期含补测最多请求 3 MB。" +
+      (kind === "vod" ? "手动完整测速最多 " + (state.vod.hosts.some(row => row.extra) ? "6.75" : "13.5") +
+        " MiB。" : "直播自动检测播放列表，手动测速会抽测分片。");
+    el("dynamic").parentElement.hidden = kind === "live";
     el("dynamic").disabled = !state.switchAvailable || !!request;
     el("dynamic").checked = !!state.dynamic;
     el("dynamicNote").textContent = !state.switchAvailable ? "请更新播放优化模块和外部资源。" :
       state.dynamic && state.cellular && !state.cellularAuto ? "蜂窝网络下已暂停。开启蜂窝网络测速后可用。" :
-      "仅在点播需要测速时启用。播放器再次请求时尝试换线，已建立的连接不受影响。";
-    el("detect").textContent = state[kind].canProbe ? "完整测速" : "检测出口";
-    if (state.running && !el("message").textContent) el("message").textContent = "正在检测，稍后可刷新查看结果。";
+      "测速或需要保留备线时，播放器再次请求入口可尝试换线。已建立的连接不受影响。";
+    el("experiments").hidden = kind !== "vod" || !("audio" in state);
+    el("rescue").disabled = !state.dynamic || !!request;
+    el("rescue").checked = state.dynamic && state.rescue;
+    el("rescueNote").textContent = state.dynamic ?
+      "同一分段连续请求 3 次时尝试切至实测备线。拖动进度也可能触发，开启后会保留切线入口。" :
+      "请先开启播放中自动切线。";
+    el("audio").checked = !!state.audio;
+    const data = state[kind];
+    const canProbe = data.canProbe && data.sample && data.probeUntil > Date.now();
+    const task = { vod: "点播线路", live: "直播线路", geo: "出口" }[state.running] || "线路";
+    el("detect").textContent = state.running ? "刷新结果" : canProbe ? "完整测速" : "检测出口";
+    el("detect").onclick = state.running ? () => update() :
+      canProbe ? () => update({ action: "probe", kind, sample: data.sample }) : () => update({ action: "geo" });
+    const reopen = kind === "vod" ? "重新打开视频" : "重新进入直播间";
+    el("availability").textContent = state.running ? "正在检测" + task + "，稍后可刷新结果。" :
+      !state.mayProbe ? (state.cellular ? "开启下方蜂窝网络测速后可测线路。" : "当前网络暂停测速。") :
+      !data.seenAt ? "请先" + (kind === "vod" ? "播放视频" : "进入直播间") + "，再回来测速。" :
+      !data.sample ? "请更新播放优化脚本并重新获取清单。" :
+      !canProbe ? (data.probeUntil ? "测速样本已过期，请" + reopen + "后再测。" : "最近清单没有可测速的地址。") :
+      !data.checkedAt ? "本清单暂无匹配的检测结果，可手动测速。" : "";
+    renderOverview(data);
     document.querySelector(".shield").hidden = false;
     document.querySelector("main").hidden = false;
     renderHosts(state[kind]);
     renderSelection(state[kind], keepDraft);
     // Expire the label locally. Opening the page never starts a polling loop.
     clearTimeout(expiry);
-    const until = Math.min(...[state.vod, state.live].filter(x => x.override).map(x => x.override.until));
+    const until = Math.min(canProbe ? data.probeUntil : Infinity,
+      ...[state.vod, state.live].filter(x => x.override).map(x => x.override.until));
     if (Number.isFinite(until) && !document.hidden) {
       expiry = setTimeout(() => {
         for (const data of [state.vod, state.live]) {
           if (data.override?.until <= Date.now()) delete data.override;
         }
-        render(false);
+        render(true);
       }, Math.max(100, until - Date.now() + 50));
     }
   }
@@ -437,10 +542,13 @@
   async function update(command) {
     if (document.hidden || request) return;
     clearTimeout(expiry);
-    const buttons = ["refresh", "detect", "apply", "reset", "target", "minutes", "cellular", "dynamic"];
+    const buttons = ["refresh", "detect", "apply", "reset", "target", "minutes", "cellular", "dynamic", "rescue", "audio", "vod", "live"];
     for (const id of buttons) el(id).disabled = true;
-    el("message").textContent = "";
-    if (command?.action === "probe") el("detect").textContent = "检测中…";
+    for (const button of document.querySelectorAll(".quick button, #overview button")) button.disabled = true;
+    document.querySelector("main").setAttribute("aria-busy", "true");
+    const probing = ["probe", "geo", "quick"].includes(command?.action);
+    el("message").textContent = probing ? (command.action === "geo" ? "正在检测出口…" : "正在检测线路，请稍候…") : "";
+    if (probing) el("detect").textContent = "检测中…";
     const controller = new AbortController();
     request = controller;
     const timeout = setTimeout(() => controller.abort(), 25000);
@@ -458,7 +566,11 @@
       if (!state) throw Error();
     } catch {
       if (request !== controller) return;
-      state = null;
+      if (state) {
+        el("message").textContent = "请求" + (controller.signal.aborted ? "超时" : "失败") +
+          "，已保留上次结果。请刷新确认最新状态。";
+        return;
+      }
       document.querySelector("main").hidden = true;
       document.querySelector(".shield").hidden = true;
       for (const option of document.querySelectorAll(".option")) option.hidden = true;
@@ -470,8 +582,9 @@
       clearTimeout(timeout);
       if (request === controller) {
         request = null;
+        document.querySelector("main").setAttribute("aria-busy", "false");
         for (const id of buttons) el(id).disabled = !state && id !== "refresh";
-        render(command?.action !== "override");
+        render(!["override", "relieve"].includes(command?.action));
       }
     }
   }
@@ -489,16 +602,15 @@
     el("back").onclick = () => history.length > 1 ? history.back() : location.replace("/settings/");
   }
   target.onchange = updateAction;
-  for (const action of ["cellular", "dynamic"]) {
+  for (const action of ["cellular", "dynamic", "rescue", "audio"]) {
     el(action).onchange = () => update({ action, enabled: el(action).checked });
   }
   el("apply").onclick = () => update({
     action: "override", kind, target: target.value.replace(/^avoid:/, ""),
-    avoid: target.value.startsWith("avoid:"), minutes: Number(minutes.value),
+    avoid: target.value.startsWith("avoid:"), minutes: Number(minutes.value), sample: state[kind].sample,
   });
   el("reset").onclick = () => update({ action: "override", kind, target: "auto" });
   el("refresh").onclick = () => update();
-  el("detect").onclick = () => update({ action: "probe", kind });
   function pause() {
     clearTimeout(expiry);
     request?.abort();

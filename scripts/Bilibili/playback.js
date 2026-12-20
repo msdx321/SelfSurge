@@ -32,6 +32,14 @@ function playbackState() {
     }
   }
 
+  // Keep no raw network identifiers or policy names in the cache.
+  function fingerprint(parts) {
+    const value = JSON.stringify(parts);
+    let id = 0;
+    for (let i = 0; i < value.length; i++) id = (Math.imul(id, 31) + value.charCodeAt(i)) | 0;
+    return id;
+  }
+
   function network() {
     const { wifi, v4, v6, "cellular-data": cellular } = $network;
     const interfaces = [v4?.primaryInterface, v6?.primaryInterface].filter(Boolean);
@@ -39,15 +47,16 @@ function playbackState() {
     const onCell = interfaces.some(name => /^pdp_ip\d+$/.test(name)) ||
       (!interfaces.length && !onWifi && !!cellular?.radio);
     const selections = $surge.selectGroupDetails?.()?.decisions || {};
-    const identity = JSON.stringify([
-      interfaces, wifi?.ssid, wifi?.bssid, v4?.primaryRouter, v4?.primaryAddress,
-      v6?.primaryAddress, onCell && cellular?.carrier,
+    // Roaming, address rotation and unrelated policy changes warrant an
+    // exit recheck on playback, not a reset of the user's preferences.
+    const wifiId = wifi?.ssid || wifi?.bssid || v4?.primaryRouter || v4?.primaryAddress || v6?.primaryAddress;
+    const id = fingerprint([onWifi, onCell, onWifi && wifiId, onWifi && v4?.primaryRouter,
+      onCell && cellular?.carrier]);
+    const path = fingerprint([
+      interfaces, v4?.primaryAddress, v6?.primaryAddress,
       Object.keys(selections).sort().map(key => [key, selections[key]]),
     ]);
-    // Keep no raw network identifiers or policy names in the cache.
-    let id = 0;
-    for (let i = 0; i < identity.length; i++) id = (Math.imul(id, 31) + identity.charCodeAt(i)) | 0;
-    return { id, onWifi, onCell };
+    return { id, path, onWifi, onCell };
   }
 
   const net = network();
@@ -56,7 +65,7 @@ function playbackState() {
     // Network changes are observed on the next Bilibili request. A new epoch
     // also invalidates old samples when returning to the previous network.
     prefs = { net: net.id, epoch: now, cellularAuto: prefs?.cellularAuto === true,
-      switchSince: prefs?.switchSince || 0 };
+      switchSince: prefs?.switchSince || 0, rescue: prefs?.rescue === true, audio: prefs?.audio === true };
     write("preferences", prefs);
   }
   for (const kind of ["vod", "live"]) {
@@ -68,7 +77,7 @@ function playbackState() {
     metrics = { net: net.id, epoch: prefs.epoch, routes: {} };
   }
   if (metrics.job?.until <= now) delete metrics.job;
-  const country = metrics.geoUntil > now ? metrics.country : null;
+  const country = metrics.path === net.path && metrics.geoUntil > now ? metrics.country : null;
   const scores = {};
   for (const [route, row] of Object.entries(metrics.routes)) {
     // Older probes sent a web Referer on app URLs and cached the resulting
@@ -91,7 +100,8 @@ function playbackState() {
     // Display host results for their full lifetime. Only the short-lived
     // groups below can supply signed media URLs for a manual retry.
     if (kind === "vod") seen.mirrorGroup = seen.groups.find(group => group.extra?.length);
-    seen.groups = mayProbe ? seen.groups.filter(group => group.until > now) : [];
+    seen.probeUntil = Math.max(0, ...seen.groups.map(group => group.until - 3200));
+    seen.groups = mayProbe ? seen.groups.filter(group => group.until > now + 3200) : [];
     return seen;
   }
 
@@ -282,20 +292,24 @@ function playbackState() {
     rememberMirrors, recentMirrors, sourceFor, mirror, verifiedMirrors };
 }
 
-function canSchedule({ metrics, country, mayProbe, now }, kind) {
-  return mayProbe && (country || !(metrics.geoUntil > now)) && !(metrics[kind]?.nextAt > now);
+function canSchedule({ metrics, country, mayProbe, now, net }, kind) {
+  if (!mayProbe || (metrics.retryPath === net.path && metrics.retryAt > now)) return false;
+  return metrics.path !== net.path || ((country || !(metrics.geoUntil > now)) &&
+    (!(metrics[kind]?.nextAt > now) || (kind === "vod" && metrics.vod.reserve > 0)));
 }
 
-function dispatch(state, kind, groups) {
+function dispatch(state, kind, groups, sample) {
   const { metrics, now, write } = state;
   if (typeof $httpAPI !== "function" || metrics.job) return;
+  if (metrics.retryPath === state.net.path && metrics.retryAt > now) return;
   const due = canSchedule(state, kind) ? groups.filter(group => group.due).sort(state.byCoverage) : [];
-  if (metrics.geoUntil > now && !due.length) return;
+  if (metrics.geoUntil > now && metrics.path === state.net.path && !due.length) return;
 
   // Pin one comparison per format until the worker takes it. A prefetch
   // may replace the panel snapshot while the exit lookup is in flight.
   const queued = due.filter((group, i) => due.findIndex(g => g.format === group.format) === i);
-  metrics.job = { kind, queued: true, groups: queued, until: now + 22000 };
+  metrics.job = { kind, queued: true, sample, groups: queued, until: now + 22000,
+    followup: kind === "vod" && queued.length > 0 && (!(metrics.vod?.nextAt > now) || metrics.vod.reserve > 1) };
   if (!write("metrics", metrics)) return;
   $httpAPI("POST", "/v1/scripting/evaluate", {
     mock_type: "generic", engine: "webview", timeout: 20,
@@ -332,6 +346,7 @@ function manifest(state, kind, allowRoutes) {
   const groups = [];
   const sampled = new Set();
   const sources = new Set();
+  const audioSources = new Map();
   let blocked = 0;
   let primary, reason, videoHosts, video;
   const dynamic = kind === "vod" && HAS_ROUTE && prefs.switchSince && mayProbe;
@@ -339,6 +354,7 @@ function manifest(state, kind, allowRoutes) {
   const pendingHosts = job?.kind === "vod" ? job.hosts || job.groups?.[0]?.hosts : undefined;
   const pendingPool = job?.pool || job?.groups?.[0]?.pool;
   const canStart = !job && typeof $httpAPI === "function" && canSchedule(state, kind);
+  const canJoin = job?.followup && job.until > now + 6500;
   let session, comparison;
   let routeMode = dynamic ? (allowRoutes ? "single" : "storage") : undefined;
   let routeBytes = 0;
@@ -347,6 +363,8 @@ function manifest(state, kind, allowRoutes) {
     const allowed = host => !(override?.avoid && override.target === host);
     const native = group.hosts.filter(host => allowed(host) && scores[host] !== -1);
     if (!native.length) return false;
+    if (state.metrics.vod?.nextAt > now && (native.some(host => scores[host] > 0) ||
+        extra.some(host => allowed(host) && scores[group.pool + host] > 0))) return false;
     if (native.length > 1 && native.some(host => scores[host] == null)) return true;
     return extra.some(host => allowed(host) && !group.hosts.includes(host) && scores[group.pool + host] == null);
   }
@@ -398,9 +416,12 @@ function manifest(state, kind, allowRoutes) {
       return;
     }
     const source = state.sourceFor(choices);
-    const exploring = source && (canStart ? groups.some(g => g.pool === source.pool && g.due) :
-      pendingPool === source.pool && pendingHosts?.includes(first.host));
-    if (!exploring && (hasVerifiedMirror || (first.score > 0 && choices.some(e => e.host !== first.host &&
+    const exploring = source && (((canStart || canJoin) && groups.some(g => g.pool === source.pool && g.due)) ||
+      (pendingPool === source.pool && pendingHosts?.includes(first.host)));
+    // Keep stable cache hits direct. Retain a route only for an active
+    // preference, recent failure, or explicit request for retry recovery.
+    const watch = prefs.rescue || override || choices.some(e => e.score === -1);
+    if (!watch && !exploring && (hasVerifiedMirror || (first.score > 0 && choices.some(e => e.host !== first.host &&
         e.path === first.path && e.score > 0 && e.priority < 4 && redirectable(e, now + 30000))))) {
       routeMode = "cached";
       return;
@@ -410,26 +431,28 @@ function manifest(state, kind, allowRoutes) {
       if (e.path === first.path && !mirrors.has(e.host) && redirectable(e, now + 30000)) mirrors.set(e.host, e);
       if (mirrors.size === 12) break;
     }
-    if (mirrors.size < 2 && !exploring) {
+    const standby = watch && hasVerifiedMirror;
+    if (mirrors.size < 2 && !exploring && !standby) {
       if (routeMode === "single" && choices.some(e => e.host && e.host !== first.host)) {
         routeMode = choices.some(e => e.host && e.host !== first.host && e.path === first.path) ? "invalid" : "path";
       }
       return;
     }
     const alternatives = [...mirrors.values()].filter(e => e.host !== first.host && e.priority < 4);
-    if (first.priority >= 4 || (!alternatives.length && !exploring)) {
+    if (first.priority >= 4 || (!alternatives.length && !exploring && !standby)) {
       if (routeMode !== "idle" && routeMode !== "cached") {
         routeMode = [...mirrors.values()].some(e => e.priority === 4) ? "avoided" : "failed";
       }
       return;
     }
-    // A single automatic comparison can serve multiple qualities, but a
-    // disjoint mirror set would pay for redirects without getting a result.
+    // A running comparison can also pick up a newly arrived manifest
+    // when it still has a spare round and enough time.
     const covers = list => list.includes(first.host) && (alternatives.some(e => list.includes(e.host)) ||
       (exploring && list.includes(source.host)));
-    const group = canStart && groups.find(g => g.due && covers(g.hosts) &&
+    const group = (canStart || canJoin) && groups.find(g => g.due && covers(g.hosts) &&
       (!comparison || comparison.hosts.every(host => g.hosts.includes(host))));
-    if (!group && !(pendingHosts && covers(pendingHosts))) {
+    if (!group && !(pendingHosts && covers(pendingHosts)) && !standby &&
+        !(watch && alternatives.some(e => e.score > 0))) {
       if (routeMode !== "cached") routeMode = "idle";
       return;
     }
@@ -489,7 +512,7 @@ function manifest(state, kind, allowRoutes) {
     if (format) {
       const first = entries.find(entry => entry.priority < 4);
       group.due = first && !first.score;
-    } else if (dynamic && canStart) {
+    } else if (dynamic && (canStart || canJoin)) {
       // The response must decide whether to offer a local route now.
       group.due = vodDue(group, source ? [...state.builtins, ...state.recentMirrors().keys()] : []);
     }
@@ -497,7 +520,7 @@ function manifest(state, kind, allowRoutes) {
   }
 
   // Always keep the native URLs, even when a verified mirror wins.
-  function choose(items, getUrl, probe = false, format = "") {
+  function choose(items, getUrl, probe = false, format = "", audioKind) {
     const choices = [];
     // Count before filtering. The same CDN usually appears on many tracks.
     const videoTrack = kind === "vod" && probe;
@@ -524,40 +547,84 @@ function manifest(state, kind, allowRoutes) {
       }
       entry.item = item;
       // Plain host scores belong to VOD only. FLV shares no HLS health data.
+      if (kind === "live" && entry.host && item.stream_ttl > 0) {
+        entry.deadline = Math.min(entry.deadline, now + item.stream_ttl * 1000);
+      }
       if (format) {
         entry.score = scores[entry.route];
-        if (entry.host && item.stream_ttl > 0) {
-          entry.deadline = Math.min(entry.deadline, now + item.stream_ttl * 1000);
-        }
-        // Untested mirrors remain eligible but do not mask a failed sample
-        // when the other HLS format has a confirmed working playlist.
-        if (entry.score) health.set(format, Math.max(health.get(format) ?? -1, entry.score));
+        const row = entry.score === 1 ? state.metrics.routes[entry.route] : null;
+        entry.segFailed = !!row?.segmentFailed;
       }
       if (kind === "vod") state.rankVod(entry);
-      else entry.priority = entry.deadline <= now ? 6 : entry.score === -1 ? 5 : tier(entry, country, override);
+      else {
+        const base = tier(entry, country, override);
+        entry.priority = entry.deadline <= now ? 6 : entry.score === -1 ? 5 :
+          base === 4 ? 4 : entry.segFailed ? 3.5 : base;
+        if (!format && entry.host && entry.deadline > now && entry.priority < 4 && /\.flv$/i.test(entry.path)) {
+          health.set("live:direct", true);
+        }
+      }
       choices.push(entry);
     }
     if (!choices.length) return [];
     if (choices.length > 1) choices.sort(kind === "vod" ? state.compareVod : (a, b) => a.priority - b.priority);
     const first = choices[0];
-    if (format && first.score === 1) {
+    if (format && first.priority < 3.5) {
       // Playlist times are comparable within a region. Crossing regions
       // requires a manual measurement of actual media on both routes.
       let best = first;
       for (const entry of choices) {
-        if (entry.score !== 1 || entry.priority >= 4 || (first.priority === -1 && entry.priority !== -1)) continue;
-        const a = state.metrics.routes[best.route];
+        if (entry === best || entry.score !== 1 || entry.segFailed || entry.priority >= 3.5 ||
+            (first.priority === -1 && entry.priority !== -1)) continue;
+        const a = best.score === 1 ? state.metrics.routes[best.route] : null;
         const b = state.metrics.routes[entry.route];
-        if (a.mbps && b.mbps) {
+        if (a?.mbps && b.mbps) {
           if (b.mbps >= a.mbps * 1.25) best = entry;
-        } else if (entry.priority === best.priority && b.ms * 1.25 < a.ms) best = entry;
+        } else if (b.mbps && !a?.mbps && entry.priority <= best.priority) {
+          best = entry;
+        } else if (a && !a.mbps && !b.mbps && entry.priority === best.priority && b.ms * 1.25 < a.ms) {
+          best = entry;
+        }
       }
       if (best !== first) {
         choices.splice(choices.indexOf(best), 1);
         choices.unshift(best);
       }
     }
-    const verified = videoTrack && state.verifiedMirrors(choices, 1)[0];
+    if (format) {
+      const info = health.get(format) || { allFailed: true, knownFailed: false, best: null };
+      for (const entry of choices) {
+        if (entry.deadline <= now || entry.priority === 4) continue;
+        if (entry.score === -1 || entry.segFailed) info.knownFailed = true;
+        else info.allFailed = false;
+      }
+      const win = choices[0];
+      const winRow = win.score === 1 ? state.metrics.routes[win.route] : null;
+      const candidate = {
+        priority: win.priority,
+        rank: win.deadline <= now ? 5 : win.score === -1 ? 4 : win.priority === 4 ? 3 :
+          win.segFailed ? 2 : winRow?.mbps > 0 ? 0 : 1,
+        mbps: winRow?.mbps || 0,
+      };
+      const prev = info.best;
+      if (!prev || candidate.rank < prev.rank ||
+          (candidate.rank === prev.rank && (candidate.priority < prev.priority ||
+            (candidate.priority === prev.priority && candidate.mbps > prev.mbps)))) {
+        info.best = candidate;
+      }
+      health.set(format, info);
+    }
+    let verified = videoTrack && state.verifiedMirrors(choices, 1)[0];
+    if (audioKind && prefs.audio && mayProbe) {
+      const source = state.sourceFor(choices);
+      if (source && !audioSources.has(audioKind)) audioSources.set(audioKind, source);
+      // The video ranking is a hint, not proof this audio type is served.
+      const audio = state.metrics.audio?.[audioKind];
+      if (source && audio?.until > now) {
+        const best = state.verifiedMirrors(choices, 1)[0];
+        if (best && best.route === audio.route) verified = best;
+      }
+    }
     const winner = verified && state.compareVod(verified, first) < 0 ? verified : first;
     if (videoTrack || !video) {
       if (!primary && kind === "vod" && winner.host) {
@@ -593,7 +660,12 @@ function manifest(state, kind, allowRoutes) {
       if (sources.size) state.rememberMirrors(sources);
       const pool = comparison?.pool && groups.includes(comparison) ? comparison :
         groups.filter(g => g.pool).sort(state.byCoverage)[0];
-      if (pool) expand(pool);
+      if (pool) {
+        expand(pool);
+        for (const [type, source] of audioSources) {
+          if (source.pool === pool.pool) (pool.audio ||= []).push({ type, url: source.url });
+        }
+      }
       for (let i = groups.length - 1; i >= 0; i--) {
         const group = groups[i];
         if ((group.hosts.length < 2 && !group.extra?.length) || (pool && group !== pool &&
@@ -604,10 +676,10 @@ function manifest(state, kind, allowRoutes) {
       if (comparison && !groups.includes(comparison)) comparison = undefined;
     }
     if (sampled.size < 2 && groups.length && !groups[0].extra?.length) groups[0].due = false;
-    const seen = { net: net.id, epoch: prefs.epoch, at: now, primary, blocked, reason,
-      hosts: Object.fromEntries(hosts), groups, videoHosts, video,
+    const seen = { net: net.id, epoch: prefs.epoch, at: now, sample: Math.random().toString(36).slice(2),
+      primary, blocked, reason, hosts: Object.fromEntries(hosts), groups, videoHosts, video,
       routeMode: session ? "mapped" : routeMode, session: session?.id, switchSince: prefs.switchSince };
-    if (write(kind + "Sample", seen) && hosts.size) dispatch(state, kind, comparison ? [comparison] : groups);
+    if (write(kind + "Sample", seen) && hosts.size) dispatch(state, kind, comparison ? [comparison] : groups, seen.sample);
   }
 
   return { choose, record, health, saveRoutes };
@@ -622,13 +694,14 @@ function vodJson(body, choose) {
   if (!dash && !Array.isArray(info?.durl)) return;
   let changed = false;
 
-  function trackUrls(track, video) {
+  function trackUrls(track, video, audioKind) {
     if (!track || typeof track !== "object") return true;
     const bases = ["base_url", "baseUrl", "url"].filter(key => typeof track[key] === "string");
     const backups = ["backup_url", "backupUrl"].filter(key => Array.isArray(track[key]));
     const originals = [...bases.map(key => track[key]), ...backups.flatMap(key => track[key])];
     if (!originals.length) return true;
-    const urls = choose([...new Set(originals.filter(Boolean))], value => value, video && bases.length > 0);
+    const urls = choose([...new Set(originals.filter(Boolean))], value => value, video && bases.length > 0,
+      "", bases.length ? audioKind : undefined);
     if (!urls.length) {
       changed = true;
       return false;
@@ -640,7 +713,7 @@ function vodJson(body, choose) {
       }
     }
     const rest = bases.length ? urls.slice(1) : urls;
-    if (video && bases.length && !backups.length && rest.length) {
+    if ((video || audioKind) && bases.length && !backups.length && rest.length) {
       track[bases[0] === "baseUrl" ? "backupUrl" : "backup_url"] = rest;
       changed = true;
     }
@@ -653,11 +726,12 @@ function vodJson(body, choose) {
     return true;
   }
 
-  for (const [group, key] of [[dash, "video"], [dash, "audio"], [dash?.dolby, "audio"], [dash?.flac, "audio"]]) {
+  for (const [group, key, audioKind] of [[dash, "video"], [dash, "audio", "standard"],
+      [dash?.dolby, "audio", "dolby"], [dash?.flac, "audio", "flac"]]) {
     const tracks = group?.[key];
     if (Array.isArray(tracks)) {
-      group[key] = tracks.filter(track => trackUrls(track, key === "video"));
-    } else if (tracks && !trackUrls(tracks, false)) {
+      group[key] = tracks.filter(track => trackUrls(track, key === "video", audioKind));
+    } else if (tracks && !trackUrls(tracks, false, audioKind)) {
       group[key] = null;
     }
   }
@@ -679,16 +753,20 @@ function liveJson(body, choose, health) {
       }
     }
   }
+  const usableFlv = new Set();
   play.stream = play.stream.filter(stream => {
     if (!Array.isArray(stream.format)) return true;
     stream.format = stream.format.filter(format => {
       if (!Array.isArray(format.codec)) return true;
       const hls = stream.protocol_name === "http_hls" && ["ts", "fmp4"].includes(format.format_name);
+      const flv = stream.protocol_name === "http_stream" && format.format_name === "flv";
       format.codec = format.codec.filter(codec => {
         if (!Array.isArray(codec.url_info) || typeof codec.base_url !== "string") return true;
         const before = codec.url_info;
+        if (flv) health.delete("live:direct");
         codec.url_info = choose(before, item => item.host + codec.base_url + (item.extra || ""),
           hls, hls ? format.format_name : "");
+        if (flv && health.get("live:direct")) usableFlv.add(stream);
         if (!codec.url_info.length || before.length !== codec.url_info.length ||
             codec.url_info.some((item, i) => item !== before[i])) changed = true;
         return codec.url_info.length > 0;
@@ -696,15 +774,38 @@ function liveJson(body, choose, health) {
       if (!format.codec.length) changed = true;
       return format.codec.length > 0;
     });
-    if (stream.protocol_name === "http_hls" && stream.format.some(f => health.get(f.format_name) === 1)) {
-      const failed = f => health.get(f.format_name) === -1;
+    if (stream.protocol_name === "http_hls" && stream.format.length > 1) {
       const before = stream.format.slice();
-      stream.format.sort((a, b) => failed(a) - failed(b));
+      stream.format.sort((a, b) => {
+        const ha = health.get(a.format_name)?.best;
+        const hb = health.get(b.format_name)?.best;
+        if (!ha || !hb) return 0;
+        const ap = ha.priority === -1 ? -1 : 0;
+        const bp = hb.priority === -1 ? -1 : 0;
+        if (ap !== bp) return ap - bp;
+        if (ha.rank === 0 && hb.rank === 0) {
+          if (hb.mbps >= ha.mbps * 1.25) return 1;
+          if (ha.mbps >= hb.mbps * 1.25) return -1;
+          return 0;
+        }
+        return ha.rank - hb.rank;
+      });
       if (stream.format.some((item, i) => item !== before[i])) changed = true;
     }
     if (!stream.format.length) changed = true;
     return stream.format.length > 0;
   });
+  const hlsStreams = play.stream.filter(stream => stream.protocol_name === "http_hls");
+  const allHlsFailed = hlsStreams.length > 0 && hlsStreams.every(stream =>
+    Array.isArray(stream.format) && stream.format.length > 0 && stream.format.every(format => {
+      const info = health.get(format.format_name);
+      return info?.knownFailed && info.allFailed;
+    }));
+  if (allHlsFailed && usableFlv.size) {
+    const before = play.stream.slice();
+    play.stream.sort((a, b) => Number(usableFlv.has(b)) - Number(usableFlv.has(a)));
+    if (play.stream.some((item, i) => item !== before[i])) changed = true;
+  }
   return changed;
 }
 
@@ -784,7 +885,7 @@ function rewrite(bytes, handlers, required = []) {
 function playReply(bytes, choose, url) {
   const decoder = new TextDecoder("utf-8", { fatal: true });
   const cleanAds = $argument !== "false";
-  function track(msg, base) {
+  function track(msg, base, audioKind) {
     const parts = fields(msg);
     const isUrl = field => field.wire === 2 && (field.id === base || field.id === base + 1);
     const links = parts.filter(isUrl);
@@ -792,7 +893,8 @@ function playReply(bytes, choose, url) {
     const main = links.find(field => field.id === base && field.value.length);
     const ordered = links.filter(field => field.id === base + 1 && field.value.length);
     if (main) ordered.unshift(main);
-    const urls = choose(ordered, field => decoder.decode(field.value), base === 1 && !!main);
+    const urls = choose(ordered, field => decoder.decode(field.value), base === 1 && !!main,
+      "", main ? audioKind : undefined);
     if (!urls.length) return null;
     if (main && urls.length === links.length && urls.every((field, i) => field === ordered[i])) return msg;
     const newFields = urls.map((field, i) => bytesField(i ? base + 1 : base,
@@ -801,11 +903,11 @@ function playReply(bytes, choose, url) {
   }
 
   // @biliverse/protobuf 1.1.0: DashVideo 1/2, DashItem 2/3, ResponseUrl 4/5.
-  const audio = msg => track(msg, 2);
-  const optionalAudio = msg => rewrite(msg, { 2: audio });
+  const audio = msg => track(msg, 2, "standard");
+  const optionalAudio = type => msg => rewrite(msg, { 2: item => track(item, 2, type) });
   const segments = msg => rewrite(msg, { 1: segment => track(segment, 4) }, [1]);
   const stream = msg => rewrite(msg, { 2: video => track(video, 1), 3: segments }, [2, 3]);
-  const vod = msg => rewrite(msg, { 5: stream, 6: audio, 7: optionalAudio, 9: optionalAudio });
+  const vod = msg => rewrite(msg, { 5: stream, 6: audio, 7: optionalAudio("dolby"), 9: optionalAudio("flac") });
   function fragment(msg) {
     const info = fields(msg).find(field => field.id === 1 && field.wire === 2);
     if (cleanAds && info && fields(info.value).some(f => f.id === 3 && f.wire === 0 && f.value === 1)) {
@@ -874,17 +976,51 @@ function processResponse(allowRoutes = true) {
   return body === $response.body ? {} : { body };
 }
 
+// A manifest can contain several qualities with overlapping CDN lists.
+// Only offer shortcuts for hosts that the selected track can actually use.
+function reliefGroup(state, seen, host) {
+  const last = seen.session && routeLog(state)[0];
+  let track;
+  if (last?.key.startsWith(seen.session)) {
+    const session = state.read("route." + seen.session[0]);
+    if (session?.id !== seen.session || last.host !== host) return;
+    track = session.tracks[parseInt(last.key.slice(-2), 16)]?.map(url => state.media(url));
+    if (!track?.length) return;
+  }
+  const pool = track && state.sourceFor(track)?.pool;
+  return seen.groups.find(group => {
+    if (!group.hosts.includes(host) && !group.extra?.includes(host)) return false;
+    if (!track) return group.hosts.every(name => seen.videoHosts?.includes(name));
+    return (!group.extra?.length || group.pool === pool) &&
+      group.hosts.every(name => track.some(entry => entry.host === name));
+  });
+}
+
 // Manual checks and automatic sampling use the same network and content
 // guards. Only a playback response can enqueue an automatic job.
-async function runProbe(state, manualKind) {
+async function runProbe(state, manualKind, sample, quickHost) {
   const { net, prefs, metrics, now, read, write, snapshot, network, mayProbe, media, tier, MINUTE } = state;
   const manual = !!manualKind;
   if (manual && metrics.job) return "正在检测，请稍后刷新";
   if (!manual && !metrics.job?.queued) return;
   const kind = manualKind || metrics.job.kind;
-  const groups = manual ? snapshot(kind)?.groups : metrics.job.groups;
+  const geoOnly = kind === "geo";
+  const seen = manual && !geoOnly && snapshot(kind);
+  if (manual && !geoOnly) {
+    if (!mayProbe) return "当前网络未开启测速";
+    if (!sample || seen?.sample !== sample) return "清单已更新，请确认新清单后再测速";
+    if (!seen.groups.length) return "测速样本已过期，请重新打开视频或直播间";
+  }
+  let groups = manual ? seen?.groups : metrics.job.groups;
+  if (quickHost) {
+    const group = reliefGroup(state, seen, quickHost);
+    if (!group) return "该线路没有可比较的同档样本，请重新打开视频";
+    groups = [group];
+  }
   const pool = kind === "vod" && groups?.find(group => group.extra?.length)?.pool;
-  const job = { kind, id: Math.random(), until: now + 21000,
+  const audioGroup = !quickHost && prefs.audio && pool && groups.find(group => group.pool === pool && group.audio?.length);
+  const job = { kind, id: Math.random(), until: now + 21000, sample: manual ? sample : metrics.job.sample,
+    followup: !manual && metrics.job.followup,
     pool: pool || undefined,
     hosts: kind === "vod" ? groups?.flatMap(group => group.hosts) : undefined };
   metrics.job = job;
@@ -898,8 +1034,13 @@ async function runProbe(state, manualKind) {
   let partial = false;
   const retryMinutes = [2, 30, 360, 1440];
 
+  function sameNetwork() {
+    const current = network();
+    return current.id === net.id && current.path === net.path;
+  }
+
   function active() {
-    if (Date.now() + requestWindow > validUntil || network().id !== net.id) return false;
+    if (Date.now() + requestWindow > validUntil || !sameNetwork()) return false;
     const latest = read("preferences");
     return latest?.epoch === prefs.epoch && (net.onWifi || (net.onCell && latest.cellularAuto === true)) &&
       read("metrics")?.job?.id === job.id;
@@ -911,8 +1052,15 @@ async function runProbe(state, manualKind) {
     // Count once per route and round, even if the second range fails.
     let failures = score > 0 ? undefined : metrics.routes[item.route]?.failures;
     if (kind === "vod" && score < 0) {
-      failures = Math.min((failures || 0) + 1, retryMinutes.length);
-      ttl = retryMinutes[failures - 1];
+      // Congestion gets two minutes. HTTP denials can be URL-specific,
+      // so reserve the longest exclusions for failed media validation.
+      if (/^(请求超时|连接失败|HTTP (408|429|5\d\d))$/.test(detail.error)) {
+        failures = undefined;
+      } else {
+        const limit = detail.error.startsWith("HTTP ") ? 2 : retryMinutes.length;
+        failures = Math.min((failures || 0) + 1, limit);
+        ttl = retryMinutes[failures - 1];
+      }
     }
     rows[item.route] = { score, at, until: at + ttl * MINUTE, failures, ...detail };
   }
@@ -978,6 +1126,7 @@ async function runProbe(state, manualKind) {
       return { error: reply.status === 200 ? "不支持分段" : "HTTP " + Number(reply.status) };
     }
     const length = reply.body?.length;
+    if (live && reply.status === 200 && length > size) return { error: "不支持分段" };
     if (!length || length > size) return { error: "长度异常" };
     // A small live segment can be returned whole. Never time an error page
     // or a truncated range as if it were the requested media.
@@ -1002,11 +1151,41 @@ async function runProbe(state, manualKind) {
     return true;
   }
 
+  // Spend at most 16 KiB on one audio type, after the video comparisons.
+  // Only test a mirror that passed both ranges for this signature source.
+  async function checkAudio(group) {
+    validUntil = Math.min(group.until, deadline);
+    if (Date.now() + 2 * requestWindow >= validUntil || !active()) return;
+    const best = group.extra.filter(host => rows[pool + host]?.score > 0 &&
+      !(prefs.vod?.avoid && prefs.vod.target === host))
+      .sort((a, b) => rows[pool + b].score - rows[pool + a].score)[0];
+    if (!best) return;
+    const route = pool + best;
+    const audio = metrics.audio ||= {};
+    for (const { type, url } of group.audio) {
+      if (audio[type]?.route === route && audio[type].until > now) continue;
+      const source = media(url);
+      if (source.pool !== pool || source.deadline < Date.now() + 15000) continue;
+      const mirror = state.mirror(source, best);
+      if (!mirror) continue;
+      for (const offset of [0, 65536]) {
+        if (!active() || !read("preferences")?.audio) return;
+        const [a, b] = await Promise.all([range(source, offset, 4096), range(mirror, offset, 4096)]);
+        if (a.error || b.error || a.total !== b.total || a.total < 69632 || !sameBytes(a.bytes, b.bytes)) {
+          delete audio[type];
+          return;
+        }
+      }
+      audio[type] = { route, until: rows[route].until };
+      return;
+    }
+  }
+
   async function measureVod(candidates) {
-    // Wider manual comparisons get half-sized samples so that slow mirrors
-    // can finish within the same request and total time limits.
-    const small = (manual && !pool ? 128 : 64) * 1024;
-    const maxSize = (manual ? (pool ? 512 : 1024) : 256) * 1024;
+    // At most three automatic comparisons of 3 × 64 + 2 × 384 KiB.
+    // Wider manual comparisons use half the native-only sample size.
+    const small = (manual && !quickHost && !pool ? 128 : 64) * 1024;
+    const maxSize = ((quickHost ? 384 : manual ? (pool ? 512 : 1024) : 384) - (audioGroup ? 16 : 0)) * 1024;
     let reference, content;
 
     function noControl(item) {
@@ -1040,7 +1219,7 @@ async function runProbe(state, manualKind) {
         if (!matches(item, row, reference)) continue;
         reference ||= row;
         screened.push({ item, mbps: row.mbps });
-        if (manual || !(item.score > 0)) result(item, 0, { screened: true });
+        if (!(item.score > 0)) result(item, 0, { screened: true });
       }
       if (!screened.length) {
         if (!manual) return;
@@ -1074,7 +1253,7 @@ async function runProbe(state, manualKind) {
         if (!matches(item, await range(item, 0, small), reference)) return;
         if (!active()) {
           partial = true;
-          result(item, 0, { screened: true });
+          if (!(item.score > 0)) result(item, 0, { screened: true });
           return;
         }
         const row = await range(item, small, large);
@@ -1091,12 +1270,16 @@ async function runProbe(state, manualKind) {
     const headers = { Referer: "https://live.bilibili.com/" };
     const res = await get(item.url, { ...headers, Range: "bytes=0-" + (manual ? 32767 : 4095) });
     if ((res?.status !== 200 && res?.status !== 206) || !/^\s*#EXTM3U\b/.test(res.body)) {
-      result(item, -1);
+      result(item, -1, { error: res.error || (res.status === 200 || res.status === 206 ?
+        "列表格式异常" : "HTTP " + Number(res.status)) });
       return;
     }
-    result(item, 1, { ms: res.ms });
-    if (!manual || !active()) return;
-
+    result(item, 1, { ms: res.ms, segment: manual ? "无可抽测的同源分片" : undefined });
+    if (!manual) return;
+    if (!active()) {
+      rows[item.route].segment = "未完成分片测速";
+      return;
+    }
     // Only sample a complete, same-origin HLS segment. Do not copy the
     // playlist query to it, follow another host, or touch a continuous stream.
     const links = [...res.body.matchAll(/^#EXTINF:[^\n]*\n([^\r\n#]+)\r?\n/gm)];
@@ -1110,7 +1293,18 @@ async function runProbe(state, manualKind) {
     if (url.origin !== new URL(item.url).origin || !/\.(?:m4s|ts|mp4)$/i.test(url.pathname) ||
         media(url.href, item.format).host !== item.host) return;
     const segment = await range({ url: url.href, format: item.format }, 0, 262144);
-    if (!segment.error) rows[item.route].mbps = segment.mbps;
+    // A server ignoring Range or asking the player to follow a redirect
+    // cannot be timed here. Neither proves that playback has failed.
+    if (/^(不支持分段|HTTP 3\d\d|HTTP 416)$/.test(segment.error)) {
+      rows[item.route].segment = "未抽测分片 · " + segment.error;
+    } else if (segment.error) {
+      rows[item.route].segment = "分片失败 · " + segment.error;
+      rows[item.route].segmentFailed = true;
+      rows[item.route].until = Date.now() + 5 * MINUTE;
+    } else {
+      delete rows[item.route].segment;
+      rows[item.route].mbps = segment.mbps;
+    }
   }
 
   function candidatesFor(group) {
@@ -1168,23 +1362,68 @@ async function runProbe(state, manualKind) {
     return selected.sort((a, b) => Number(!!a.extra) - Number(!!b.extra));
   }
 
+  async function automaticVod(candidates) {
+    // Extra comparisons spend the reserve without extending the window.
+    const supplemental = metrics.vod?.nextAt > now;
+    if (supplemental) metrics.vod.reserve--;
+    await measureVod(candidates);
+    if (!supplemental) {
+      const passed = Object.values(rows).filter(row => row.score > 0).length;
+      metrics.vod = { nextAt: Date.now() + (passed < 2 ? 2 : 10) * MINUTE, reserve: 2 };
+    }
+
+    // A new playback response can replace the snapshot during a comparison.
+    // Check once at completion, never wait for the next manifest.
+    let sample = job.sample;
+    while (metrics.vod.reserve > 0) {
+      const cutoff = Date.now() + 2 * requestWindow;
+      if (deadline <= cutoff) return;
+      const latest = snapshot("vod");
+      if (!latest || latest.sample === sample) return;
+      const next = latest.groups.find(group => group.due && group.until > cutoff &&
+        !group.hosts.some(host => rows[host] || metrics.routes[host]?.score > 0) &&
+        !group.extra?.some(host => (rows[group.pool + host] || metrics.routes[group.pool + host])?.score > 0));
+      if (!next) return;
+      validUntil = Math.min(next.until, deadline);
+      const fresh = candidatesFor(next);
+      if (fresh.length < 2 || !active()) return;
+      sample = latest.sample;
+      metrics.vod.reserve--;
+      await measureVod(fresh);
+    }
+  }
+
   try {
-    if (manual || !(metrics.geoUntil > now)) {
+    if (geoOnly || !(metrics.geoUntil > now) || metrics.path !== net.path) {
       const country = await locate();
-      if (network().id !== net.id || read("metrics")?.job?.id !== job.id) return "网络已切换，请重新检测";
-      if (!country && state.country) return "未能更新出口，保留上次结果";
+      if (!sameNetwork() || read("metrics")?.job?.id !== job.id) return "网络已切换，请重新检测";
+      if (!country) {
+        // A failed lookup cannot confirm a move. Keep the old scores
+        // scoped to their previous path and throttle automatic retries.
+        metrics.retryPath = net.path;
+        metrics.retryAt = Date.now() + 2 * MINUTE;
+        return state.country ? "未能更新出口，保留上次结果" : "未能识别出口，请稍后重试";
+      }
+      delete metrics.retryPath;
+      delete metrics.retryAt;
+      const restored = country === metrics.country && metrics.geoUntil > now;
       if (country !== metrics.country) {
         metrics.routes = {};
+        delete metrics.audio;
         delete metrics.vod;
         delete metrics.live;
       }
+      metrics.path = net.path;
       metrics.country = country;
-      metrics.geoUntil = Date.now() + (country ? 30 : 5) * MINUTE;
+      metrics.geoUntil = Date.now() + 30 * MINUTE;
       write("metrics", metrics);
+      if (restored && !manual && groups?.length && groups.every(group => group.hosts.some(host =>
+          metrics.routes[group.format ? host + "/" + group.format : host]?.score > 0))) return;
     }
     if (!metrics.country) return "未能识别出口，请稍后重试";
+    if (geoOnly) return "已更新出口";
     if (!mayProbe) return "已更新出口，当前网络未开启测速";
-    if (!manual && metrics[kind]?.nextAt > now) return;
+    if (!manual && metrics[kind]?.nextAt > now && !(kind === "vod" && metrics.vod.reserve > 0)) return;
 
     if (!groups?.length) return "已更新出口，暂无可检测的播放清单";
     if (manual) groups.sort(state.byCoverage);
@@ -1193,45 +1432,65 @@ async function runProbe(state, manualKind) {
       validUntil = Math.min(group.until, deadline);
       if (group.until <= Date.now() + requestWindow) { partial = true; continue; }
       if (!active()) { partial = true; break; }
-      let candidates = candidatesFor(group);
-      if (kind === "vod") {
-        if (candidates.length < 2) continue;
-        // Compare new mirrors only. At most one reference needs to be
-        // downloaded again when a second representation adds a single CDN.
-        if (manual) {
-          const checked = item => rows[item.route] || (pool && rows[pool + item.host]);
-          const fresh = candidates.filter(item => !checked(item));
-          if (!fresh.length) continue;
-          if (fresh.length === 1 || fresh[0].extra) {
-            const control = candidates.find(item => !item.extra && checked(item));
-            if (!control) continue;
-            fresh.unshift(control);
-          }
-          if (fresh.length > remaining) partial = true;
-          if (remaining < 2) break;
-          candidates = fresh.slice(0, remaining);
-          remaining -= candidates.length;
-        }
-        await measureVod(candidates);
-      } else {
+      const candidates = candidatesFor(group);
+      if (kind === "live") {
         await runConcurrent(candidates.filter(item => !rows[item.route]), checkLive);
+        continue;
       }
+      if (candidates.length < 2) continue;
+      if (quickHost) {
+        const current = candidates.find(item => item.host === quickHost);
+        const other = item => item.host !== quickHost && (!current?.extra || !item.extra);
+        const backup = candidates.find(item => other(item) && item.score !== -1) || candidates.find(other);
+        if (current && backup) await measureVod(current.extra ? [backup, current] : [current, backup]);
+        break;
+      }
+      if (!manual) {
+        await automaticVod(candidates);
+        break;
+      }
+      // Compare new mirrors only. At most one reference needs to be
+      // downloaded again when a second representation adds a single CDN.
+      const checked = item => rows[item.route] || (pool && rows[pool + item.host]);
+      const fresh = candidates.filter(item => !checked(item));
+      if (!fresh.length) continue;
+      if (fresh.length === 1 || fresh[0].extra) {
+        const control = candidates.find(item => !item.extra && checked(item));
+        if (!control) continue;
+        fresh.unshift(control);
+      }
+      if (fresh.length > remaining) partial = true;
+      if (remaining < 2) break;
+      await measureVod(fresh.slice(0, remaining));
+      remaining -= Math.min(remaining, fresh.length);
     }
-    if (network().id !== net.id) return "网络已切换，请重新检测";
+    if (audioGroup && !partial) await checkAudio(audioGroup);
+    if (!sameNetwork()) return "网络已切换，请重新检测";
     const results = Object.values(rows);
     if (partial && !results.length) return "检测已停止，未完成测速";
     const at = Date.now();
     const passed = results.filter(row => row.score > 0).length;
     const retry = kind === "vod" && passed < 2;
-    metrics[kind] = { at, nextAt: at + (retry ? 2 : 10) * MINUTE, failed: !passed };
+    if (kind === "live") {
+      const usable = results.some(row => row.score > 0 && !row.segmentFailed);
+      metrics.live = { nextAt: at + (usable ? 10 : 5) * MINUTE };
+    } else if (manual && !quickHost) {
+      // Manual checks neither replenish spent automatic comparisons nor
+      // block the next unseen set of hosts for the entire cooldown.
+      const reserve = metrics.vod?.nextAt > at ? metrics.vod.reserve || 0 : 3;
+      metrics.vod = { nextAt: Math.max(metrics.vod?.nextAt || 0, at + (retry ? 2 : 10) * MINUTE), reserve };
+    }
     const recent = Object.entries({ ...metrics.routes, ...rows })
       .sort(([, a], [, b]) => Number(b.until > at) - Number(a.until > at) || b.at - a.at);
     metrics.routes = Object.fromEntries(recent.slice(0, 48));
     if (partial) return kind === "vod" ? "检测未全部完成，已测出 " + passed + " 条线路的速度" : "检测已停止，已保留完成的结果";
-    if (metrics[kind].failed) return "没有通过检测的线路，请重新打开视频或直播间";
+    if (manual && snapshot(kind)?.sample !== sample) return "已完成原清单检测，以下显示最近清单的匹配结果";
+    if (quickHost) return passed ? "快速复测完成" : "未测出可用备线，请尝试完整测速";
+    if (!passed) return "没有通过检测的线路，请查看下方原因或重新打开视频或直播间";
     if (retry) return "只有一条线路测出速度，可查看下方原因或重新测速";
     if (kind === "vod") return "已检测 " + results.length + " 条线路，" + passed + " 条测出速度";
-    return "已检测 " + results.length + " 条线路";
+    return "播放列表可达 " + passed + "/" + results.length + "，测出 " +
+      results.filter(row => row.mbps).length + " 条线路的分片速度";
   } finally {
     if (read("metrics")?.job?.id === job.id) {
       delete metrics.job;
@@ -1265,37 +1524,84 @@ function redirect() {
   let target = valid[0];
   if (state.mayProbe && prefs.switchSince && session.switchSince === prefs.switchSince &&
       session.net === net.id && session.epoch === prefs.epoch) {
-    valid.push(...state.verifiedMirrors(valid));
+    // Compute the shared template before adding synthesized mirrors.
+    const shared = state.sourceFor(valid);
+    const extended = state.verifiedMirrors(valid);
     const key = id + index;
     const log = routeLog(state);
     const prior = log.find(event => event.key === key);
-    const current = valid.find(e => e.host === (prior?.host || entries[0].host));
+    const host = prior?.host || entries[0].host;
+    let current = valid.find(e => e.host === host);
+    let rebuilt;
+    if (!current && prior?.template != null) {
+      // Scores expire long before signatures. Resume a mirror only from the
+      // exact template recorded with this route, never from another one.
+      const template = Number.isInteger(prior.template) && entries[prior.template];
+      if (template?.pool && valid.includes(template)) rebuilt = state.mirror(template, host);
+      if (rebuilt && state.redirectable(rebuilt, now + 5000)) current = rebuilt;
+    } else current ||= extended.find(e => e.host === host);
+    valid.push(...extended.filter(e => e.host !== current?.host));
+    if (current?.extra) valid.push(current);
     const requestHeaders = {};
     for (const [name, value] of Object.entries($request.headers || {})) requestHeaders[name.toLowerCase()] = value;
     const range = /^bytes=\d{1,16}-\d{0,16}$/i.test(requestHeaders.range) ? requestHeaders.range : null;
     const conditional = "if-range" in requestHeaders || "if-match" in requestHeaders;
     if (conditional && !current) return gone;
     target = current || target;
+    let hold, stall, rescuedAt, rescuedFrom;
     if (!conditional && (!prior || (method === "GET" && range))) {
-      for (const entry of valid) rankVod(entry);
+      // Keep a rescued stream off the line that stalled for a while. An
+      // explicit preference for that line still applies.
+      const left = prefs.rescue && prior?.rescuedAt > now - 5 * MINUTE ? prior.rescuedFrom : undefined;
+      for (const entry of valid) {
+        rankVod(entry);
+        if (entry !== current && entry.host === left && entry.priority >= 0 && entry.priority < 4) entry.priority = 4;
+      }
       const best = valid.sort(compareVod)[0];
       // Only a new Range can move an established stream. A failed host or
       // an explicit user decision takes precedence over the stability window.
       const preference = (best.priority === -1 && current?.priority !== -1) || (prior?.manual && !prefs.vod);
       const stable = !prior?.changedAt || now - prior.changedAt >= MINUTE;
-      const faster = best.score > 0 && (!prior || (current?.score > 0 && best.score >= current.score * 1.3));
+      const faster = best.score > 0 && (!prior || !(current?.score > 0) || best.score >= current.score * 1.3);
       if (!current || current.priority >= 4 || preference || (stable && faster)) target = best;
+      else if (best.host !== current.host && best.score > (current.score || 0)) {
+        hold = stable ? "threshold" : "stable";
+      }
+
+      // Experimental: a player repeating one media range is likely stalled.
+      // Try one measured backup once per entry. Track only while it can act.
+      if (prefs.rescue && method === "GET" && !prior?.rescuedAt && stable &&
+          range && Number(range.slice(6, range.indexOf("-"))) > 0) {
+        const backup = valid.find(e => e !== target && e.score > 0 && e.priority < 4 &&
+          (target.priority !== -1 || e.priority === -1) && state.redirectable(e, now + 30000));
+        if (backup) {
+          const last = prior?.stall;
+          const count = target === current && last?.range === range && now - last.at <= 20000 ? last.count + 1 : 1;
+          if (count >= 3) {
+            rescuedFrom = target.host;
+            rescuedAt = now;
+            target = backup;
+            hold = undefined;
+          } else stall = { range, count, at: now };
+        }
+      }
     }
 
     // Sample the first revisit, different byte ranges and route changes.
-    // Steady playback needs at most one small log write per minute.
+    // Only the opt-in retry detector tracks consecutive range requests.
     if (method === "GET") {
       const changed = prior && prior.host !== target.host;
       const different = prior?.different || !!(range && prior?.range && range !== prior.range);
-      if (!prior?.again || changed || (range && !prior.range) || different !== prior.different ||
-          prior.manual !== !!prefs.vod || now - prior.at >= MINUTE) {
+      // Index of the native URL a synthesized mirror was built from.
+      const sharedIndex = entries.indexOf(shared);
+      const template = !target.extra ? undefined : target === rebuilt ? prior.template :
+        sharedIndex >= 0 ? sharedIndex : undefined;
+      if (!prior?.again || changed || stall || prior.stall || template !== prior.template || (range && !prior.range) ||
+          different !== prior.different || prior.manual !== !!prefs.vod || prior.hold !== hold ||
+          now - prior.at >= MINUTE) {
         const event = { key, host: target.host, at: now, again: !!prior, range: prior?.range || range,
-          different, changedAt: changed ? now : prior?.changedAt, manual: !!prefs.vod };
+          different, hold, changedAt: changed ? now : prior?.changedAt, manual: !!prefs.vod, template, stall,
+          rescuedAt: rescuedAt || prior?.rescuedAt, rescuedFrom: rescuedAt ? rescuedFrom : prior?.rescuedFrom };
         const events = [event, ...log.filter(e => e.key !== key).slice(0, 15)];
         write("routeLog", { net: net.id, epoch: prefs.epoch, switchSince: prefs.switchSince, events });
       }
@@ -1311,12 +1617,14 @@ function settingsState(state) {
   function vodRow(host, region, route) {
     const row = country && metrics.routes[route];
     return { host, region, speed: scores[route], error: row?.error, screened: row?.screened,
-      retryAt: row?.failures && row.score < 0 ? row.until : undefined };
+      at: scores[route] != null ? row.at : undefined,
+      retryAt: row?.score < 0 ? row.until : undefined };
   }
   const view = {
     country, wifi: net.onWifi, cellular: net.onCell, cellularAuto: prefs.cellularAuto,
+    rescue: !!prefs.rescue, audio: !!prefs.audio,
     dynamic: HAS_ROUTE && !!prefs.switchSince, switchAvailable: HAS_ROUTE,
-    mayProbe, running: !!metrics.job, regions: REGIONS, durations: DURATIONS,
+    mayProbe, running: metrics.job?.kind, regions: REGIONS, durations: DURATIONS,
   };
   for (const kind of KINDS) {
     const seen = snapshot(kind);
@@ -1330,13 +1638,16 @@ function settingsState(state) {
         row[format] = scores[route];
         row[format + "Ms"] = metrics.routes[route].ms;
         row[format + "Mbps"] = metrics.routes[route].mbps;
+        row[format + "Note"] = metrics.routes[route].error || metrics.routes[route].segment;
+        row[format + "Failed"] = metrics.routes[route].segmentFailed;
+        row.at = Math.max(row.at || 0, metrics.routes[route].at);
       }
       return row;
     });
     view[kind] = {
       seenAt: seen?.at, primary: seen?.primary, blocked: seen?.blocked, hosts,
-      reason: seen?.reason, canProbe: !!seen?.groups.length,
-      checkedAt: country && metrics[kind]?.at, failed: metrics[kind]?.failed,
+      reason: seen?.reason, canProbe: !!seen?.sample && !!seen.groups.length,
+      sample: seen?.sample, probeUntil: seen?.probeUntil,
       override: override && {
         target: override.target, until: override.until, minutes: override.minutes, avoid: override.avoid,
       },
@@ -1351,8 +1662,7 @@ function settingsState(state) {
         row.learned = !state.builtins.has(host);
         hosts.push(row);
       }
-      view.vod.recommended = hosts.filter(row => row.speed > 0 && (row.extra || seen.videoHosts?.includes(row.host)) &&
-          !(override?.avoid && override.target === row.host))
+      view.vod.fastest = hosts.filter(row => row.speed > 0 && (row.extra || seen.videoHosts?.includes(row.host)))
         .sort((a, b) => b.speed - a.speed || state.tier(a, country) - state.tier(b, country))[0]?.host;
       if (view.dynamic && mayProbe) {
         if (seen?.switchSince === prefs.switchSince) {
@@ -1362,8 +1672,8 @@ function settingsState(state) {
           // to the player. Only compare hosts offered on the same track.
           const pairs = seen.groups.map(group => group.hosts.concat((group.extra || [])
             .map(host => group.pool + host).filter(route => scores[route] > 0)));
-          if (country && !metrics.job && pairs.length && metrics.vod?.at &&
-              pairs.every(pair => pair.filter(host => !metrics.routes[host]?.error).length < 2)) {
+          if (country && !metrics.job && pairs.length && hosts.some(row => row.at) &&
+              pairs.every(pair => pair.filter(host => scores[host] > 0).length < 2)) {
             vod.noBackup = true;
           } else if (["failed", "unsupported", "idle"].includes(seen.routeMode) &&
               pairs.some(pair => pair.filter(host => scores[host] > 0).length >= 2)) {
@@ -1374,12 +1684,29 @@ function settingsState(state) {
         }
         const last = routeLog(state)[0];
         if (last && last.at + 30 * state.MINUTE > state.now) {
-          view.vod.redirect = { host: last.host, at: last.at, changedAt: last.changedAt,
-            again: last.again, range: !!last.range, different: last.different,
+          view.vod.redirect = { host: last.host, at: last.at, changedAt: last.changedAt, rescuedAt: last.rescuedAt,
+            again: last.again, range: !!last.range, different: last.different, hold: last.hold,
             sameManifest: !!seen?.session && last.key.startsWith(seen.session) };
         }
       }
     }
+    for (const row of hosts) {
+      row.canPrefer = kind === "live" ? !(row.ts || row.fmp4) ||
+        (row.ts > 0 && !row.tsFailed) || (row.fmp4 > 0 && !row.fmp4Failed) :
+        !row.retryAt && (!row.extra || row.speed > 0);
+    }
+    if (kind === "vod" && seen) {
+      const last = view.vod.redirect;
+      const current = last?.sameManifest ? last.host : seen.primary;
+      const pair = current && seen.groups.length && reliefGroup(state, seen, current);
+      if (pair) {
+        const alternatives = hosts.filter(row => row.host !== current && row.speed > 0 &&
+          (row.extra ? pair.extra : pair.hosts)?.includes(row.host));
+        view.vod.backup = alternatives.sort((a, b) => b.speed - a.speed)[0]?.host;
+        view.vod.canQuick = !view.vod.backup;
+      }
+    }
+    view[kind].checkedAt = Math.max(0, ...hosts.map(row => row.at || 0));
   }
   return view;
 }
@@ -1416,7 +1743,36 @@ async function settings() {
     return reply(400, "请求格式有误");
   }
   const state = playbackState();
-  const { prefs, write, snapshot, now, MINUTE } = state;
+  const { prefs, write, now, MINUTE } = state;
+  if (["audio", "rescue"].includes(command?.action) && typeof command.enabled === "boolean") {
+    if (command.action === "rescue" && command.enabled && !(HAS_ROUTE && prefs.switchSince)) {
+      return reply(409, "请先开启播放中自动切线", settingsState(state));
+    }
+    prefs[command.action] = command.enabled;
+    if (!write("preferences", prefs)) return reply(500, "未能保存实验设置");
+    const label = command.action === "audio" ? "音频镜像" : "重复请求自动换线";
+    return reply(200, (command.enabled ? "已开启" : "已关闭") + label, settingsState(playbackState()));
+  }
+  if (command?.action === "quick" || command?.action === "relieve") {
+    const current = settingsState(state);
+    const { vod } = current;
+    const host = vod.redirect?.sameManifest ? vod.redirect.host : vod.primary;
+    if (!command.sample || command.sample !== vod.sample || !host || host !== command.host || vod.override) {
+      return reply(409, "清单或选线已变化，请刷新后再试", current);
+    }
+    if (command.action === "quick") {
+      if (!vod.canQuick) return reply(409, "请刷新后确认可用备线", current);
+      const message = await runProbe(state, "vod", vod.sample, host);
+      const updated = settingsState(playbackState());
+      return reply(200, message === "快速复测完成" && !updated.vod.backup ?
+        "没有测出可用备线，可尝试完整测速" : message, updated);
+    }
+    if (!vod.backup) return reply(409, "没有已验证的同档备线，请先复测", current);
+    prefs.vod = { target: host, minutes: 15, avoid: true, until: now + 15 * MINUTE };
+    if (!write("preferences", prefs)) return reply(500, "未能保存偏好，请重试");
+    return reply(200, "已暂避该线路 15 分钟，" + (vod.routeMode === "mapped" ?
+      "下次请求切线入口时尝试换线" : "重新打开视频后应用"), settingsState(state));
+  }
   if (command?.action === "dynamic" && typeof command.enabled === "boolean") {
     if (!HAS_ROUTE) return reply(409, "请先更新播放优化模块和外部资源", settingsState(state));
     prefs.switchSince = command.enabled ? prefs.switchSince || now : 0;
@@ -1429,10 +1785,9 @@ async function settings() {
     if (!write("preferences", prefs)) return reply(500, "未能保存蜂窝网络设置");
     return reply(200, command.enabled ? "已开启蜂窝网络测速" : "已关闭蜂窝网络测速", settingsState(playbackState()));
   }
-  if (command?.action === "probe") {
-    const kind = command.kind ?? (snapshot("vod")?.groups.length ? "vod" : "live");
-    if (!KINDS.includes(kind)) return reply(400, "请选择点播或直播");
-    const message = await runProbe(state, kind);
+  if (command?.action === "geo" || command?.action === "probe") {
+    if (command.action === "probe" && !KINDS.includes(command.kind)) return reply(400, "请选择点播或直播");
+    const message = await runProbe(state, command.action === "geo" ? "geo" : command.kind, command.sample);
     return reply(200, message || "检测完成", settingsState(playbackState()));
   }
   if (command?.action !== "override" || !KINDS.includes(command.kind)) return reply(400, "不支持的操作");
@@ -1443,9 +1798,15 @@ async function settings() {
     if (typeof target !== "string" || typeof avoid !== "boolean" || !DURATIONS.includes(minutes)) {
       return reply(400, "请选择线路和时长");
     }
-    if ((avoid || !Object.keys(REGIONS).includes(target)) &&
-        !settingsState(state)[kind].hosts.some(row => row.host === target && (avoid || !row.extra || row.speed > 0))) {
-      return reply(409, "清单已更新，请重新选择线路", settingsState(state));
+    if (avoid || !Object.keys(REGIONS).includes(target)) {
+      const current = settingsState(state);
+      const row = current[kind].hosts.find(row => row.host === target);
+      if (!row || (command.sample && current[kind].sample !== command.sample)) {
+        return reply(409, "清单已更新，请重新选择线路", current);
+      }
+      if (!avoid && !row.canPrefer) {
+        return reply(409, "该线路尚未通过检测，请先重新测速", current);
+      }
     }
     prefs[kind] = { target, minutes, avoid, until: now + minutes * MINUTE };
   }
