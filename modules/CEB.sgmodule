@@ -19,4 +19,4 @@
 ^https?:\/\/mobile\.cebbank\.com\/cebclient\/ClientNoticeList data-type=text data=" " status-code=200
 
 [MITM]
-hostname = %APPEND% mobile.cebbank.com, yghsh.cebbank.com
+hostname = %APPEND% mobile.cebbank.com

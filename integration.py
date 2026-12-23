@@ -143,6 +143,63 @@ def _handlers(lines: list[str]) -> dict[int, str]:
     return result
 
 
+def trim_mitm(name: str, module: str) -> str:
+    """Keep the original scope whenever a URL's host cannot be isolated safely."""
+    prefix = "hostname = %APPEND% "
+    lines = module.splitlines()
+    if len(lines) < 2 or lines[-2] != "[MITM]" or not lines[-1].startswith(prefix):
+        return module
+    if "[Header Rewrite]" in lines or lines.count("[MITM]") != 1:
+        return module
+    handlers = _handlers(lines)
+    if not handlers:
+        return module
+    for i, line in enumerate(lines):
+        if line.startswith(("# ", "//", ";")):
+            continue
+        if "URL-REGEX," in line and not (line.startswith('URL-REGEX, "^http:') and "|" not in line):
+            return module
+        if re.search(r"\btype\s*=\s*http-", line) and i not in handlers:
+            return module
+
+    patterns = []
+    for pattern in handlers.values():
+        pattern = pattern.strip('"').removeprefix("(?i)").replace(r"\/", "/")
+        if pattern.count("://") != 1 or "|" in re.sub(r"\([^()]*\)", "", pattern):
+            return module
+        if pattern.startswith(("^http://", "^http?://")):
+            continue
+        match = re.match(r"^\^https\??://([^/:]+)(?::\d+)?(?:/|$)", pattern)
+        if not match:
+            return module
+        # Accept only simple labels and alternatives. A prefix match also
+        # preserves rules whose URL pattern ends before the first path slash.
+        host = match[1]
+        labels = re.sub(r"\([\w-]+(?:\|[\w-]+(?:\\w\+)?)+\)", "label", host)
+        if not re.fullmatch(r"(?:[\w.-]|\\[.dw]|\.\+\??)+", labels):
+            return module
+        patterns.append(re.compile(host, re.I))
+
+    hosts = [h.strip() for h in lines[-1].removeprefix(prefix).split(",") if h.strip()]
+    kept = [
+        h for h in hosts
+        if not re.fullmatch(r"[a-zA-Z0-9][\w.-]*\.[a-zA-Z]+", h) or any(p.match(h) for p in patterns)
+    ]
+    # The scanner upstream lists the browser's two hosts instead of its own.
+    if name == "QuarkScanking_remove_ads.sgmodule" and hosts == ["open-cms-api.quark.cn", "stars.shuqireader.com"]:
+        scanner = ["scan-order.quark.cn", "open-cms-api.uc.cn"]
+        if kept or not all(any(p.fullmatch(h) for p in patterns) for h in scanner):
+            raise ValueError("review Quark scanner MITM hosts")
+        kept = scanner
+    if kept == hosts:
+        return module
+    if kept:
+        lines[-1] = prefix + ", ".join(kept)
+    else:
+        lines = lines[:-2]
+    return "\n".join(lines).rstrip() + "\n"
+
+
 UNRELATED_HOSTS = {
     "NeteaseNews_remove_ads.sgmodule": {
         "interface.music.163.com", "interface3?.music.163.com", "client.mail.163.com", "support.you.163.com",

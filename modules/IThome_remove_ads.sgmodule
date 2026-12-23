@@ -24,4 +24,4 @@
 IT之家去广告 = type=http-response,pattern=(?i)^https:\/\/napi\.ithome\.com\/api\/(news\/indexv2\/iphone\/\d+|topmenu\/getfeeds\?),script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/adapted/IThome_remove_ads.js,requires-body=true,argument="{\"removeAllBanners\":{{{removeAllBanners}}},\"removePinnedArticles\":{{{removePinnedArticles}}}}"
 
 [MITM]
-hostname = %APPEND% napi.ithome.com, api.zuihuimai.com, dat.ruanmei.com
+hostname = %APPEND% napi.ithome.com, dat.ruanmei.com

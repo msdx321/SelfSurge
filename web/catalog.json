@@ -140,8 +140,7 @@
     "warnings": [],
     "source": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/part2/2345WeatherKing.sgmodule",
     "sections": {
-      "Map Local": 1,
-      "MITM": 1
+      "Map Local": 1
     },
     "requirement": "CORE_VERSION>=20"
   },
@@ -933,8 +932,7 @@
     "sections": {
       "Rule": 1,
       "Map Local": 4,
-      "Script": 3,
-      "MITM": 1
+      "Script": 3
     },
     "alternatives": [
       {
@@ -2622,8 +2620,7 @@
     "warnings": [],
     "source": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partC/clicli.sgmodule",
     "sections": {
-      "URL Rewrite": 1,
-      "MITM": 1
+      "URL Rewrite": 1
     },
     "general_exclusion_key": "clicli",
     "general_exclusion_rules": 1
@@ -3960,8 +3957,7 @@
     "source": "https://raw.githubusercontent.com/ddgksf2013/Rewrite/master/AdBlock/FakeiOSAds.conf",
     "sections": {
       "Body Rewrite": 1,
-      "Map Local": 1,
-      "MITM": 1
+      "Map Local": 1
     },
     "requirement": "CORE_VERSION>=20",
     "general_exclusion_key": "FakeiOSAds",
@@ -6521,8 +6517,7 @@
     "warnings": [],
     "source": "https://kelee.one/Tool/Loon/Lpx/KGRing_remove_ads.lpx",
     "sections": {
-      "Map Local": 1,
-      "MITM": 1
+      "Map Local": 1
     },
     "requirement": "CORE_VERSION>=20"
   },

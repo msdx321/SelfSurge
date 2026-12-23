@@ -32,4 +32,4 @@ DOMAIN-SUFFIX,tad.suning.com,REJECT
 ^https?:\/\/luckman\.suning\.com\/luck-web\/policy\/v\d\/msf\/index\.do data-type=text data=" " status-code=200
 
 [MITM]
-hostname = %APPEND% mpcs.suning.com, image.suning.com, luckman.suning.com
+hostname = %APPEND% mpcs.suning.com, luckman.suning.com

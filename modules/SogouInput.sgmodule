@@ -28,4 +28,4 @@ DOMAIN-SUFFIX,push-service-ios.sginput.qq.com,REJECT
 ^https?:\/\/h5api\.sginput\.qq\.com\/v1\/gcenter\/ios\/homepage data-type=text data="{}" status-code=200 header="Content-Type:application/json"
 
 [MITM]
-hostname = %APPEND% business-cdn.shouji.sogou.com, ios.sogou.com, android.sogou.com, h5api.sginput.qq.com
+hostname = %APPEND% ios.sogou.com, android.sogou.com, h5api.sginput.qq.com

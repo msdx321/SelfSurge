@@ -45,4 +45,4 @@ IP-CIDR, 111.206.98.63/32, REJECT-DROP, no-resolve
 http-response-jq (?i)^http:\/\/wapi\.kuwo\.cn\/openapi\/v\d\/tingshu\/index\/radio 'walk( if type == "object" and .type == "stripAdvert" then del(.child) else . end )'
 
 [MITM]
-hostname = %APPEND% appi.kuwo.cn, mc.tencentmusic.com, vip*.kuwo.cn, tingshu.kuwo.cn
+hostname = %APPEND% appi.kuwo.cn, vip*.kuwo.cn, tingshu.kuwo.cn

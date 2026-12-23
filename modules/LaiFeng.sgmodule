@@ -18,4 +18,4 @@
 ^https?:\/\/api\.laifeng\.com\/v\d\/start\/ads - reject
 
 [MITM]
-hostname = %APPEND% api.laifeng.com, api.jxedt.com
+hostname = %APPEND% api.laifeng.com

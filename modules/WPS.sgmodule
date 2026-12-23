@@ -18,4 +18,4 @@
 ^https?:\/\/ios\.wps\.cn\/ad-statistics-service - reject
 
 [MITM]
-hostname = %APPEND% ios.wps.cn, mobile-pic.cache.iciba.com
+hostname = %APPEND% ios.wps.cn

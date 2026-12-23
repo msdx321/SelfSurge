@@ -29,4 +29,4 @@
 ^http:\/\/ebk\.17u\.cn\/tctrafficappversionadmin\/api\/getLatestVersionApp data-type=text data="{}" status-code=200 header="Content-Type:application/json"
 
 [MITM]
-hostname = %APPEND% mada-travel.17u.cn, ebk.17u.cn
+hostname = %APPEND% mada-travel.17u.cn

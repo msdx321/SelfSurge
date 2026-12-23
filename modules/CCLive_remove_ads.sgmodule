@@ -24,4 +24,4 @@ http-response-jq (?i)^https:\/\/api\.cc\.163\.com\/v\d\/mgamerecpage\/recommend_
 http-response-jq (?i)^https:\/\/api\.cc\.163\.com\/v\d\/entpage\/live_navbar_mobile\/ios\? '.data.top_nav |= map(select(.cn_name == "推荐" or .cn_name == "星秀" or .cn_name == "心动交友"))'
 
 [MITM]
-hostname = %APPEND% api.cc.163.com, cc.163.com, mshare.cc.163.com, appapi.cc.163.com
+hostname = %APPEND% api.cc.163.com, cc.163.com, appapi.cc.163.com

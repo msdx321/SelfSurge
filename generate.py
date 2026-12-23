@@ -11,7 +11,7 @@ from converters.quantumult import convert_qx
 from converters.scripts import select_script_engines
 from converters.surge import surge_module
 from converters.syntax import _split_parameters
-from integration import integrate
+from integration import integrate, trim_mitm
 from fetch import PUBLISHED_MODULE_PREFIX, PUBLISHED_PREFIX, fetch_bytes, fetch_text
 from mirrors import (
     YOUTUBE_LICENSE_URL, YOUTUBE_MODULE_NAME, YOUTUBE_MODULE_URL, YOUTUBE_REFERENCE_URL,
@@ -246,6 +246,8 @@ def build() -> tuple[dict[Path, bytes], dict, list[dict]]:
 
     web_catalog = []
     for name, module in modules.items():
+        if decisions[name].get("adblock"):
+            module = trim_mitm(name, module)
         module = select_script_engines(module)
         module = prepare_module(name, module, decisions[name], icons)
         files[Path("modules", name)] = module.encode()

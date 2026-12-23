@@ -16,4 +16,4 @@
 (?i)^https:\/\/cili\.xfuse\.fun\/s\/ data-type=text data="" status-code=404
 
 [MITM]
-hostname = %APPEND% cili.xfuse.fun, i.micecube.com, img.mofyi.com
+hostname = %APPEND% cili.xfuse.fun

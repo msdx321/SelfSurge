@@ -19,4 +19,4 @@
 ^https?:\/\/ossgw.alicdn.com\/creatives-assets\/image\/ data-type=text data=" " status-code=200
 
 [MITM]
-hostname = %APPEND% ossgw.alicdn.com, zconfig.alibabausercontent.com
+hostname = %APPEND% ossgw.alicdn.com

@@ -28,4 +28,4 @@ DOMAIN-SUFFIX,sdk.open.talk.igexin.com,REJECT
 ^https?:\/\/www\.cmbc\.com\.cn\/m\/image\/banner\/.*.png data-type=text data=" " status-code=200
 
 [MITM]
-hostname = %APPEND% www.cmbc.com.cn, rs.creditcard.cmbc.com.cn
+hostname = %APPEND% www.cmbc.com.cn

@@ -21,4 +21,4 @@
 (?i)^https:\/\/yun\.feidee\.net\/cab-periodic-activity-ws\/terminal\/v1\/members\/status data-type=text data="{}" header="Content-Type:application/json" status-code=200
 
 [MITM]
-hostname = %APPEND% tg.feidee.com, yunmk.feidee.net, community.feidee.com, api.feidee.net, yun.feidee.net
+hostname = %APPEND% tg.feidee.com, yunmk.feidee.net, api.feidee.net, yun.feidee.net
