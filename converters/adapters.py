@@ -7,6 +7,12 @@ from fetch import PUBLISHED_SCRIPT_PREFIX
 
 KELEE_JS = "https://kelee.one/Resource/JavaScript/"
 # Keep these fixes at the published URLs used by already installed modules.
+LOON_GUARDS = {
+    KELEE_JS + "Qbb/my.js": b"if (!$loon || !$request || !$response || !$response.body)",
+    KELEE_JS + "Qbb/homepage.js": b"if (!$loon || !$request || !$response || !$response.body)",
+    KELEE_JS + "DjDuoDuo/DjDuoDuo_remove_ads.js": b'if (!$loon || !$response || typeof $response.body !== "string")',
+    KELEE_JS + "ShoujiDesk/base_init.js": b"  if (!$loon) { return; }\n\n",
+}
 RESULT_FIXES = {
     KELEE_JS + "12306/12306_remove_ads.js": (
         b"if (list12306?.includes(headopt)) {\n    $done();",

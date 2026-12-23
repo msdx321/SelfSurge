@@ -1,6 +1,5 @@
+// SelfSurge: removed the Loon environment check for Surge.
 (function () {
-  if (!$loon) { return; }
-
   "use strict";
 
   // 内嵌的 Rust WASM 核心（纯函数：响应体字节 → 新响应体字节）。

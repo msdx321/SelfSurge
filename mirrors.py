@@ -7,7 +7,7 @@ from pathlib import Path, PurePosixPath
 from urllib.error import HTTPError
 from urllib.parse import quote, urlsplit
 
-from converters.adapters import ADAPTERS, RESULT_FIXES, adapt_loon_script, adapted_url
+from converters.adapters import ADAPTERS, LOON_GUARDS, RESULT_FIXES, adapt_loon_script, adapted_url
 from converters.quantumult import adapt_script
 from converters.scripts import REPLACE_BODY, native_body_rule
 from fetch import PUBLISHED_PREFIX, fetch_bytes, resource_urls
@@ -105,7 +105,7 @@ def mirror(
     with concurrent.futures.ThreadPoolExecutor(max_workers=8) as executor:
         resources.update(executor.map(_download_resource, sorted(set(paths) - set(resources))))
     unavailable.update(url for url, content in resources.items() if content is None)
-    if missing := unavailable.intersection(ADAPTERS.keys() | RESULT_FIXES.keys() | {WARP_LICENSE}):
+    if missing := unavailable.intersection(ADAPTERS.keys() | LOON_GUARDS.keys() | RESULT_FIXES.keys() | {WARP_LICENSE}):
         raise ValueError(f"cannot generate adapted scripts: {sorted(missing)}")
     mirrored_sources = {}
     for url, relative in paths.items():
@@ -114,7 +114,15 @@ def mirror(
             continue
         files[relative] = content
         mirrored_sources[relative.as_posix()] = {"url": url, "sha256": hashlib.sha256(content).hexdigest()}
-        if url in RESULT_FIXES:
+        if url in LOON_GUARDS:
+            guard = LOON_GUARDS[url]
+            if content.count(guard) != 1 or content.count(b"$loon") != 1:
+                raise ValueError(f"review Loon environment check: {url}")
+            replacement = guard.replace(b"!$loon || ", b"") if b"||" in guard else b""
+            adapted = b"// SelfSurge: removed the Loon environment check for Surge.\n" + content.replace(guard, replacement)
+            path = relative.as_posix()
+            transformation = "remove-loon-guard"
+        elif url in RESULT_FIXES:
             before, after = RESULT_FIXES[url]
             if content.count(before) != 1:
                 raise ValueError(f"review Surge script result: {url}")

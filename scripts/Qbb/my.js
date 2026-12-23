@@ -1,3 +1,4 @@
+// SelfSurge: removed the Loon environment check for Surge.
 // Loon response body filtering script backed by Rust WASM
 // Target: /commons/self/button/group/get/v2
 (() => {
@@ -75,7 +76,7 @@
     }
   };
 
-  if (!$loon || !$request || !$response || !$response.body) return $done({});
+  if (!$request || !$response || !$response.body) return $done({});
   Promise.resolve()
     .then(() => callWasm({
       version: 1,

@@ -1549,7 +1549,9 @@
       "url": "https://kelee.one/Resource/JavaScript/ColorfulClouds/ColorfulClouds_remove_ads.js"
     },
     "scripts/DjDuoDuo/DjDuoDuo_remove_ads.js": {
-      "sha256": "6357b9dd30b48b64e24d206763e8276ac28b4e2a88c0435116eda42fdecda9e6",
+      "sha256": "d349b10b8f43c82a9cd522c283aa151e2e2d754eae904f46a915d9b0d61c3fdb",
+      "transformation": "remove-loon-guard",
+      "upstream_sha256": "6357b9dd30b48b64e24d206763e8276ac28b4e2a88c0435116eda42fdecda9e6",
       "url": "https://kelee.one/Resource/JavaScript/DjDuoDuo/DjDuoDuo_remove_ads.js"
     },
     "scripts/Douyu/Douyu_remove_ads.js": {
@@ -1661,11 +1663,15 @@
       "url": "https://kelee.one/Resource/JavaScript/PuPuMall/PuPuMall_remove_ads.js"
     },
     "scripts/Qbb/homepage.js": {
-      "sha256": "777c52e0bb54ff3982350f826bc9a3cdbddc74538c6411e87cd050e775e7548a",
+      "sha256": "ad71122ce07ed9b15b7c439da2f0c4b392db7363455a815f645906d370b298dd",
+      "transformation": "remove-loon-guard",
+      "upstream_sha256": "777c52e0bb54ff3982350f826bc9a3cdbddc74538c6411e87cd050e775e7548a",
       "url": "https://kelee.one/Resource/JavaScript/Qbb/homepage.js"
     },
     "scripts/Qbb/my.js": {
-      "sha256": "11f97d5614fa9e1476f0f0993908cff31cc6137a7b10d2bbf2be10f0b28210ab",
+      "sha256": "fc9e3b1f74ed32cb1f10da2473892877af11b29bb7b108abea2173df0a4c9604",
+      "transformation": "remove-loon-guard",
+      "upstream_sha256": "11f97d5614fa9e1476f0f0993908cff31cc6137a7b10d2bbf2be10f0b28210ab",
       "url": "https://kelee.one/Resource/JavaScript/Qbb/my.js"
     },
     "scripts/RedPaper/RedPaper_remove_ads.js": {
@@ -1677,7 +1683,9 @@
       "url": "https://kelee.one/Resource/JavaScript/RiskBird/RiskBird_remove_ads.js"
     },
     "scripts/ShoujiDesk/base_init.js": {
-      "sha256": "d588c5dae21ce09cb39617aa7abbd01cf976ec148083b45fc261fccccd67d68d",
+      "sha256": "bab77fb973ff2be09c0c41cc7a2da2ae97d2acd072aac436002d629e1ddbcf6d",
+      "transformation": "remove-loon-guard",
+      "upstream_sha256": "d588c5dae21ce09cb39617aa7abbd01cf976ec148083b45fc261fccccd67d68d",
       "url": "https://kelee.one/Resource/JavaScript/ShoujiDesk/base_init.js"
     },
     "scripts/ShuQiCenterReader/ShuQiCenterReader_remove_ads.js": {
