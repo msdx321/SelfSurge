@@ -25,6 +25,7 @@ DOMAIN,o2o-ad-log-gateway.alibaba.com,REJECT
 ^https?:\/\/waimai-guide\.ele\.me\/\w+\/mtop\.venus\.shopcouponpopupservice\.getshopcouponspopup - reject
 
 [Body Rewrite]
+http-response-jq ^https?:\/\/yunbusiness\.ccb\.com\/basic_service\/txCtrl\?txcode=A3341AB04 '. as $original | try (if .data.ICON_SKIN_INFO | IN(null,false,0,"") then . else del(.data.ICON_SKIN_INFO) end) catch $original'
 http-response ^https?:\/\/yunbusiness\.ccb\.com\/basic_service\/txCtrl\? "TAG_AD_INFO" "fmz200"
 http-response ^https?:\/\/waimai-guide\.ele\.me\/\w+\/mtop\.venus\.shopresourceservice\.getshopresource 'posterList' 'fmz200'
 
@@ -40,7 +41,6 @@ http-response ^https?:\/\/waimai-guide\.ele\.me\/\w+\/mtop\.venus\.shopresources
 ^https?:\/\/yunbusiness\.ccb\.com\/basic_service\/txCtrl\?txcode=A3341AB05 data-type=file data="https://raw.githubusercontent.com/msdx321/SelfSurge/main/resources/upstream/211dd89152aa20f5.json" status-code=200 header="Content-Type:application/json"
 
 [Script]
-CCBLife-39 = type=http-response, pattern=^https?:\/\/yunbusiness\.ccb\.com\/basic_service\/txCtrl\?txcode=A3341AB04, script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/upstream/3395dfee80c43cfe.js, requires-body=true, timeout=60
 
 # 内置饿了么
 CCBLife-42 = type=http-response, pattern=^https?:\/\/g\.alicdn\.com\/.*o2o-ad, script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/upstream/a1536927e11e0b56.js, requires-body=true, timeout=60

@@ -31,6 +31,10 @@
 # Excluded 4 routing overrides and non-ad tweaks.
 
 [Map Local]
+# 369chuxing
+^https?:\/\/api\.369cx\.cn\/v\d\/Splash\/GetSplashAd data-type=text data="{}" header="Content-Type:application/json" status-code=200
+# shenzhouzuche
+#!REQUIREMENT "NOT ('|{{{exclude_apps}}}|' CONTAINS '|WexinMiniPrograms_Remove_ads|')" ^https?:\/\/apiproxy\.zuche\.com\/resource\/cardes\/toufang\/marketing data-type=text data="{}" header="Content-Type:application/json" status-code=200
 # 10
 ^https?:\/\/ftapi\.10jqka\.com\.cn\/futgwapi\/api\/om\/v\d\/ad\/common\/transfer data-type=text data="" status-code=200
 # 139mail
@@ -901,9 +905,6 @@ https?:\/\/m\.sd\.10086\.cn\/zapi\/app_common\/homeWelcome\/welcome.do data-type
 ^https?:\/\/ossx-link\.ztehome\.com\.cn.*\/get-ad-position-info data-type=text data="" status-code=200
 
 [Script]
-# 369chuxing
-# QX action: script-response-body
-qx-5fbb5e7f-40 = type=http-response, pattern=^https?:\/\/api\.369cx\.cn\/v\d\/Splash\/GetSplashAd, script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/adapted/14ec260bb936efdd.js, requires-body=true, max-size=-1, timeout=60
 # 555
 # QX action: script-response-body
 #!REQUIREMENT "NOT ('|{{{exclude_apps}}}|' CONTAINS '|FakeiOSAds|')" qx-5fbb5e7f-44 = type=http-response, pattern="^https?:\/\/[a-zA-Z0-9_-]+(\.[a-zA-Z0-9_-]+){1,4}(:\d+)?\/api\/v\d\/movie\/index_recommend", script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/adapted/a2c92c9925998d99.js, requires-body=true, max-size=-1, timeout=60
@@ -934,9 +935,6 @@ qx-5fbb5e7f-78 = type=http-response, pattern=^https?:\/\/.*(xbwpys|ahhhhfs)\.com
 # hanglvzongheng
 # QX action: script-response-header
 #!REQUIREMENT "NOT ('|{{{exclude_apps}}}|' CONTAINS '|Umetrip_remove_ads|')" qx-5fbb5e7f-303 = type=http-response, pattern=^https?:\/\/.*umetrip\.com\.cn\/gateway\/api\/umetrip\/native$, script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/adapted/2994373cf1434f33.js, timeout=60, engine=jsc
-# iQiYi
-# QX action: script-response-body
-#!REQUIREMENT "NOT ('|{{{exclude_apps}}}|' CONTAINS '|iQiYi_Video_remove_ads|')" qx-5fbb5e7f-339 = type=http-response, pattern=^https?:\/\/.*cupid\.iqiyi\.com\/mixer\?, script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/adapted/ca05ff12f160df5c.js, requires-body=true, max-size=-1, timeout=60
 # ithome
 # QX action: script-response-body
 #!REQUIREMENT "NOT ('|{{{exclude_apps}}}|' CONTAINS '|IThome_remove_ads|')" qx-5fbb5e7f-343 = type=http-response, pattern=^https?:\/\/napi\.ithome\.com\/api\/news\/indexv\d\/iphone, script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/adapted/f08e1d1d8f110287.js, requires-body=true, max-size=-1, timeout=60
@@ -977,14 +975,13 @@ qx-5fbb5e7f-687 = type=http-response, pattern=^https?:\/\/api\.shenyin\.name\/st
 # shenmezhidemai
 # QX action: script-response-body
 #!REQUIREMENT "NOT ('|{{{exclude_apps}}}|' CONTAINS '|smzdm_remove_ads|')" qx-5fbb5e7f-708 = type=http-response, pattern=^https?:\/\/.*zdmimg\.com\/cpm\/api\/v\d\/advert_distribution\/get_all_advertise, script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/adapted/7314e7911633ea8a.js, requires-body=true, max-size=-1, timeout=60
-# shenzhouzuche
-# QX action: script-response-body
-#!REQUIREMENT "NOT ('|{{{exclude_apps}}}|' CONTAINS '|WexinMiniPrograms_Remove_ads|')" qx-5fbb5e7f-710 = type=http-response, pattern=^https?:\/\/apiproxy\.zuche\.com\/resource\/cardes\/toufang\/marketing, script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/adapted/14ec260bb936efdd.js, requires-body=true, max-size=-1, timeout=60
 # Zhihu
 # QX action: script-response-body
 #!REQUIREMENT "NOT ('|{{{exclude_apps}}}|' CONTAINS '|Zhihu_remove_ads|')" qx-5fbb5e7f-1003 = type=http-response, pattern=^https?:\/\/api\.zhihu\.com\/commercial_api.*launch_v2, script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/adapted/97d0c20d34adba3e.js, requires-body=true, max-size=-1, timeout=60
 
 [Body Rewrite]
+# iQiYi
+#!REQUIREMENT "NOT ('|{{{exclude_apps}}}|' CONTAINS '|iQiYi_Video_remove_ads|')" http-response-jq ^https?:\/\/.*cupid\.iqiyi\.com\/mixer\? '. as $original | try (del(.adSlots)) catch $original'
 # crunchyroll
 #!REQUIREMENT "NOT ('|{{{exclude_apps}}}|' CONTAINS '|Crunchyroll|')" http-response https://beta-api.crunchyroll.com/cms 'offset_ms":\d+' 'offset_ms":99999999999999'
 # dingdongmaicai

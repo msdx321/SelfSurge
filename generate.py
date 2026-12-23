@@ -8,7 +8,7 @@ from pathlib import Path
 from catalog import catalog_entry, metadata, prepare_module
 from converters.loon import convert_lpx
 from converters.quantumult import convert_qx
-from converters.scripts import select_script_engines
+from converters.scripts import native_responses, select_script_engines
 from converters.surge import surge_module
 from converters.syntax import _split_parameters
 from integration import integrate, trim_mitm
@@ -248,6 +248,7 @@ def build() -> tuple[dict[Path, bytes], dict, list[dict]]:
     for name, module in modules.items():
         if decisions[name].get("adblock"):
             module = trim_mitm(name, module)
+        module = native_responses(module, mirrored_sources)
         module = select_script_engines(module)
         module = prepare_module(name, module, decisions[name], icons)
         files[Path("modules", name)] = module.encode()

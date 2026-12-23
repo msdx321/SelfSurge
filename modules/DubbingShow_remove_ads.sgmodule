@@ -19,7 +19,7 @@ http-response-jq (?i)^https:\/\/iosapi\.peiyinxiu\.com\/Api\/Friend\/GetRecommen
 http-response-jq (?i)^https:\/\/iosapi\.peiyinxiu\.com\/api\/Union\/HomeData 'reduce [["obj","data"]][] as $path (.;. as $before | try delpaths([$path]) catch $before)'
 
 [Script]
-移除首页底部弹窗 = type=http-response,pattern=(?i)^https:\/\/iosapi\.peiyinxiu\.com\/Api\/Film\/GetConfigValue,script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/DubbingShow/DubbingShow_remove_ads.js,requires-body=true
+移除首页底部弹窗 = type=http-response,pattern=(?i)^https:\/\/iosapi\.peiyinxiu\.com\/Api\/Film\/GetConfigValue,script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/DubbingShow/DubbingShow_remove_ads.js,requires-body=true,engine=jsc
 
 [MITM]
 hostname = %APPEND% iosapi.peiyinxiu.com

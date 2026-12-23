@@ -2,7 +2,7 @@ import json
 import re
 from urllib.parse import urlsplit
 
-from fetch import PUBLISHED_SCRIPT_PREFIX, fetch_bytes
+from fetch import PUBLISHED_PREFIX, PUBLISHED_SCRIPT_PREFIX, fetch_bytes
 from .adapters import ADAPTERS, HUB_ARGUMENTS, KELEE_JS, NODE_PANELS, TF_TASKS, WARP_SCRIPTS, adapted_url
 from .syntax import (
     _ArgumentSet, _Variable, _conditional_parts, _split_parameters, _v2_actions, _v2_value,
@@ -19,6 +19,12 @@ JSC_HEADERS = {
     "adapted/2994373cf1434f33.js",  # StartUpAds Umetrip
 }
 JSC_JSON_ENDPOINTS = {
+    "AliYunDrive/AliYunDrive_remove_ads.js": "/v1/users/onboard_list",
+    "AutoHome/AutoHome_remove_ads.js": "/news/homenavigation",
+    "BabyTree/BabyTree_remove_ads.js": r"/bafconfigcenter_intf/config/get\?",
+    "DubbingShow/DubbingShow_remove_ads.js": "/Api/Film/GetConfigValue",
+    "KuaiKanComic/KuaiKanComic_remove_ads.js": (r"/discovery_v\d/tab_list_v\d", r"/comicVideo/v\d/configs"),
+    "PICC_Insurance/PICC_Insurance_remove_ads.js": "/mpageconfig/myPageConfigList/v3",
     "RiskBird/RiskBird_remove_ads.js": "/personRecommend",
     "TV_Assistant/TV_Assistant_remove_ads.js": r"/app_tab_red_dot\?user-tag=1$",
     "MKZ/MKZ_remove_ads.js": "/app/config/",
@@ -46,6 +52,84 @@ JSC_JSON_ENDPOINTS = {
     ),
     "Uki/Uki_remove_ads.js": ("/lover/productList", "/party/config$", "/post/fetchSearchRecommend$"),
 }
+
+
+# Match both the endpoint and the mirrored script contents. If either changes,
+# keep the upstream script until its behavior has been reviewed again.
+EMPTY_JSON_SHA256 = "cf70bf7fd17359e2a7731dfb0b8fc089ff0c086e2f706ab783d04f264c7ed971"
+HUIFU_SHA256 = "5a97f31585d436c36413301a16b4862f62481923caf63f44b1e39eb3b7d1b11f"
+NATIVE_RESPONSES = {
+    r"^https?://api\.369cx\.cn/v\d/Splash/GetSplashAd": (EMPTY_JSON_SHA256, None),
+    r"^https?://apiproxy\.zuche\.com/resource/cardes/toufang/marketing": (EMPTY_JSON_SHA256, None),
+    r"^https?://.*cupid\.iqiyi\.com/mixer\?": (
+        "bb9cbb92a6a03c445b3d8131ebca42cfc87c416db0dcd0efd894d6bd5f09afd6",
+        "del(.adSlots)",
+    ),
+    r"^https://mcsp\.cloudpnr\.com/api/miniapp/popular/T_MINIAPP$": (HUIFU_SHA256, "del(.data)"),
+    r"^https://saas-ad\.cloudpnr\.com/huifuad-base-api/api/tactics/ad": (
+        HUIFU_SHA256, 'if (.data | type) == "array" then .data |= .[3:] else . end',
+    ),
+    r"^https?://api\.ulife\.group/market/homeIconDetail/list/v7": (
+        "7a85dc4dabb4c048a2c9231c17580df96d94c478479a54e3be33346c64e7d6ec",
+        'if (.data.topFunctionalArea | type) == "array" then .data.topFunctionalArea |= .[:5] else . end',
+    ),
+    r"^https?://social\.blued\.cn/users/.+/more/ios\?v=2": (
+        "5b39cca2a3debe6a73083f7781b6b0eb47d91755f597169db34109db3813a172",
+        'if (.data[0] | type) == "object" then .data[0] += '
+        '{banner:{},service:[],healthy:{},healthy_banner:[],emotions:[]} else . end',
+    ),
+    r"^https?://yunbusiness\.ccb\.com/basic_service/txCtrl\?txcode=A3341AB04": (
+        "83919805ebaa8955c2622f093d80f2866ce0fd28b69dfb1caea5d3292e21bff5",
+        'if .data.ICON_SKIN_INFO | IN(null,false,0,"") then . else del(.data.ICON_SKIN_INFO) end',
+    ),
+}
+
+
+def native_responses(module: str, resources: dict) -> str:
+    if "[Script]" not in module:
+        return module
+    lines = module.splitlines()
+    start = lines.index("[Script]")
+    end = next((i for i in range(start + 1, len(lines)) if lines[i].startswith("[")), len(lines))
+    scripts = []
+    additions = {}
+    for line in lines[start + 1:end]:
+        match = re.fullmatch(
+            r'(#!REQUIREMENT "[^"]*" )?[\w-]+ = type=http-response, pattern=([^,]+), '
+            r'script-path=([^,]+), requires-body=true, (?:max-size=-1, )?timeout=60', line,
+        )
+        if not match or not (target := NATIVE_RESPONSES.get(match[2].replace(r"\/", "/"))):
+            scripts.append(line)
+            continue
+        condition, pattern, url = match.groups()
+        digest, expression = target
+        if resources.get(url.removeprefix(PUBLISHED_PREFIX), {}).get("sha256") != digest:
+            scripts.append(line)
+            continue
+        if expression is None:
+            section = "[Map Local]"
+            rule = pattern + ' data-type=text data="{}" header="Content-Type:application/json" status-code=200'
+        else:
+            section = "[Body Rewrite]"
+            rule = f"http-response-jq {pattern} '. as $original | try ({expression}) catch $original'"
+        rules = additions.setdefault(section, [])
+        if scripts and scripts[-1] == "# QX action: script-response-body":
+            scripts.pop()
+        if scripts and scripts[-1].startswith("# "):
+            rules.append(scripts.pop())
+        rules.append((condition or "") + rule)
+    if not additions:
+        return module
+    lines[start:end] = ["[Script]", *scripts] if any(scripts) else []
+    for section, rules in additions.items():
+        if section in lines:
+            index = lines.index(section) + 1
+            lines[index:index] = rules
+        else:
+            lines[start:start] = [section, *rules, ""]
+    if not any(line.startswith("#!requirement=") for line in lines):
+        lines.insert(lines.index(""), "#!requirement=CORE_VERSION>=20")
+    return "\n".join(lines) + "\n"
 
 
 def select_script_engines(module: str) -> str:

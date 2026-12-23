@@ -23,9 +23,9 @@
 # 未登录时个人界面广告
 ^https?:\/\/social\.blued\.cn\/users\/no_auth\/benefit data-type=text data="{}" status-code=200 header="Content-Type:application/json"
 
-[Script]
+[Body Rewrite]
 # 登录后个人界面广告
-Blued-24 = type=http-response, pattern=^https?:\/\/social\.blued\.cn\/users\/.+\/more\/ios\?v=2, script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/upstream/e118fec1aaae6a11.js, requires-body=true, timeout=60
+http-response-jq ^https?:\/\/social\.blued\.cn\/users\/.+\/more\/ios\?v=2 '. as $original | try (if (.data[0] | type) == "object" then .data[0] += {banner:{},service:[],healthy:{},healthy_banner:[],emotions:[]} else . end) catch $original'
 
 [MITM]
 hostname = %APPEND% social.blued.cn

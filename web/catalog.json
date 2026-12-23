@@ -12,9 +12,9 @@
     "warnings": [],
     "source": "https://ddgksf2013.top/rewrite/StartUpAds.conf",
     "sections": {
-      "Map Local": 435,
-      "Script": 28,
-      "Body Rewrite": 16,
+      "Map Local": 437,
+      "Script": 25,
+      "Body Rewrite": 17,
       "URL Rewrite": 16,
       "Rule": 5,
       "MITM": 1
@@ -1631,7 +1631,7 @@
     "source": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partB/Blued.sgmodule",
     "sections": {
       "Map Local": 2,
-      "Script": 1,
+      "Body Rewrite": 1,
       "MITM": 1
     },
     "requirement": "CORE_VERSION>=20"
@@ -2005,9 +2005,9 @@
     "sections": {
       "Rule": 1,
       "URL Rewrite": 2,
-      "Body Rewrite": 2,
+      "Body Rewrite": 3,
       "Map Local": 4,
-      "Script": 2,
+      "Script": 1,
       "MITM": 1
     },
     "requirement": "CORE_VERSION>=20",
@@ -5397,9 +5397,10 @@
     "warnings": [],
     "source": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partH/HuifuWorld.sgmodule",
     "sections": {
-      "Script": 2,
+      "Body Rewrite": 2,
       "MITM": 1
-    }
+    },
+    "requirement": "CORE_VERSION>=20"
   },
   {
     "category": "去广告",
@@ -14467,7 +14468,7 @@
     "source": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partY/YouXiAPP.sgmodule",
     "sections": {
       "Map Local": 5,
-      "Script": 1,
+      "Body Rewrite": 1,
       "MITM": 1
     },
     "requirement": "CORE_VERSION>=20"
