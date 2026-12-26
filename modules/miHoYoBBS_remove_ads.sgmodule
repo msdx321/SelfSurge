@@ -4,13 +4,12 @@
 #!openUrl=https://apps.apple.com/app/id1470182559
 #!author=可莉🅥[https://github.com/luestr/ProxyResource/blob/main/README.md]
 #!homepage=https://hub.kelee.one
-#!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/miHoYoBBS.png
+#!icon=https://hub.kelee.one/icons/app/miHoYoBBS.png
 #!date=2026-10-02 13:57:49
 #!requirement=CORE_VERSION>=20
 
-# Source: https://kelee.one/Tool/Loon/Lpx/miHoYoBBS_remove_ads.lpx
+# Source: https://hub.kelee.one/plugins/miHoYoBBS_remove_ads.lpx
 # Adapted from Loon LPX to Surge module by SelfSurge.
-# Upstream LPX license: CC BY-NC-SA 4.0 https://creativecommons.org/licenses/by-nc-sa/4.0/
 
 [Map Local]
 (?i)^https:\/\/bbs-api(-ab)?\.miyoushe\.com\/apihub\/api\/getAppSplash$ data-type=text data="{}" header="Content-Type:application/json" status-code=200

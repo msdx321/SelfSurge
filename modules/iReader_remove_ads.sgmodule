@@ -4,13 +4,12 @@
 #!openUrl=https://apps.apple.com/app/id463150061
 #!author=可莉🅥[https://github.com/luestr/ProxyResource/blob/main/README.md]
 #!homepage=https://hub.kelee.one
-#!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/iReader.png
+#!icon=https://hub.kelee.one/icons/app/iReader.png
 #!date=2026-10-02 13:57:49
 #!requirement=CORE_VERSION>=20
 
-# Source: https://kelee.one/Tool/Loon/Lpx/iReader_remove_ads.lpx
+# Source: https://hub.kelee.one/plugins/iReader_remove_ads.lpx
 # Adapted from Loon LPX to Surge module by SelfSurge.
-# Upstream LPX license: CC BY-NC-SA 4.0 https://creativecommons.org/licenses/by-nc-sa/4.0/
 
 [Rule]
 DOMAIN, saad.ms.zhangyue.net, REJECT-DROP
@@ -24,7 +23,7 @@ DOMAIN, saad.ms.zhangyue.net, REJECT-DROP
 (?i)^https:\/\/(webboot\.zhangyue\.com|ih2\.ireader\.com)\/zybk\/api\/pop\/index\? data-type=text data="{}" header="Content-Type:application/json" status-code=200
 (?i)^https:\/\/(webboot\.zhangyue\.com|ih2\.ireader\.com)\/zyapi\/bookstore\/user\/mytab\? data-type=text data="{}" header="Content-Type:application/json" status-code=200
 (?i)^https:\/\/(webboot\.zhangyue\.com|ih2\.ireader\.com)\/zyboot\/activity\/mytab\? data-type=text data="{}" header="Content-Type:application/json" status-code=200
-(?i)https:\/\/(webboot\.zhangyue\.com|ih2\.ireader\.com)\/zyam\/app\/app\.php\? data-type=text data="{}" header="Content-Type:application/json" status-code=200
+(?i)^https:\/\/(webboot\.zhangyue\.com|ih2\.ireader\.com)\/zyam\/app\/app\.php\? data-type=text data="{}" header="Content-Type:application/json" status-code=200
 
 [Body Rewrite]
 http-response-jq (?i)^https:\/\/(webboot\.zhangyue\.com|ih2\.ireader\.com)\/zybook4\/iphone\/u\/p\/api\.php\? 'reduce [["Splash"]][] as $path (.;. as $before | try delpaths([$path]) catch $before)'

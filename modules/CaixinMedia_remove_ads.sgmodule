@@ -4,13 +4,12 @@
 #!openUrl=https://apps.apple.com/app/id356023612
 #!author=RuCu6[https://github.com/RuCu6]
 #!homepage=https://hub.kelee.one
-#!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/CaixinMedia.png
+#!icon=https://hub.kelee.one/icons/app/CaixinMedia.png
 #!date=2026-10-02 13:57:49
 #!requirement=CORE_VERSION>=20
 
-# Source: https://kelee.one/Tool/Loon/Lpx/CaixinMedia_remove_ads.lpx
+# Source: https://hub.kelee.one/plugins/CaixinMedia_remove_ads.lpx
 # Adapted from Loon LPX to Surge module by SelfSurge.
-# Upstream LPX license: CC BY-NC-SA 4.0 https://creativecommons.org/licenses/by-nc-sa/4.0/
 
 [Rule]
 # 专用推广域名 · fmz200 https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partC/CaiXin.sgmodule
@@ -24,10 +23,15 @@ DOMAIN, promote.caixin.com, REJECT-DROP
 (?i)^https:\/\/msgapi\.caixin\.com\/msg_api\/annmsg\/annlist data-type=text data="{}" header="Content-Type:application/json" status-code=200
 
 [Script]
+# 财新数据通
 移除财新数据通广告 = type=http-response,pattern=(?i)^https:\/\/entities\.caixin\.com\/api\/dataplus\/columns,script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/CaixinMedia/CaixinMedia_remove_ads.js,requires-body=true
+# 文章底部广告、搜索框填充词
 移除文末广告 = type=http-response,pattern=(?i)^https:\/\/gateway\.caixin\.com\/api\/app-api\/(caixinapp\/appinfo|search\/getkeyword),script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/CaixinMedia/CaixinMedia_remove_ads.js,requires-body=true
+# 财新FM
 移除财新FM广告 = type=http-response,pattern=(?i)^https:\/\/gateway\.caixin\.com\/api\/app-content\/fm\/index\/list\?,script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/CaixinMedia/CaixinMedia_remove_ads.js,requires-body=true
+# 开屏广告、文章顶部横幅
 移除开屏广告 = type=http-response,pattern=(?i)^https:\/\/gg\.caixin\.com\/s\?z=caixin&op=\d,script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/CaixinMedia/CaixinMedia_remove_ads.js,requires-body=true
+# 文章中间推广、文章底部相关阅读
 移除正文广告 = type=http-response,pattern=(?i)^https:\/\/mappsv5\.caixin\.com\/articlev5\/\d+\/\d+\.json$,script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/CaixinMedia/CaixinMedia_remove_ads.js,requires-body=true
 移除正文广告 2 = type=http-response,pattern=(?i)^https:\/\/mapps?v5\.caixin\.com\/(channelv5\/list|\/?index_page_v5\/)\w+,script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/CaixinMedia/CaixinMedia_remove_ads.js,requires-body=true
 

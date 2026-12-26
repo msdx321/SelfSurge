@@ -1,4 +1,4 @@
-// SelfSurge adapted https://kelee.one/Resource/JavaScript/Node_detection_tool/NetworkEntryAndExitQueries.js for Surge. CC BY-NC-SA 4.0
+// SelfSurge adapted https://hub.kelee.one/js/Node_detection_tool/NetworkEntryAndExitQueries.js for Surge.
 // 脚本引用 https://raw.githubusercontent.com/xream/scripts/main/surge/modules/network-info/net-lsp-x.js
 const NAME = 'network-info'
 const $ = new Env(NAME)

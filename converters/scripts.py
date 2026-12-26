@@ -2,8 +2,8 @@ import json
 import re
 from urllib.parse import urlsplit
 
-from fetch import PUBLISHED_PREFIX, PUBLISHED_SCRIPT_PREFIX, fetch_bytes
-from .adapters import ADAPTERS, HUB_ARGUMENTS, KELEE_JS, NODE_PANELS, TF_TASKS, WARP_SCRIPTS, adapted_url
+from fetch import KELEE_JS, PUBLISHED_PREFIX, PUBLISHED_SCRIPT_PREFIX, fetch_bytes
+from .adapters import ADAPTERS, HUB_ARGUMENTS, NODE_PANELS, TF_TASKS, WARP_SCRIPTS, adapted_url
 from .syntax import (
     _ArgumentSet, _Variable, _conditional_parts, _split_parameters, _v2_actions, _v2_value,
 )

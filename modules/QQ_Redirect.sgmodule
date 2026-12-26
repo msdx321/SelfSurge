@@ -4,12 +4,11 @@
 #!openUrl=https://apps.apple.com/app/id444934666
 #!author=可莉🅥[https://github.com/luestr/ProxyResource/blob/main/README.md]
 #!homepage=https://hub.kelee.one
-#!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/QQ.png
+#!icon=https://hub.kelee.one/icons/app/QQ.png
 #!date=2026-10-02 13:57:49
 
-# Source: https://kelee.one/Tool/Loon/Lpx/QQ_Redirect.lpx
+# Source: https://hub.kelee.one/plugins/QQ_Redirect.lpx
 # Adapted from Loon LPX to Surge module by SelfSurge.
-# Upstream LPX license: CC BY-NC-SA 4.0 https://creativecommons.org/licenses/by-nc-sa/4.0/
 
 [URL Rewrite]
 (?i)(^https:\/\/c\.pc\.qq\.com\/middlem\.html\?pfurl=)(http.*)(&pfuin=.*) $2 307

@@ -4,12 +4,11 @@
 #!openUrl=https://apps.apple.com/app/id1618137934
 #!author=RuCu6[https://github.com/RuCu6]
 #!homepage=https://hub.kelee.one
-#!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/mobileClouds.png
+#!icon=https://hub.kelee.one/icons/app/mobileClouds.png
 #!date=2026-10-02 13:57:49
 
-# Source: https://kelee.one/Tool/Loon/Lpx/mobileClouds_remove_ads.lpx
+# Source: https://hub.kelee.one/plugins/mobileClouds_remove_ads.lpx
 # Adapted from Loon LPX to Surge module by SelfSurge.
-# Upstream LPX license: CC BY-NC-SA 4.0 https://creativecommons.org/licenses/by-nc-sa/4.0/
 
 [Script]
 移除开屏广告 = type=http-response,pattern=(?i)^https:\/\/jzts\.cmpassport\.com\/personalized\/getPushContent,script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/mobileClouds/mobileClouds_remove_ads.js,requires-body=true,engine=jsc

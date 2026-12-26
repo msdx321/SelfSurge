@@ -4,13 +4,12 @@
 #!openUrl=https://apps.apple.com/app/id1488894313
 #!author=wish
 #!homepage=https://hub.kelee.one
-#!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/CosmosPodcast.png
+#!icon=https://hub.kelee.one/icons/app/CosmosPodcast.png
 #!date=2026-10-02 13:57:49
 #!requirement=CORE_VERSION>=20
 
-# Source: https://kelee.one/Tool/Loon/Lpx/CosmosPodcast_remove_ads.lpx
+# Source: https://hub.kelee.one/plugins/CosmosPodcast_remove_ads.lpx
 # Adapted from Loon LPX to Surge module by SelfSurge.
-# Upstream LPX license: CC BY-NC-SA 4.0 https://creativecommons.org/licenses/by-nc-sa/4.0/
 
 [Map Local]
 # 开屏、搜索预设和每日推荐 · ddgksf2013 https://raw.githubusercontent.com/ddgksf2013/Rewrite/master/AdBlock/XiaoYuZhouAds.conf

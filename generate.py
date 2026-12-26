@@ -6,7 +6,7 @@ import textwrap
 from pathlib import Path
 
 from catalog import catalog_entry, metadata, prepare_module
-from converters.loon import convert_lpx
+from converters.loon import convert_lpx, douyin_module
 from converters.quantumult import convert_qx
 from converters.scripts import native_responses, select_script_engines
 from converters.surge import surge_module
@@ -19,7 +19,7 @@ from mirrors import (
 )
 from selection import LEGACY_NAMES, select
 from startupads import STARTUP_MODULE_NAME, STARTUP_MODULE_URL, configure_fallback, startup_module
-from upstreams import CATALOG_URL, DOUYIN_ROOT, TREES, discover
+from upstreams import CATALOG_URL, DOUYIN_LITE, DOUYIN_URL, TREES, discover
 
 
 ROOT = Path(__file__).parent
@@ -206,6 +206,8 @@ def build() -> tuple[dict[Path, bytes], dict, list[dict]]:
                 decisions[name].update(upstream="Maasea / ddgksf2013", format="surge",
                                        source_sha256=hashlib.sha256(source.encode()).hexdigest())
                 decisions[name]["alternatives"].append({"upstream": "Kelee", "url": candidate.url})
+            elif source_url == DOUYIN_URL:
+                module = douyin_module(candidate.text, source_url, lite=name == DOUYIN_LITE)
             elif candidate.format == "loon":
                 module = convert_lpx(candidate.text, source_url=source_url,
                                      unavailable_resources=unavailable, script_sources=script_sources)
@@ -273,7 +275,7 @@ def build() -> tuple[dict[Path, bytes], dict, list[dict]]:
     _preserve_urls(files, module_sources, mirrored_sources)
     manifest = {
         "catalog": CATALOG_URL,
-        "upstreams": {"Kelee": CATALOG_URL, **TREES, "Minis": DOUYIN_ROOT},
+        "upstreams": {"Kelee": CATALOG_URL, **TREES, "qiuyue0": DOUYIN_URL},
         "modules": module_sources,
         "selection": decisions,
         "excluded": excluded,

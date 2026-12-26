@@ -4,15 +4,14 @@
 #!openUrl=http://boxjs.com
 #!author=chavyleung[https://github.com/chavyleung]
 #!homepage=https://hub.kelee.one
-#!icon=https://raw.githubusercontent.com/luestr/IconResource/main/Other_icon/120px/BoxJS.png
+#!icon=https://hub.kelee.one/icons/other/BoxJS.png
 #!date=2026-10-02 13:57:49
 #!requirement=CORE_VERSION>=22
 #!arguments=proxyPolicy:
 #!arguments-desc=proxyPolicy 留空沿用主配置分流，也可填写已有策略或策略组名称。
 
-# Source: https://kelee.one/Tool/Loon/Lpx/BoxJs.lpx
+# Source: https://hub.kelee.one/plugins/BoxJs.lpx
 # Adapted from Loon LPX to Surge module by SelfSurge.
-# Upstream LPX license: CC BY-NC-SA 4.0 https://creativecommons.org/licenses/by-nc-sa/4.0/
 
 # Surge 参数 proxyPolicy：默认 留空，留空沿用主配置分流，也可填写已有策略或策略组名称
 

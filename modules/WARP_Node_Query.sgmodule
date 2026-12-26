@@ -4,15 +4,15 @@
 #!openUrl=https://itunes.apple.com/app/id1423538627
 #!author=VirgilClyne[https://github.com/VirgilClyne], I-am-R-E[https://github.com/I-am-R-E]
 #!homepage=https://hub.kelee.one
-#!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/1.1.1.1.png
+#!icon=https://hub.kelee.one/icons/app/1.1.1.1.png
 #!date=2026-10-02 13:57:49
 #!system=ios
 
-# Source: https://kelee.one/Tool/Loon/Lpx/WARP_Node_Query.lpx
+# Source: https://hub.kelee.one/plugins/WARP_Node_Query.lpx
 # Adapted from Loon LPX to Surge module by SelfSurge.
-# Upstream LPX license: CC BY-NC-SA 4.0 https://creativecommons.org/licenses/by-nc-sa/4.0/
 
 [Script]
+# WARP节点查询
 WARP · INFO = type=generic,script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/upstream/5abe4e8c27948331.js,timeout=10
 
 [Panel]

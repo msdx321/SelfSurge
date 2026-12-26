@@ -4,13 +4,12 @@
 #!openUrl=https://apps.apple.com/app/id429047995
 #!author=可莉🅥[https://github.com/luestr/ProxyResource/blob/main/README.md]
 #!homepage=https://hub.kelee.one
-#!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/Pinterest.png
+#!icon=https://hub.kelee.one/icons/app/Pinterest.png
 #!date=2026-10-02 13:57:49
 #!requirement=CORE_VERSION>=20
 
-# Source: https://kelee.one/Tool/Loon/Lpx/Pinterest_remove_ads.lpx
+# Source: https://hub.kelee.one/plugins/Pinterest_remove_ads.lpx
 # Adapted from Loon LPX to Surge module by SelfSurge.
-# Upstream LPX license: CC BY-NC-SA 4.0 https://creativecommons.org/licenses/by-nc-sa/4.0/
 
 [Body Rewrite]
 http-response-jq (?i)^https:\/\/api\.pinterest\.com\/v\d\/feeds\/home\/\? '.data |= map(select(.is_promoted == false or .is_promoted == "false"))'

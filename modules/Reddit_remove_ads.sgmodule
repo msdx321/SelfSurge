@@ -4,13 +4,12 @@
 #!openUrl=https://apps.apple.com/app/id1064216828
 #!author=xream[https://github.com/xream]
 #!homepage=https://hub.kelee.one
-#!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/Reddit.png
+#!icon=https://hub.kelee.one/icons/app/Reddit.png
 #!date=2026-10-02 13:57:49
 #!requirement=CORE_VERSION>=20
 
-# Source: https://kelee.one/Tool/Loon/Lpx/Reddit_remove_ads.lpx
+# Source: https://hub.kelee.one/plugins/Reddit_remove_ads.lpx
 # Adapted from Loon LPX to Surge module by SelfSurge.
-# Upstream LPX license: CC BY-NC-SA 4.0 https://creativecommons.org/licenses/by-nc-sa/4.0/
 
 [Body Rewrite]
 http-response-jq (?i)^https?:\/\/gql(-fed)?\.reddit\.com 'walk( if type == "object" then ( if .isNsfw == true then .isNsfw = false else . end ) | ( if .isNsfwMediaBlocked == true then .isNsfwMediaBlocked = false else . end ) | ( if .isNsfwContentShown == false then .isNsfwContentShown = true else . end ) | ( if (.commentsPageAds | type == "array") then (.commentsPageAds = []) else . end ) | ( if ( (.node | type == "object") and (.node.cells | type == "array") and (.node.cells | any(.__typename? == "AdMetadataCell" or .isAdPost? == true)) ) then empty else . end ) | ( if (.node | type == "object") and (.node.adPayload | type == "object") then empty else . end ) | ( if .__typename == "AdPost" then empty else . end ) else . end )'

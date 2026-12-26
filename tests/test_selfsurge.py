@@ -86,6 +86,10 @@ class CatalogConversionTest(unittest.TestCase):
             self.assertNotRegex(module, r'argument="\[\{\{\{')
             self.assertNotIn("img-url=", module)
             if source is not None:
+                # The hub includes disabled legacy rewrites alongside active rules.
+                source = "\n".join(
+                    line for line in source.splitlines() if not line.lstrip().startswith("#")
+                )
                 source_generic_count = len(
                     re.findall(r"^generic\s+", source, re.MULTILINE)
                 )

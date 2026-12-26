@@ -4,21 +4,23 @@
 #!openUrl=https://apps.apple.com/app/id1003706884
 #!author=可莉🅥[https://github.com/luestr/ProxyResource/blob/main/README.md]
 #!homepage=https://hub.kelee.one
-#!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/iWallBiZhi.png
+#!icon=https://hub.kelee.one/icons/app/iWallBiZhi.png
 #!date=2026-10-02 13:57:49
 #!requirement=CORE_VERSION>=20
 
-# Source: https://kelee.one/Tool/Loon/Lpx/iWallBiZhi_remove_ads.lpx
+# Source: https://hub.kelee.one/plugins/iWallBiZhi_remove_ads.lpx
 # Adapted from Loon LPX to Surge module by SelfSurge.
-# Upstream LPX license: CC BY-NC-SA 4.0 https://creativecommons.org/licenses/by-nc-sa/4.0/
 
 [Map Local]
 (?i)^https:\/\/api\.fzxhmy\.com\/seek\/trendingword\? data-type=text data="{}" header="Content-Type:application/json" status-code=200
 (?i)^https:\/\/api\.fzxhmy\.com\/tone\/trending\? data-type=text data="{}" header="Content-Type:application/json" status-code=200
 
 [Script]
+# 首页初始化配置 - 移除广告配置、下载限制、主题配置
 移除首页广告配置 = type=http-response,pattern=(?i)^https:\/\/api\.fzxhmy\.com\/core\/initialize\?,script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/iWallBiZhi/core_initialize.js,requires-body=true
+# 首页 - 轮播图
 移除首页轮播图广告 = type=http-response,pattern=(?i)^https:\/\/api\.fzxhmy\.com\/landing\/initialize\?,script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/iWallBiZhi/landing_initialize.js,requires-body=true
+# 头像 - 横幅跳转
 移除头像页横幅跳转 = type=http-response,pattern=(?i)^https:\/\/api\.fzxhmy\.com\/avatar\/landing\?,script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/iWallBiZhi/landing.js,requires-body=true
 
 [MITM]

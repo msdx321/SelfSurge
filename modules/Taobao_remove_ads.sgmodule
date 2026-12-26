@@ -4,13 +4,12 @@
 #!openUrl=https://apps.apple.com/app/id387682726
 #!author=RuCu6[https://github.com/RuCu6]
 #!homepage=https://hub.kelee.one
-#!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/Taobao.png
+#!icon=https://hub.kelee.one/icons/app/Taobao.png
 #!date=2026-10-02 13:57:49
 #!requirement=CORE_VERSION>=20
 
-# Source: https://kelee.one/Tool/Loon/Lpx/Taobao_remove_ads.lpx
+# Source: https://hub.kelee.one/plugins/Taobao_remove_ads.lpx
 # Adapted from Loon LPX to Surge module by SelfSurge.
-# Upstream LPX license: CC BY-NC-SA 4.0 https://creativecommons.org/licenses/by-nc-sa/4.0/
 
 [Rule]
 # 淘宝广告投放 · fmz200 https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partT/Taobao.sgmodule

@@ -4,15 +4,15 @@
 #!openUrl=https://apps.apple.com/app/id425349261
 #!author=RuCu6[https://github.com/RuCu6]
 #!homepage=https://hub.kelee.one
-#!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/NeteaseNews.png
+#!icon=https://hub.kelee.one/icons/app/NeteaseNews.png
 #!date=2026-10-02 13:57:49
 #!requirement=CORE_VERSION>=20
 
-# Source: https://kelee.one/Tool/Loon/Lpx/NeteaseNews_remove_ads.lpx
+# Source: https://hub.kelee.one/plugins/NeteaseNews_remove_ads.lpx
 # Adapted from Loon LPX to Surge module by SelfSurge.
-# Upstream LPX license: CC BY-NC-SA 4.0 https://creativecommons.org/licenses/by-nc-sa/4.0/
 
 [Rule]
+# 放行规则
 DOMAIN, nex.163.com, DIRECT
 DOMAIN, gw.m.163.com, DIRECT
 

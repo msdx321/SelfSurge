@@ -1,4 +1,4 @@
-// SelfSurge adapted https://kelee.one/Resource/JavaScript/TestFlight/AutoMonitorTF.js for Surge. CC BY-NC-SA 4.0
+// SelfSurge adapted https://hub.kelee.one/js/TestFlight/AutoMonitorTF.js for Surge.
 const selfSurgeTargets = typeof $argument === "string"
   ? $argument.split("|").map(id => id.trim()).filter(Boolean).join(",")
   : ""

@@ -4,19 +4,21 @@
 #!openUrl=https://apps.apple.com/app/id863882795
 #!author=可莉🅥[https://github.com/luestr/ProxyResource/blob/main/README.md]
 #!homepage=https://hub.kelee.one
-#!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/Douyu.png
+#!icon=https://hub.kelee.one/icons/app/Douyu.png
 #!date=2026-10-02 13:57:49
 #!requirement=CORE_VERSION>=20
 
-# Source: https://kelee.one/Tool/Loon/Lpx/Douyu_remove_ads.lpx
+# Source: https://hub.kelee.one/plugins/Douyu_remove_ads.lpx
 # Adapted from Loon LPX to Surge module by SelfSurge.
-# Upstream LPX license: CC BY-NC-SA 4.0 https://creativecommons.org/licenses/by-nc-sa/4.0/
 
 [Rule]
+# 拦截HTTPDNS
 URL-REGEX, "^http:\/\/linkmicschedule\.douyucdn\.cn\/im_schedule\/im_gate_list", REJECT-DROP
+# 拦截STUN请求
 AND, ((DEST-PORT, 18000), (PROTOCOL, STUN)), REJECT-DROP
 DOMAIN, stun1.douyucdn.cn, REJECT-DROP
 DOMAIN, stun1.qvb.qcloud.com, REJECT-DROP
+# 请求重定向
 # Moved from invalid Loon [Rule]: ^(http:\/\/)((25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.){3}(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\/(hlsh5p1\.douyucdn2\.cn)(.*) 307 $1$5$6
 
 [URL Rewrite]
@@ -30,6 +32,7 @@ http-response-jq (?i)^https:\/\/apiv2\.douyucdn\.cn\/japi\/entrance\/roomRes\/nc
 http-response-jq (?i)^https:\/\/venus\.douyucdn\.cn\/venus\/config\/static\/update.+keyCodeSet=flow_config 'reduce [[["greatGodGameSitterSwitch"],[],"greatGodGameSitterSwitch",0],[["followMoreAnchorEntrance"],[],"followMoreAnchorEntrance",0],[["sdklivebanner"],[],"sdklivebanner",0],[["homeActFloatSwitch"],[],"homeActFloatSwitch",0],[["bringGoodsSwitch"],[],"bringGoodsSwitch",0],[["qqGameSwitch"],[],"qqGameSwitch",0]][] as $item (.;. as $before | try (if (getpath($item[1]) | has($item[2])) then setpath($item[0];$item[3]) else . end) catch $before)'
 
 [Script]
+# 首页轮播图和视频流广告
 移除首页轮播图和视频流广告 = type=http-response,pattern=(?i)^https:\/\/apiv2\.douyucdn\.cn\/mgapi\/livenc\/home\/getRecV3,script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/Douyu/Douyu_remove_ads.js,requires-body=true
 
 [MITM]

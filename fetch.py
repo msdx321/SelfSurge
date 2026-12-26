@@ -1,5 +1,6 @@
 import os
 import re
+from pathlib import Path
 from urllib.error import HTTPError
 from urllib.parse import parse_qs, quote, urlsplit
 from urllib.request import Request, urlopen
@@ -8,10 +9,12 @@ from urllib.request import Request, urlopen
 LOON_USER_AGENT = "Loon/1022 CFNetwork/1498.700.2 Darwin/23.6.0"
 PUBLISHED_PREFIX = "https://raw.githubusercontent.com/msdx321/SelfSurge/main/"
 PUBLISHED_MODULE_PREFIX = PUBLISHED_PREFIX + "modules/"
-PUBLISHED_RESOURCE_PREFIX = PUBLISHED_PREFIX + "resources/"
 PUBLISHED_SCRIPT_PREFIX = PUBLISHED_PREFIX + "scripts/"
+KELEE_INTERNAL = "http://10.0.0.5:3100/isous/ProxyResource/"
+KELEE_JS = "https://hub.kelee.one/js/"
+KELEE_JQ = "https://hub.kelee.one/jq/"
 _RESOURCE_URL = re.compile(
-    r"https://kelee\.one/Resource/[^\s\"'\\),]+"
+    r"https://(?:hub\.kelee\.one/(?:js|jq)|kelee\.one/Resource)/[^\s\"'\\),]+"
 )
 
 
@@ -41,6 +44,7 @@ def fetch_bytes(url: str, user_agent: str = LOON_USER_AGENT) -> bytes:
             with urlopen(request, timeout=30) as response:
                 return response.read()
         except HTTPError as caught:
+            caught.add_note(f"Failed to fetch {url}")
             if caught.code < 500:
                 raise
             error = caught
@@ -55,8 +59,22 @@ def fetch_text(url: str) -> str:
 
 def fetch_lpx(url: str) -> str:
     source = fetch_text(plugin_url(url))
-    if not any(line.startswith("#!name=") for line in source.splitlines()):
+    if not re.search(r"^#!name\s*=", source, re.MULTILINE):
         raise ValueError("response is not an LPX plugin")
+    return source
+
+
+def kelee_links(source: str) -> str:
+    # The hub embeds its private Git host in metadata, mock JSON and scripts.
+    # Rewrite before encoding mock responses or publishing mirrored scripts.
+    raw = KELEE_INTERNAL + "raw/branch/main/Resource/"
+    source = source.replace(
+        KELEE_INTERNAL + "src/branch/main/", "https://github.com/luestr/ProxyResource/blob/main/"
+    ).replace(raw + "Zip/DREAME/", PUBLISHED_PREFIX + "resources/Zip/DREAME/")
+    for prefix in (raw + "JavaScript/", raw + "Script/", "https://kelee.one/Resource/JavaScript/"):
+        source = source.replace(prefix, KELEE_JS)
+    if KELEE_INTERNAL in source:
+        raise ValueError("unmapped internal Kelee URL")
     return source
 
 
@@ -64,18 +82,21 @@ def resource_urls(source: str) -> set[str]:
     return set(_RESOURCE_URL.findall(source))
 
 
-def published_resource_url(url: str) -> str:
-    parsed = urlsplit(url)
-    if (
-        parsed.scheme != "https"
-        or parsed.netloc != "kelee.one"
-        or not parsed.path.startswith("/Resource/")
+def resource_path(url: str) -> Path:
+    # Keep paths used by installed modules when the hub moves a resource.
+    for prefix, root in (
+        (KELEE_JS, "scripts"),
+        (KELEE_JQ, "resources/JQLang"),
+        ("https://kelee.one/Resource/JavaScript/", "scripts"),
+        ("https://kelee.one/Resource/", "resources"),
     ):
-        return url
+        if url.startswith(prefix):
+            relative = Path(urlsplit(url).path.removeprefix(urlsplit(prefix).path))
+            if not relative.parts or relative.is_absolute() or ".." in relative.parts:
+                raise ValueError(f"invalid resource path: {url}")
+            return Path(root) / relative
+    raise ValueError(f"unknown Kelee resource: {url}")
 
-    relative = parsed.path.removeprefix("/Resource/")
-    if relative.startswith("JavaScript/"):
-        return PUBLISHED_SCRIPT_PREFIX + quote(
-            relative.removeprefix("JavaScript/"), safe="/"
-        )
-    return PUBLISHED_RESOURCE_PREFIX + quote(relative, safe="/")
+
+def published_resource_url(url: str) -> str:
+    return PUBLISHED_PREFIX + quote(resource_path(url).as_posix(), safe="/")

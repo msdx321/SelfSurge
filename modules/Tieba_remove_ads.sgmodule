@@ -4,15 +4,14 @@
 #!openUrl=https://apps.apple.com/app/id477927812
 #!author=可莉🅥[https://github.com/luestr/ProxyResource/blob/main/README.md], app2smile[https://github.com/app2smile]
 #!homepage=https://hub.kelee.one
-#!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/Tieba.png
+#!icon=https://hub.kelee.one/icons/app/Tieba.png
 #!date=2026-10-02 13:57:49
 #!requirement=CORE_VERSION>=20
 #!arguments=per_filter_video_thread:true
 #!arguments-desc=per_filter_video_thread 拦截推荐页面视频帖（true / false）。
 
-# Source: https://kelee.one/Tool/Loon/Lpx/Tieba_remove_ads.lpx
+# Source: https://hub.kelee.one/plugins/Tieba_remove_ads.lpx
 # Adapted from Loon LPX to Surge module by SelfSurge.
-# Upstream LPX license: CC BY-NC-SA 4.0 https://creativecommons.org/licenses/by-nc-sa/4.0/
 
 # Surge 参数 per_filter_video_thread：默认 true，可选 true | false，拦截推荐页面视频帖，此项决定是否拦截首页推荐标签下的视频帖
 

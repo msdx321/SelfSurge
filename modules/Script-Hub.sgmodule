@@ -4,15 +4,14 @@
 #!openUrl=https://script.hub/
 #!author=xream[https://github.com/xream], Keywos[https://github.com/Keywos], CKYB[https://github.com/CKYB], 小白脸
 #!homepage=https://hub.kelee.one
-#!icon=https://raw.githubusercontent.com/luestr/IconResource/main/Other_icon/120px/Script-Hub.png
+#!icon=https://hub.kelee.one/icons/other/Script-Hub.png
 #!date=2026-10-02 13:57:49
 #!requirement=CORE_VERSION>=22
 #!arguments=Notify:,Parser_body_max:,Parser_http_timeout:,proxyPolicy:
 #!arguments-desc=Notify 转换通知可填开启通知、关闭通知或跟随链接，留空沿用原设置。Parser_body_max 模拟响应大小上限（KiB），留空沿用原设置，缺省为 600。Parser_http_timeout 下载超时秒数，留空沿用原设置，缺省为 20。proxyPolicy 留空沿用主配置分流，也可填写已有策略或策略组名称。
 
-# Source: https://kelee.one/Tool/Loon/Lpx/Script-Hub.lpx
+# Source: https://hub.kelee.one/plugins/Script-Hub.lpx
 # Adapted from Loon LPX to Surge module by SelfSurge.
-# Upstream LPX license: CC BY-NC-SA 4.0 https://creativecommons.org/licenses/by-nc-sa/4.0/
 
 # Surge 参数 Notify：默认 留空，转换通知可填开启通知、关闭通知或跟随链接，留空沿用原设置
 # Surge 参数 Parser_body_max：默认 留空，模拟响应大小上限（KiB），留空沿用原设置，缺省为 600

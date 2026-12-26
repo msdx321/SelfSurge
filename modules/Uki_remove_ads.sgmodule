@@ -4,13 +4,12 @@
 #!openUrl=https://apps.apple.com/app/id1298912284
 #!author=可莉🅥[https://github.com/luestr/ProxyResource/blob/main/README.md]
 #!homepage=https://hub.kelee.one
-#!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/Uki.png
+#!icon=https://hub.kelee.one/icons/app/Uki.png
 #!date=2026-10-02 13:57:49
 #!requirement=CORE_VERSION>=20
 
-# Source: https://kelee.one/Tool/Loon/Lpx/Uki_remove_ads.lpx
+# Source: https://hub.kelee.one/plugins/Uki_remove_ads.lpx
 # Adapted from Loon LPX to Surge module by SelfSurge.
-# Upstream LPX license: CC BY-NC-SA 4.0 https://creativecommons.org/licenses/by-nc-sa/4.0/
 
 [Map Local]
 (?i)^https:\/\/api\.chenlongtech\.cn\/v\d\/friends\/startInfo$ data-type=text data="{}" header="Content-Type:application/json" status-code=200
@@ -21,9 +20,13 @@
 (?i)^https:\/\/api\.chenlongtech\.cn\/v\d\/user\/checkQTSheInsurance$ data-type=text data="{}" header="Content-Type:application/json" status-code=200
 
 [Script]
+# 匹配卡横幅
 移除匹配卡横幅 = type=http-response,pattern=(?i)^https:\/\/api\.chenlongtech\.cn\/v\d\/lover\/productList,script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/Uki/Uki_remove_ads.js,requires-body=true,engine=jsc
+# 密友横幅
 移除密友横幅 = type=http-response,pattern=(?i)^https:\/\/api\.chenlongtech\.cn\/v\d\/friends\/closeFriend\/home,script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/Uki/Uki_remove_ads.js,requires-body=true
+# 娱乐页面横幅和悬浮窗配置
 移除娱乐页面横幅和悬浮窗配置 = type=http-response,pattern=(?i)^https:\/\/api\.chenlongtech\.cn\/v\d\/party\/config$,script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/Uki/Uki_remove_ads.js,requires-body=true,engine=jsc
+# 广场搜索填充词
 移除广场搜索填充词 = type=http-response,pattern=(?i)^https:\/\/api\.chenlongtech\.cn\/v1\/post\/fetchSearchRecommend$,script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/Uki/Uki_remove_ads.js,requires-body=true,engine=jsc
 
 [MITM]

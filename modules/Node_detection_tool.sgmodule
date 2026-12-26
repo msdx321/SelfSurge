@@ -3,15 +3,14 @@
 #!category=节点检测
 #!author=xream[https://github.com/xream], Keywos[https://github.com/Keywos], KOP-XIAO[https://github.com/KOP-XIAO], dcpengx[https://github.com/dcpengx]
 #!homepage=https://hub.kelee.one
-#!icon=https://raw.githubusercontent.com/luestr/IconResource/main/Other_icon/120px/Node_detection_tool.png
+#!icon=https://hub.kelee.one/icons/other/Node_detection_tool.png
 #!date=2026-10-02 13:57:49
 #!system=ios
 #!arguments=proxyPolicy:
 #!arguments-desc=proxyPolicy 留空沿用主配置分流，也可填写已有策略或策略组名称。
 
-# Source: https://kelee.one/Tool/Loon/Lpx/Node_detection_tool.lpx
+# Source: https://hub.kelee.one/plugins/Node_detection_tool.lpx
 # Adapted from Loon LPX to Surge module by SelfSurge.
-# Upstream LPX license: CC BY-NC-SA 4.0 https://creativecommons.org/licenses/by-nc-sa/4.0/
 
 # Surge 参数 proxyPolicy：默认 留空，留空沿用主配置分流，也可填写已有策略或策略组名称
 

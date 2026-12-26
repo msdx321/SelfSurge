@@ -5,15 +5,14 @@
 #!author=kokoryh[https://github.com/kokoryh]
 #!system=ios
 #!homepage=https://hub.kelee.one
-#!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/Bilibili.png
+#!icon=https://hub.kelee.one/icons/app/Bilibili.png
 #!date=2026-10-02 13:57:49
 #!requirement=CORE_VERSION>=22
 #!arguments=displayUpList:show,purifyComment:true,optimizeRequest:true,sponsorBlock:false,logLevel:off,proxyPolicy:
 #!arguments-desc=displayUpList [动态]中[最常访问]的显示方式（show / hide / auto）。purifyComment 移除评论区置顶广告。optimizeRequest 优化评论区加载异常。sponsorBlock 空降助手。logLevel 日志等级（off / error / warn / info / debug）。proxyPolicy 留空沿用主配置分流，也可填写已有策略或策略组名称。
 
-# Source: https://kelee.one/Tool/Loon/Lpx/Bilibili_remove_ads.lpx
+# Source: https://hub.kelee.one/plugins/Bilibili_remove_ads.lpx
 # Adapted from Loon LPX to Surge module by SelfSurge.
-# Upstream LPX license: CC BY-NC-SA 4.0 https://creativecommons.org/licenses/by-nc-sa/4.0/
 
 # Surge 参数 displayUpList：默认 show，可选 show | hide | auto，[动态]中[最常访问]的显示方式，auto：仅当列表中存在直播状态时显示；show：始终显示；hide：始终隐藏。
 # Surge 参数 purifyComment：默认 true，可选 true | false，移除评论区置顶广告
@@ -57,9 +56,13 @@ http-response-jq (?i)^https:\/\/app\.bilibili\.com\/x\/v2\/account\/mine(\/ipad)
 http-response-jq (?i)^https:\/\/app\.bilibili\.com\/x\/v2\/account\/myinfo\? '.data.vip |= if . != null and .status == 0 then . + { status: 1, type: 2, due_date: 9005270400000, role: 15 } else . end'
 
 [Script]
+# 空降助手
 #!REQUIREMENT "'{{{sponsorBlock}}}' == 'true'" 空降助手 = type=http-request,pattern=(?i)^https:\/\/(?:grpc\.biliapi\.net|app\.bilibili\.com)\/bilibili\.community\.service\.dm\.v1\.DM\/DmSegMobile$,script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/Bilibili/Bilibili_proto_request_kokoryh.js,requires-body=true,binary-body-mode=true,timeout=10,argument="{\"logLevel\":\"{{{logLevel}}}\"}"
+# 请求处理
 #!REQUIREMENT "'{{{optimizeRequest}}}' == 'true'" 请求处理 = type=http-request,pattern=(?i)^https:\/\/(?:grpc\.biliapi\.net|app\.bilibili\.com)\/bilibili\.(?:app\.viewunite\.v1\.View\/View|main\.community\.reply\.v1\.Reply\/MainList)$,script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/Bilibili/Bilibili_proto_request_kokoryh.js,requires-body=true,binary-body-mode=true,timeout=10,argument="{\"purifyComment\":{{{purifyComment}}},\"logLevel\":\"{{{logLevel}}}\"}"
+# ProtoBuf处理
 ProtoBuf处理 = type=http-response,pattern=(?i)^https:\/\/(grpc\.biliapi\.net|app\.bilibili\.com)\/bilibili\.(app\.(show\.v1\.Popular\/Index|dynamic\.v2\.Dynamic\/DynAll|view(unite)?\.v1\.View\/(View|ViewProgress|RelatesFeed|AIRelateAsync)|playurl\.v1\.PlayURL\/PlayView|playerunite\.v1\.Player\/PlayViewUnite)|polymer\.app\.search\.v1\.Search\/SearchAll|community\.service\.dm\.v1\.DM\/DmView|main\.community\.reply\.v1\.Reply\/MainList|pgc\.gateway\.player\.v2\.PlayURL\/PlayView)$,script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/Bilibili/Bilibili_proto_response_kokoryh.js,requires-body=true,binary-body-mode=true,argument="{\"displayUpList\":\"{{{displayUpList}}}\",\"purifyComment\":{{{purifyComment}}},\"sponsorBlock\":{{{sponsorBlock}}},\"logLevel\":\"{{{logLevel}}}\"}"
+# 移除直播间广告
 移除直播间广告 = type=http-response,pattern=(?i)^https:\/\/api\.live\.bilibili\.com\/xlive\/(?:app-interface\/v2\/index\/feed|app-room\/v1\/index\/getInfoBy(?:Room|User))\?,script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/Bilibili/Bilibili_json_kokoryh.js,requires-body=true
 
 [MITM]

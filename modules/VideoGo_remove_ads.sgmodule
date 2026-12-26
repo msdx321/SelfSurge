@@ -4,13 +4,12 @@
 #!openUrl=https://apps.apple.com/app/id571195405
 #!author=可莉🅥[https://github.com/luestr/ProxyResource/blob/main/README.md]
 #!homepage=https://hub.kelee.one
-#!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/VideoGo.png
+#!icon=https://hub.kelee.one/icons/app/VideoGo.png
 #!date=2026-10-02 13:57:49
 #!requirement=CORE_VERSION>=20
 
-# Source: https://kelee.one/Tool/Loon/Lpx/VideoGo_remove_ads.lpx
+# Source: https://hub.kelee.one/plugins/VideoGo_remove_ads.lpx
 # Adapted from Loon LPX to Surge module by SelfSurge.
-# Upstream LPX license: CC BY-NC-SA 4.0 https://creativecommons.org/licenses/by-nc-sa/4.0/
 
 [Map Local]
 (?i)^https:\/\/api\.ys7\.com\/api\/ads data-type=text data="" status-code=404
@@ -19,6 +18,9 @@
 (?i)^https:\/\/api\.ys7\.com\/v3\/intelligent-app\/apps\/linkage data-type=text data="{}" header="Content-Type:application/json" status-code=200
 (?i)^https:\/\/api\.ys7\.com\/v3\/configurations\/gray\/info\?grayTypes=185 data-type=text data="{}" header="Content-Type:application/json" status-code=200
 (?i)^https:\/\/api\.ys7\.com\/v3\/videoclips\/square\/video\/query data-type=text data="{}" header="Content-Type:application/json" status-code=200
+
+[Script]
+# http-response ^https:\/\/api\.ys7\.com\/v3\/valueadded\/operation\/config\/master\/station script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/VideoGo/VideoGo_remove_ads.js, requires-body=true, tag=我的页面去广告
 
 [MITM]
 hostname = %APPEND% api.ys7.com, i.ys7.com

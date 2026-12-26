@@ -24,19 +24,19 @@ and retain supplied author metadata and source URLs. SelfSurge translates
 routing policies and script switches into Surge parameters. It also adapts
 Loon script arguments and panel output. TestFlight tasks can read an optional
 list of invitation IDs and keep the resulting queue separate from App_ID.
-The Loon templates are distributed for non-commercial use under CC BY-NC-SA 4.0:
-https://creativecommons.org/licenses/by-nc-sa/4.0/
+The hub now serves scripts under /js/ and jq files under /jq/. Both retain
+their existing local paths. See the hub for its usage restrictions.
 
 fmz200 modules come from https://github.com/fmz200/wool_scripts. SelfSurge
 normalizes metadata, script identifiers, jq syntax, and dependency URLs.
 The upstream GPL-3.0 license is included at
 resources/licenses/fmz200-wool_scripts-LICENSE.
 
-Douyin_remove_ads.sgmodule and DouyinLite_remove_ads.sgmodule adapt Minis's
-domestic Douyin Lite Plus and Lite modules, respectively,
-from https://github.com/k6nfmm7dbr-commits/douyin-lite. SelfSurge translates
-their ad hostname regex to a Surge wildcard. The MIT license is included at
-resources/licenses/douyin-lite-LICENSE.
+Both domestic Douyin modules use Plugins/douyin.lpx from
+https://github.com/qiuyue0/loon-plugins. Lite uses only the domain rules.
+The full module also handles ad endpoints and offers opt-in feed filtering
+with qiuyue0's douyin-filter.js. The original Minis rules carry the MIT
+license in resources/licenses/douyin-lite-LICENSE.
 
 YouTube_remove_ads.sgmodule adapts Maasea's Apache-2.0-licensed Surge module.
 SelfSurge runs the mirrored response script on selected YouTube API endpoints

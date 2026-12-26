@@ -5,7 +5,7 @@ from collections import Counter
 from pathlib import PurePosixPath
 from urllib.parse import urlsplit
 
-from fetch import PUBLISHED_MODULE_PREFIX, PUBLISHED_PREFIX
+from fetch import KELEE_JS, PUBLISHED_MODULE_PREFIX, PUBLISHED_PREFIX
 from startupads import STARTUP_MODULE_NAME
 
 
@@ -34,7 +34,7 @@ def module_warnings(module: str) -> list[str]:
         message for prefix, message in messages.items()
         if any(line.startswith(prefix) for line in lines)
     ]
-    if any("kelee.one/Resource/JavaScript/EasyBike/mobileconfig-gateway.js" in line for line in lines):
+    if any(KELEE_JS + "EasyBike/mobileconfig-gateway.js" in line for line in lines):
         return ["哈啰上游脚本当前无法下载。暂缓安装，已安装的用户可保留订阅等待恢复。"]
     if any(
         re.search(r'(?:script-path\s*=\s*|data=")https://', line)

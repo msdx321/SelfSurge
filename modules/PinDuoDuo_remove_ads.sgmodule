@@ -4,19 +4,19 @@
 #!openUrl=https://apps.apple.com/app/id1044283059
 #!author=ZenmoFeiShi[https://github.com/ZenmoFeiShi], 可莉🅥[https://github.com/luestr/ProxyResource/blob/main/README.md]
 #!homepage=https://hub.kelee.one
-#!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/PinDuoDuo.png
+#!icon=https://hub.kelee.one/icons/app/PinDuoDuo.png
 #!date=2026-10-02 13:57:49
 #!requirement=CORE_VERSION>=20
 
-# Source: https://kelee.one/Tool/Loon/Lpx/PinDuoDuo_remove_ads.lpx
+# Source: https://hub.kelee.one/plugins/PinDuoDuo_remove_ads.lpx
 # Adapted from Loon LPX to Surge module by SelfSurge.
-# Upstream LPX license: CC BY-NC-SA 4.0 https://creativecommons.org/licenses/by-nc-sa/4.0/
 
 [URL Rewrite]
 # 开屏广告 · fmz200 https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partP/Pinduoduo.sgmodule
 ^https://api\.pinduoduo\.com/api/cappuccino/splash(?:[/?]|$) _ reject
 
 [Rule]
+# 拦截HTTPDNS
 AND, ((URL-REGEX, "^http:\/\/((25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.){3}(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\/d(\d)?"), (USER-AGENT, "*com.xunmeng.pinduoduo*")), REJECT-DROP
 AND, ((URL-REGEX, "^http:\/\/\[[0-9a-fA-F:]+\]\/d(\d)?\?"), (USER-AGENT, "*com.xunmeng.pinduoduo*")), REJECT-DROP
 AND, ((DOMAIN, api.pinduoduo.com), (PROTOCOL, QUIC)), REJECT-DROP
@@ -27,12 +27,14 @@ DOMAIN, cdl-p2.pddpic.com, REJECT-DROP
 DOMAIN, cd-1.pddpic.com, REJECT-DROP
 DOMAIN, apm.pinduoduo.com, REJECT-DROP
 DOMAIN, th-b.pinduoduo.com, REJECT-DROP
+# DOMAIN, file.pinduoduo.com, REJECT // 导致无法发送图片评价
 DOMAIN, ta.pinduoduo.com, REJECT-DROP
 DOMAIN, th.pinduoduo.com, REJECT-DROP
 DOMAIN, th-a.pinduoduo.com, REJECT-DROP
 DOMAIN, ta-a.pinduoduo.com, REJECT-DROP
 DOMAIN, meta.pinduoduo.com, REJECT-DROP
 DOMAIN, apm-a.pinduoduo.com, REJECT-DROP
+# DOMAIN, m.pinduoduo.net, REJECT // 导致无法发送客服消息
 
 [Map Local]
 (?i)^https:\/\/api\.pinduoduo\.com\/api\/aristotle\/unrated_order_for_unreceived_tab\? data-type=text data="{}" header="Content-Type:application/json" status-code=200
@@ -67,6 +69,7 @@ http-response-jq (?i)^https:\/\/api\.pinduoduo\.com\/order\/ 'reduce [["marketin
 http-response-jq (?i)^https:\/\/api\.pinduoduo\.com\/api\/aristotle\/order_list_v4\? '.orders |= map(.order_buttons |= map(del(.order_growth_tip)))'
 
 [Script]
+# 移除扫码取件页面商品推荐及弹窗
 移除扫码取件页面商品推荐及弹窗 = type=http-response,pattern=(?i)^https:\/\/m\.pinduoduo\.net\/mdkd\/package\?from_app_scan,script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/PinDuoDuo/PinDuoDuo_remove_ads.js,requires-body=true
 
 [MITM]

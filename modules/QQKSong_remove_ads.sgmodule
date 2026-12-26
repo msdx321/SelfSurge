@@ -4,13 +4,12 @@
 #!openUrl=https://apps.apple.com/app/id910513149
 #!author=可莉🅥[https://github.com/luestr/ProxyResource/blob/main/README.md]
 #!homepage=https://hub.kelee.one
-#!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/QQKSong.png
+#!icon=https://hub.kelee.one/icons/app/QQKSong.png
 #!date=2026-10-02 13:57:49
 #!requirement=CORE_VERSION>=20
 
-# Source: https://kelee.one/Tool/Loon/Lpx/QQKSong_remove_ads.lpx
+# Source: https://hub.kelee.one/plugins/QQKSong_remove_ads.lpx
 # Adapted from Loon LPX to Surge module by SelfSurge.
-# Upstream LPX license: CC BY-NC-SA 4.0 https://creativecommons.org/licenses/by-nc-sa/4.0/
 
 [Rule]
 DOMAIN, adsmind.gdtimg.com, REJECT-DROP
@@ -21,10 +20,12 @@ DOMAIN, info4.video.qq.com, REJECT-DROP
 DOMAIN, info6.video.qq.com, REJECT-DROP
 DOMAIN, ios.bugly.qq.com, REJECT-DROP
 DOMAIN, ios.video.mpush.qq.com, REJECT-DROP
+# DOMAIN, mazu.m.qq.com, REJECT // 误杀
 DOMAIN, mi.gdt.qq.com, REJECT-DROP
 DOMAIN, otheve.beacon.qq.com, REJECT-DROP
 DOMAIN, pgdt.gtimg.cn, REJECT-DROP
 DOMAIN, pgdt.ugdtimg.com, REJECT-DROP
+# DOMAIN, qzonestyle.gtimg.cn, REJECT // 误杀
 DOMAIN, qzs.gdtimg.com, REJECT-DROP
 DOMAIN, qzs.qq.com, REJECT-DROP
 DOMAIN, rmonitor.qq.com, REJECT-DROP

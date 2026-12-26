@@ -15,7 +15,7 @@
 #############################################
 
 [Map Local]
-# 免费版设备页素材 · Kelee https://kelee.one/Tool/Loon/Lpx/OraySunlogin_remove_ads.lpx
+# 免费版设备页素材 · Kelee https://hub.kelee.one/plugins/OraySunlogin_remove_ads.lpx
 ^https://client\-api\-v2\.oray\.com/materials/SLCC_iOS_DEVICE_FREE\? data-type=text data="{}" header="Content-Type:application/json" status-code=200
 # 开屏广告
 ^https?:\/\/client-api-v2\.oray\.com\/materials\/SLCC_IOS_STARTUP data-type=text data="{}" status-code=200 header="Content-Type:application/json"

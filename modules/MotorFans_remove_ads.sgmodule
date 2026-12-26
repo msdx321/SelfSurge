@@ -4,13 +4,12 @@
 #!openUrl=https://apps.apple.com/app/id1234889389
 #!author=可莉🅥[https://github.com/luestr/ProxyResource/blob/main/README.md]
 #!homepage=https://hub.kelee.one
-#!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/MotorFans.png
+#!icon=https://hub.kelee.one/icons/app/MotorFans.png
 #!date=2026-10-02 13:57:49
 #!requirement=CORE_VERSION>=20
 
-# Source: https://kelee.one/Tool/Loon/Lpx/MotorFans_remove_ads.lpx
+# Source: https://hub.kelee.one/plugins/MotorFans_remove_ads.lpx
 # Adapted from Loon LPX to Surge module by SelfSurge.
-# Upstream LPX license: CC BY-NC-SA 4.0 https://creativecommons.org/licenses/by-nc-sa/4.0/
 
 [Map Local]
 (?i)^https:\/\/api\.58moto\.com\/advert\/ data-type=text data="{}" header="Content-Type:application/json" status-code=200
@@ -25,6 +24,7 @@
 http-response-jq (?i)^https:\/\/api\.58moto\.com\/forum\/public\/businessEssayController\.do\?action=22004 'reduce [["data","link"]][] as $path (.;. as $before | try delpaths([$path]) catch $before)'
 
 [Script]
+# 修改配置
 修改配置 = type=http-response,pattern=(?i)^https:\/\/api\.58moto\.com\/expands\/config\/appWholeConfig\?key=app_whole_config$,script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/MotorFans/MotorFans_remove_ads.js,requires-body=true
 
 [MITM]

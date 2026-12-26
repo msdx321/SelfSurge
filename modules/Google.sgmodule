@@ -3,12 +3,11 @@
 #!category=去广告
 #!author=可莉🅥[https://github.com/luestr/ProxyResource/blob/main/README.md]
 #!homepage=https://hub.kelee.one
-#!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/Google.png
+#!icon=https://hub.kelee.one/icons/app/Google.png
 #!date=2026-10-02 13:57:49
 
-# Source: https://kelee.one/Tool/Loon/Lpx/Google.lpx
+# Source: https://hub.kelee.one/plugins/Google.lpx
 # Adapted from Loon LPX to Surge module by SelfSurge.
-# Upstream LPX license: CC BY-NC-SA 4.0 https://creativecommons.org/licenses/by-nc-sa/4.0/
 
 [URL Rewrite]
 (?i)^https?:\/\/(www.)?(g|google)\.cn https://www.google.com 307

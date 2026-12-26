@@ -1,4 +1,4 @@
-// SelfSurge adapted https://kelee.one/Resource/JavaScript/IThome/IThome_remove_ads.js for Surge. CC BY-NC-SA 4.0
+// SelfSurge adapted https://hub.kelee.one/js/IThome/IThome_remove_ads.js for Surge.
 (function () {
   let options
   try {

@@ -1,4 +1,4 @@
-// SelfSurge adapted https://kelee.one/Resource/JavaScript/Node_detection_tool/NodeUnlockDetection.js for Surge. CC BY-NC-SA 4.0
+// SelfSurge adapted https://hub.kelee.one/js/Node_detection_tool/NodeUnlockDetection.js for Surge.
 (function (client, done) {
   const policy = typeof $argument === "string" ? $argument.trim() : ""
   const $environment = { params: { node: policy || "主配置分流" } }

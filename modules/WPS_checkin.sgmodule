@@ -4,15 +4,14 @@
 #!openUrl=https://apps.apple.com/app/id599852710
 #!author=小白脸
 #!homepage=https://github.com/luestr/ProxyResource/blob/main/Resource/Markdown/WPS/README.md
-#!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/WPS.png
+#!icon=https://hub.kelee.one/icons/app/WPS.png
 #!date=2026-10-02 13:57:49
 #!requirement=CORE_VERSION>=22
 #!arguments=CaptureCookie:false,AK:,SK:,redeemDays:,MAX_RETRIES:5,CRONEXP:0 8 * * *
 #!arguments-desc=CaptureCookie 捕获Cookie。AK 百度API Key。SK 百度Secret Key。redeemDays 可选兑换天数，留空只签到。MAX_RETRIES 失败重试次数。CRONEXP 定时参数。
 
-# Source: https://kelee.one/Tool/Loon/Lpx/WPS_checkin.lpx
+# Source: https://hub.kelee.one/plugins/WPS_checkin.lpx
 # Adapted from Loon LPX to Surge module by SelfSurge.
-# Upstream LPX license: CC BY-NC-SA 4.0 https://creativecommons.org/licenses/by-nc-sa/4.0/
 
 # Surge 参数 CaptureCookie：默认 false，可选 false | true，捕获Cookie，此开关控制插件是否捕获Cookie
 # Surge 参数 AK：默认 留空，百度API Key，这里需要输入有效的百度API Key
@@ -22,7 +21,9 @@
 # Surge 参数 CRONEXP：默认 0 8 * * *，定时参数，这里需要输入符合CRON表达式的参数
 
 [Script]
+# 捕获Cookie
 #!REQUIREMENT "'{{{CaptureCookie}}}' == 'true'" 捕获Cookie = type=http-request,pattern=(?i)^https:\/\/moapi\.wps\.cn\/app\/ios\/v1\/app$,script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/WPS/WPS_checkin.js,requires-body=true
+# 定时签到
 WPS每日签到 = type=cron,cronexp="{{{CRONEXP}}}",script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/WPS/WPS_checkin.js,timeout=120,argument="AK={{{AK}}}&SK={{{SK}}}&MAX_RETRIES={{{MAX_RETRIES}}}&DAY={{{redeemDays}}}"
 
 [MITM]

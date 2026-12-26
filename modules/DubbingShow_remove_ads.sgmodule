@@ -4,13 +4,12 @@
 #!openUrl=https://apps.apple.com/app/id746925035
 #!author=可莉🅥[https://github.com/luestr/ProxyResource/blob/main/README.md]
 #!homepage=https://hub.kelee.one
-#!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/DubbingShow.png
+#!icon=https://hub.kelee.one/icons/app/DubbingShow.png
 #!date=2026-10-02 13:57:49
 #!requirement=CORE_VERSION>=20
 
-# Source: https://kelee.one/Tool/Loon/Lpx/DubbingShow_remove_ads.lpx
+# Source: https://hub.kelee.one/plugins/DubbingShow_remove_ads.lpx
 # Adapted from Loon LPX to Surge module by SelfSurge.
-# Upstream LPX license: CC BY-NC-SA 4.0 https://creativecommons.org/licenses/by-nc-sa/4.0/
 
 [Body Rewrite]
 http-response-jq (?i)^https:\/\/iosapi\.peiyinxiu\.com\/Api\/live\/LiveList 'reduce [["data","banners"]][] as $path (.;. as $before | try delpaths([$path]) catch $before)'
@@ -19,6 +18,7 @@ http-response-jq (?i)^https:\/\/iosapi\.peiyinxiu\.com\/Api\/Friend\/GetRecommen
 http-response-jq (?i)^https:\/\/iosapi\.peiyinxiu\.com\/api\/Union\/HomeData 'reduce [["obj","data"]][] as $path (.;. as $before | try delpaths([$path]) catch $before)'
 
 [Script]
+# 首页 - 底部弹窗
 移除首页底部弹窗 = type=http-response,pattern=(?i)^https:\/\/iosapi\.peiyinxiu\.com\/Api\/Film\/GetConfigValue,script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/DubbingShow/DubbingShow_remove_ads.js,requires-body=true,engine=jsc
 
 [MITM]

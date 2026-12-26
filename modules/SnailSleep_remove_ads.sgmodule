@@ -14,7 +14,7 @@
 #############################################
 
 [Rule]
-# 专用广告服务 · Kelee https://kelee.one/Tool/Loon/Lpx/SnailSleep_remove_ads.lpx
+# 专用广告服务 · Kelee https://hub.kelee.one/plugins/SnailSleep_remove_ads.lpx
 DOMAIN, ad.snailsleep.net, REJECT-DROP
 
 [URL Rewrite]

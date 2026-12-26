@@ -4,13 +4,12 @@
 #!openUrl=https://apps.apple.com/app/id860384719
 #!author=可莉🅥[https://github.com/luestr/ProxyResource/blob/main/README.md]
 #!homepage=https://hub.kelee.one
-#!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/Weidian.png
+#!icon=https://hub.kelee.one/icons/app/Weidian.png
 #!date=2026-10-02 13:57:49
 #!requirement=CORE_VERSION>=20
 
-# Source: https://kelee.one/Tool/Loon/Lpx/Weidian_remove_ads.lpx
+# Source: https://hub.kelee.one/plugins/Weidian_remove_ads.lpx
 # Adapted from Loon LPX to Surge module by SelfSurge.
-# Upstream LPX license: CC BY-NC-SA 4.0 https://creativecommons.org/licenses/by-nc-sa/4.0/
 
 [Map Local]
 (?i)^https:\/\/thor\.weidian\.com\/ares\/home\.splash\/ data-type=text data="{}" header="Content-Type:application/json" status-code=200
@@ -26,8 +25,12 @@
 (?i)^https:\/\/thor\.weidian\.com\/ares\/collect\.recommendShop\/ data-type=text data="{}" header="Content-Type:application/json" status-code=200
 
 [Script]
+# 配置修改
 配置修改 = type=http-response,pattern=(?i)^https:\/\/thor\.weidian\.com\/appconf\/getAppConfig\/,script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/Weidian/getAppConfig.js,requires-body=true,binary-body-mode=true
+# 我的 - 钱包区
 精简钱包区 = type=http-response,pattern=(?i)^https:\/\/thor\.weidian\.com\/wgs\/wallet\.query\.order\.entrance\/,script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/Weidian/wallet.js,requires-body=true,binary-body-mode=true
+# 用户主页 - 商家个人页圈子入口卡片，暂不处理
+# ^https:\/\/thor\.weidian\.com\/ares\/seller\.getPersonalPageHead\/
 
 [MITM]
 hostname = %APPEND% thor.weidian.com

@@ -4,21 +4,24 @@
 #!openUrl=https://apps.apple.com/app/id564818797
 #!author=RuCu6[https://github.com/RuCu6], 可莉🅥[https://github.com/luestr/ProxyResource/blob/main/README.md]
 #!homepage=https://hub.kelee.one
-#!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/12306.png
+#!icon=https://hub.kelee.one/icons/app/12306.png
 #!date=2026-10-02 13:57:49
 #!requirement=CORE_VERSION>=20
 
-# Source: https://kelee.one/Tool/Loon/Lpx/12306_remove_ads.lpx
+# Source: https://hub.kelee.one/plugins/12306_remove_ads.lpx
 # Adapted from Loon LPX to Surge module by SelfSurge.
-# Upstream LPX license: CC BY-NC-SA 4.0 https://creativecommons.org/licenses/by-nc-sa/4.0/
 
 [Rule]
+# 放行规则
 DOMAIN, ad.12306.cn, DIRECT
 
 [Body Rewrite]
 http-response-jq (?i)^https:\/\/ad\.12306\.cn\/ad\/ser\/getAdList$ 'reduce [["materialsList"],["advertParam"]][] as $path (.;. as $before | try delpaths([$path]) catch $before)'
 
 [Script]
+# 移除12306开屏广告
+# http-request ^https:\/\/ad\.12306\.cn\/ad\/ser\/getAdList$ script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/12306/12306_remove_splashscreen_ads.js, requires-body=true, tag=移除12306开屏广告
+# 移除12306应用内广告
 移除12306应用内广告 = type=http-request,pattern=(?i)^https:\/\/mobile\.12306\.cn\/otsmobile\/app\/mgs\/mgw\.htm$,script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/12306/12306_remove_ads.js,engine=jsc
 
 [MITM]

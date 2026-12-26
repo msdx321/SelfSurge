@@ -4,13 +4,12 @@
 #!openUrl=https://apps.apple.com/app/id672984826
 #!author=可莉🅥[https://github.com/luestr/ProxyResource/blob/main/README.md]
 #!homepage=https://hub.kelee.one
-#!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/Qbb.png
+#!icon=https://hub.kelee.one/icons/app/Qbb.png
 #!date=2026-10-02 13:57:49
 #!requirement=CORE_VERSION>=20
 
-# Source: https://kelee.one/Tool/Loon/Lpx/Qbb_remove_ads.lpx
+# Source: https://hub.kelee.one/plugins/Qbb_remove_ads.lpx
 # Adapted from Loon LPX to Surge module by SelfSurge.
-# Upstream LPX license: CC BY-NC-SA 4.0 https://creativecommons.org/licenses/by-nc-sa/4.0/
 
 [Rule]
 DOMAIN, apimall.qbb6.com, REJECT-DROP
@@ -26,7 +25,9 @@ DOMAIN, apimall.qbb6.com, REJECT-DROP
 (?i)^https:\/\/apimall\.qbb6\.com\/mall\/homepage\/data\/get\/v\d$ data-type=text data="{}" header="Content-Type:application/json" status-code=200
 
 [Script]
+# 精简我的页面
 精简我的页面 = type=http-response,pattern=(?i)^https:\/\/api\.qbb6\.com\/commons\/self\/button\/group\/get\/v\d\?,script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/Qbb/my.js,requires-body=true
+# 精简育儿页面
 精简育儿页面 = type=http-response,pattern=(?i)^https:\/\/apipt\.qbb6\.com\/parenting\/pt\/homepage\/get\/v\d\?,script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/Qbb/homepage.js,requires-body=true
 
 [MITM]

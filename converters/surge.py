@@ -2,7 +2,7 @@ import re
 import shlex
 from pathlib import PurePosixPath
 
-from upstreams import Candidate, DOUYIN_LITE_URL, DOUYIN_URL
+from upstreams import Candidate
 from .jq import _surge_safe_jq
 from .rewrites import quote_body_field
 
@@ -34,11 +34,6 @@ def surge_module(candidate: Candidate) -> str:
             key, value = line[2:].split("=", 1)
             metadata[key] = value
         else:
-            if candidate.url in (DOUYIN_URL, DOUYIN_LITE_URL):
-                if line.lstrip().startswith("#"):
-                    continue
-                if line == r"DOMAIN-REGEX,^.*ads.*-normal\.zijieapi\.com$,REJECT":
-                    line = "DOMAIN-WILDCARD,*ads*-normal.zijieapi.com,REJECT"
             if line.startswith("[") and line.endswith("]"):
                 section = line
             if section == "[Rule]" and line.startswith("DOMAIN"):
@@ -77,25 +72,10 @@ def surge_module(candidate: Candidate) -> str:
         header["desc"] = _description(candidate.title, body)
     if "[Map Local]" in body or "[Body Rewrite]" in body:
         metadata["requirement"] = "CORE_VERSION>=20"
-    if candidate.url in (DOUYIN_URL, DOUYIN_LITE_URL):
-        if candidate.url == DOUYIN_LITE_URL:
-            header["name"] = "抖音去广告 Lite（国内版）"
-            header["desc"] = "按域名拦截穿山甲、巨量引擎和部分埋点，无需 HTTPS 解密。与国内版二选一。"
-        else:
-            header["name"] = "抖音去广告（国内版）"
-            header["desc"] = "拦截穿山甲、巨量引擎和部分埋点。抖音广告接口返回空 JSON，需启用 HTTPS 解密。"
-        notes = [
-            "# Modified by SelfSurge: adapted the ad hostname pattern to DOMAIN-WILDCARD.",
-            "# License: MIT; see resources/licenses/douyin-lite-LICENSE.",
-        ]
-    else:
-        notes = [
-            "# Modified by SelfSurge: normalized metadata, jq syntax, and resource URLs.",
-            "# License: GPL-3.0; see resources/licenses/fmz200-wool_scripts-LICENSE.",
-        ]
     return "\n".join([
         *[f"#!{key}={value}" for key, value in (header | metadata).items()],
         "", f"# Source: {candidate.url}",
-        *notes,
+        "# Modified by SelfSurge: normalized metadata, jq syntax, and resource URLs.",
+        "# License: GPL-3.0; see resources/licenses/fmz200-wool_scripts-LICENSE.",
         *body,
     ]).rstrip() + "\n"

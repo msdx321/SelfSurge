@@ -4,21 +4,23 @@
 #!openUrl=https://apps.apple.com/app/id1032287195
 #!author=ZenmoFeiShi[https://github.com/ZenmoFeiShi], RuCu6[https://github.com/RuCu6], 可莉🅥[https://github.com/luestr/ProxyResource/blob/main/README.md]
 #!homepage=https://hub.kelee.one
-#!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/Soul.png
+#!icon=https://hub.kelee.one/icons/app/Soul.png
 #!date=2026-10-02 13:57:49
 #!requirement=CORE_VERSION>=20
 
-# Source: https://kelee.one/Tool/Loon/Lpx/Soul_remove_ads.lpx
+# Source: https://hub.kelee.one/plugins/Soul_remove_ads.lpx
 # Adapted from Loon LPX to Surge module by SelfSurge.
-# Upstream LPX license: CC BY-NC-SA 4.0 https://creativecommons.org/licenses/by-nc-sa/4.0/
 
 [Rule]
+# 地理位置 - 影响注册账号时的属地判断
 IP-CIDR, 8.210.3.170/32, DIRECT, no-resolve
 IP-CIDR, 47.75.72.47/32, DIRECT, no-resolve
+# 广告下发
 DOMAIN, ad-h5-cdn.soulapp.cn, REJECT-DROP
 DOMAIN, ad-h5-station-cdn.soulapp.cn, REJECT-DROP
 DOMAIN, ad-r.soulapp.cn, REJECT-DROP
 DOMAIN, soul-ad.soulapp.cn, REJECT-DROP
+# 广告域名IP查询
 IP-CIDR, 47.56.131.76/32, REJECT-DROP, no-resolve
 IP-CIDR, 47.97.215.55/32, REJECT-DROP, no-resolve
 IP-CIDR, 47.99.42.29/32, REJECT-DROP, no-resolve

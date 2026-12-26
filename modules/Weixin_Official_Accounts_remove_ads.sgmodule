@@ -15,7 +15,7 @@
 #############################################
 
 [Map Local]
-# 文章广告和相关阅读搜索词 · Kelee https://kelee.one/Tool/Loon/Lpx/Weixin_Official_Accounts_remove_ads.lpx
+# 文章广告和相关阅读搜索词 · Kelee https://hub.kelee.one/plugins/Weixin_Official_Accounts_remove_ads.lpx
 ^https://mp\.weixin\.qq\.com/mp/getappmsgad\? data-type=text data="{}" header="Content-Type:application/json" status-code=200
 ^https://mp\.weixin\.qq\.com/mp/relatedsearchword(?:[/?]|$) data-type=text data="{}" header="Content-Type:application/json" status-code=200
 # 公众号去除商品推广

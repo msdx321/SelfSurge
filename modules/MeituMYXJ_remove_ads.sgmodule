@@ -4,15 +4,15 @@
 #!openUrl=https://apps.apple.com/app/id592331499
 #!author=可莉🅥[https://github.com/luestr/ProxyResource/blob/main/README.md]
 #!homepage=https://hub.kelee.one
-#!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/MeituMYXJ.png
+#!icon=https://hub.kelee.one/icons/app/MeituMYXJ.png
 #!date=2026-10-02 13:57:49
 #!requirement=CORE_VERSION>=20
 
-# Source: https://kelee.one/Tool/Loon/Lpx/MeituMYXJ_remove_ads.lpx
+# Source: https://hub.kelee.one/plugins/MeituMYXJ_remove_ads.lpx
 # Adapted from Loon LPX to Surge module by SelfSurge.
-# Upstream LPX license: CC BY-NC-SA 4.0 https://creativecommons.org/licenses/by-nc-sa/4.0/
 
 [Rule]
+# 广告下发
 DOMAIN, adui.tg.meitu.com, REJECT-DROP
 
 [Map Local]
@@ -24,6 +24,7 @@ http-response-jq (?i)^https:\/\/api\.meiyan\.com\/operation\/get_config\.json\? 
 http-response-jq (?i)^https:\/\/api\.meiyan\.com\/operation\/get_config\.json\? 'reduce [[["response","function_pop","meiyan_style","is_pop"],["response","function_pop","meiyan_style"],"is_pop",false],[["response","onoff","vip_half_window_exit_remain_popup","open"],["response","onoff","vip_half_window_exit_remain_popup"],"open",0],[["response","onoff","vip_home_exit_remain_popup"],["response","onoff"],"vip_home_exit_remain_popup",0]][] as $item (.;. as $before | try (if (getpath($item[1]) | has($item[2])) then setpath($item[0];$item[3]) else . end) catch $before)'
 
 [Script]
+# 首页功能栏目和美颜推荐
 精简首页功能栏目并移除美颜推荐 = type=http-response,pattern=(?i)^https:\/\/api\.meiyan\.com\/operation\/home\.json\?,script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/MeituMYXJ/MeituMYXJ_remove_ads.js,requires-body=true
 
 [MITM]

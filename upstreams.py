@@ -3,7 +3,7 @@
 import concurrent.futures
 import json
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import PurePosixPath
 from urllib.parse import urlsplit
 
@@ -15,9 +15,8 @@ TREES = {
     "fmz200": "https://api.github.com/repos/fmz200/wool_scripts/git/trees/main?recursive=1",
     "ddgksf2013": "https://api.github.com/repos/ddgksf2013/Rewrite/git/trees/master?recursive=1",
 }
-DOUYIN_ROOT = "https://raw.githubusercontent.com/k6nfmm7dbr-commits/douyin-lite/main/"
-DOUYIN_URL = DOUYIN_ROOT + "surge/douyin-lite-plus.sgmodule"
-DOUYIN_LITE_URL = DOUYIN_ROOT + "surge/douyin-lite.sgmodule"
+DOUYIN_URL = "https://raw.githubusercontent.com/qiuyue0/loon-plugins/main/Plugins/douyin.lpx"
+DOUYIN_LITE = "DouyinLite_remove_ads.sgmodule"
 UMETRIP_URL = "https://ddgksf2013.top/rewrite/UmetripAds.conf"
 
 
@@ -64,8 +63,8 @@ def discover() -> list[Candidate]:
                 kind = "quantumult"
             candidates.append(Candidate(PurePosixPath(path).stem + ".sgmodule", url, upstream, kind))
     candidates.append(Candidate("UmetripAds.sgmodule", UMETRIP_URL, "ddgksf2013", "quantumult"))
-    candidates.append(Candidate("Douyin_remove_ads.sgmodule", DOUYIN_URL, "Minis", "surge", "抖音去广告"))
-    candidates.append(Candidate("DouyinLite_remove_ads.sgmodule", DOUYIN_LITE_URL, "Minis", "surge", "抖音去广告 Lite"))
+    douyin = Candidate("Douyin_remove_ads.sgmodule", DOUYIN_URL, "qiuyue0", "loon", "抖音去广告")
+    candidates.append(douyin)
     with concurrent.futures.ThreadPoolExecutor(max_workers=8) as executor:
         texts = executor.map(fetch_text, (candidate.url for candidate in candidates))
         for candidate, text in zip(candidates, texts):
@@ -76,4 +75,5 @@ def discover() -> list[Candidate]:
                 if not match:
                     raise ValueError(f"missing plugin title: {candidate.url}")
                 candidate.title = match.group(1).strip()
+    candidates.append(replace(douyin, name=DOUYIN_LITE, title="抖音去广告 Lite"))
     return candidates

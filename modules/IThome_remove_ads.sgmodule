@@ -4,15 +4,14 @@
 #!openUrl=https://apps.apple.com/app/id570610859
 #!author=可莉🅥[https://github.com/luestr/ProxyResource/blob/main/README.md]
 #!homepage=https://hub.kelee.one
-#!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/IThome.png
+#!icon=https://hub.kelee.one/icons/app/IThome.png
 #!date=2026-10-02 13:57:49
 #!requirement=CORE_VERSION>=20
 #!arguments=removePinnedArticles:false,removeAllBanners:false
 #!arguments-desc=removePinnedArticles 移除置顶文章。removeAllBanners 移除全部横幅。
 
-# Source: https://kelee.one/Tool/Loon/Lpx/IThome_remove_ads.lpx
+# Source: https://hub.kelee.one/plugins/IThome_remove_ads.lpx
 # Adapted from Loon LPX to Surge module by SelfSurge.
-# Upstream LPX license: CC BY-NC-SA 4.0 https://creativecommons.org/licenses/by-nc-sa/4.0/
 
 # Surge 参数 removePinnedArticles：默认 false，可选 false | true，移除置顶文章，启用后将移除置顶文章
 # Surge 参数 removeAllBanners：默认 false，可选 false | true，移除全部横幅，启用后将移除全部横幅

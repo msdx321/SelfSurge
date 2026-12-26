@@ -6,7 +6,7 @@ from dataclasses import replace
 from pathlib import PurePosixPath
 
 from curation import review_for
-from upstreams import Candidate, DOUYIN_LITE_URL, DOUYIN_URL
+from upstreams import Candidate, DOUYIN_LITE, DOUYIN_URL
 
 
 # Different product names that cannot be inferred from filenames and titles.
@@ -45,6 +45,8 @@ def _aliases(candidate: Candidate) -> set[str]:
 
 
 def _coverage(candidate: Candidate) -> int:
+    if candidate.name == DOUYIN_LITE:
+        return 0
     section = ""
     score = 0
     for raw in candidate.text.splitlines():
@@ -153,10 +155,10 @@ def select(candidates: list[Candidate]) -> tuple[list[Candidate], dict, list[dic
                 raise ValueError(f"{name}: missing or ambiguous reviewed file {review.file}")
             reference = matches[0]
             reason = review.reason
-        elif reference.url == DOUYIN_URL:
-            reason = "国内版同时处理广告域名与应用内接口。"
-        elif reference.url == DOUYIN_LITE_URL:
+        elif name == DOUYIN_LITE:
             reason = "国内精简版仅按域名拦截，无需 HTTPS 解密。"
+        elif reference.url == DOUYIN_URL:
+            reason = "国内版同时处理广告域名与应用内接口，可选过滤推荐流。"
         elif len(group) > 1:
             reason = "新发现同类规则，尚未进行接口比对。"
         aliases = sorted(set().union(*(_aliases(c) for c in group)))

@@ -4,14 +4,13 @@
 #!openUrl=https://apps.apple.com/app/id1544045905
 #!author=可莉🅥[https://github.com/luestr/ProxyResource/blob/main/README.md]
 #!homepage=https://hub.kelee.one
-#!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/Wacai.png
+#!icon=https://hub.kelee.one/icons/app/Wacai.png
 #!date=2026-10-02 13:57:49
 #!requirement=CORE_VERSION>=20
 #!raw-url=https://raw.githubusercontent.com/msdx321/SelfSurge/main/modules/Wacai_remove_ads.sgmodule
 
-# Source: https://kelee.one/Tool/Loon/Lpx/Wacai_remove_ads.lpx
+# Source: https://hub.kelee.one/plugins/Wacai_remove_ads.lpx
 # Adapted from Loon LPX to Surge module by SelfSurge.
-# Upstream LPX license: CC BY-NC-SA 4.0 https://creativecommons.org/licenses/by-nc-sa/4.0/
 
 [Map Local]
 (?i)^https:\/\/jz\.wacaijizhang\.com\/sensor\/config\/iOS\.conf\? data-type=base64 data="eyJ2IjoidjIiLCJjb25maWdzIjp7ImRpc2FibGVTREsiOnRydWUsImRpc2FibGVEZWJ1Z01vZGUiOnRydWUsInN1cHBvcnRUcmFuc3BvcnRFbmNyeXB0IjpmYWxzZX19" header="Content-Type:application/json" status-code=200

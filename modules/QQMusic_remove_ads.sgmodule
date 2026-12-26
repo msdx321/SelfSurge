@@ -15,7 +15,7 @@
 #############################################
 
 [Rule]
-# 备用和 QUIC 广告服务 · Kelee https://kelee.one/Tool/Loon/Lpx/QQMusic_remove_ads.lpx
+# 备用和 QUIC 广告服务 · Kelee https://hub.kelee.one/plugins/QQMusic_remove_ads.lpx
 DOMAIN, tmeadbak.y.qq.com, REJECT-DROP
 DOMAIN, tmeadquic.y.qq.com, REJECT-DROP
 DOMAIN,adstats.tencentmusic.com,REJECT

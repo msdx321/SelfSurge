@@ -3,9 +3,8 @@
 import re
 from pathlib import PurePosixPath
 
-from fetch import PUBLISHED_SCRIPT_PREFIX
+from fetch import KELEE_JS, PUBLISHED_SCRIPT_PREFIX
 
-KELEE_JS = "https://kelee.one/Resource/JavaScript/"
 # Keep these fixes at the published URLs used by already installed modules.
 LOON_GUARDS = {
     KELEE_JS + "Qbb/my.js": b"if (!$loon || !$request || !$response || !$response.body)",
@@ -126,12 +125,12 @@ function readAppIDs() {
 
 
 def adapt_loon_script(url: str, source: str) -> str:
-    license_name = "CC BY-NC-SA 4.0"
+    license_name = ""
     if url in WARP_SCRIPTS:
         license_name = "MIT, Copyright (c) 2022 Virgil Clyne"
     elif url in HUB_ARGUMENTS:
         license_name = "GPL-3.0"
-    header = f"// SelfSurge adapted {url} for Surge. {license_name}\n"
+    header = f"// SelfSurge adapted {url} for Surge. {license_name}".rstrip() + "\n"
     source = "\n".join(line.rstrip() for line in source.splitlines()) + "\n"
     if url in WARP_SCRIPTS:
         if url.endswith(".response.js"):

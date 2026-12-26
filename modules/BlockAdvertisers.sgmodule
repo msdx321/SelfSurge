@@ -3,16 +3,17 @@
 #!category=去广告, 依赖
 #!author=可莉🅥[https://github.com/luestr/ProxyResource/blob/main/README.md]
 #!homepage=https://hub.kelee.one
-#!icon=https://raw.githubusercontent.com/luestr/IconResource/main/Website_icon/120px/TencentAd.png
+#!icon=https://hub.kelee.one/icons/website/TencentAd.png
 #!date=2026-10-02 13:57:49
 #!requirement=CORE_VERSION>=20
 
-# Source: https://kelee.one/Tool/Loon/Lpx/BlockAdvertisers.lpx
+# Source: https://hub.kelee.one/plugins/BlockAdvertisers.lpx
 # Adapted from Loon LPX to Surge module by SelfSurge.
-# Upstream LPX license: CC BY-NC-SA 4.0 https://creativecommons.org/licenses/by-nc-sa/4.0/
 
 [Rule]
+# 通用广告
 DOMAIN-KEYWORD, adstrategy, REJECT-DROP
+# 字节跳动广告
 AND, ((DOMAIN-KEYWORD, tnc), (OR, ((DOMAIN-SUFFIX, capcutapi.com), (DOMAIN-SUFFIX, zijieapi.com), (DOMAIN-SUFFIX, isnssdk.com), (DOMAIN-SUFFIX, toutiaoapi.com), (DOMAIN-SUFFIX, bytedance.com), (DOMAIN-SUFFIX, snssdk.com), (DOMAIN-SUFFIX, sgsnssdk.com)))), DIRECT
 AND, ((DOMAIN-KEYWORD, -ad-), (DOMAIN-SUFFIX, byteimg.com)), REJECT-DROP
 AND, ((DOMAIN-KEYWORD, ads), (DOMAIN-KEYWORD, -normal.zijieapi.com)), REJECT-DROP
@@ -30,16 +31,24 @@ DOMAIN-KEYWORD, panplayable-toutiao, REJECT-DROP
 DOMAIN-KEYWORD, -ad-sign.byteimg.com, REJECT-DROP
 DOMAIN-KEYWORD, -ad.byteoversea.com, REJECT-DROP
 DOMAIN-KEYWORD, asiad.byteactivity, REJECT-DROP
+# 讯飞AI营销
 DOMAIN-KEYWORD, iflyad.bj.openstorage.cn, REJECT-DROP
 DOMAIN-KEYWORD, bjimp.voiceads.cn, REJECT-DROP
+# 美数科技
 DOMAIN-SUFFIX, 1rtb.net, REJECT-DROP
 DOMAIN-SUFFIX, 1rtb.com, REJECT-DROP
+# 亿帆
 DOMAIN-SUFFIX, yfanads.com, REJECT-DROP
+# 嗨量科技 - 海贝巨量
 DOMAIN-SUFFIX, halomobi.com, REJECT-DROP
+# 维快网络 - ADHUB
 DOMAIN-SUFFIX, hubcloud.com.cn, REJECT-DROP
+# InMobi - 邑盟信息技术（上海）有限公司
 DOMAIN-SUFFIX, inmobi.cn, REJECT-DROP
+# 北京锐讯灵通科技有限公司
 DOMAIN-SUFFIX, uyunad.com, REJECT-DROP
 DOMAIN-SUFFIX, puata.info, REJECT-DROP
+# 快手联盟 - 广告服务商
 DOMAIN, gdfp.gifshow.com, REJECT-DROP
 DOMAIN, open.e.kuaishou.com, REJECT-DROP
 DOMAIN, open.e.kuaishou.cn, REJECT-DROP
@@ -47,8 +56,11 @@ DOMAIN, adtrack.e.kuaishou.com, REJECT-DROP
 DOMAIN-SUFFIX, partner.gifshow.com, REJECT-DROP
 DOMAIN-SUFFIX, adukwai.com, REJECT-DROP
 DOMAIN-SUFFIX, adkwai.com, REJECT-DROP
+# SupersonicAds
 DOMAIN-SUFFIX, supersonicads.com, REJECT-DROP
+# APPSAD
 DOMAIN-SUFFIX, appsad.cn, REJECT-DROP
+# 上海倍孜
 DOMAIN-SUFFIX, beizi.biz, REJECT-DROP
 DOMAIN-SUFFIX, ad-scope.com.cn, REJECT-DROP
 DOMAIN-SUFFIX, adn-plus.com.cn, REJECT-DROP
@@ -59,24 +71,30 @@ DOMAIN-SUFFIX, adscope.cn, REJECT-DROP
 DOMAIN-SUFFIX, adscope.xyz, REJECT-DROP
 DOMAIN-SUFFIX, beizi.info, REJECT-DROP
 DOMAIN-SUFFIX, beizi.online, REJECT-DROP
+# 秒针系统 - 广告服务商
 DOMAIN-SUFFIX, miaozhen.com, REJECT-DROP
+# 艾狄墨搏 - 广告服务商
 DOMAIN-SUFFIX, admobile.top, REJECT-DROP
 DOMAIN-SUFFIX, tianmu.mobi, REJECT-DROP
 DOMAIN-SUFFIX, admobile.mobi, REJECT-DROP
 DOMAIN-SUFFIX, admobile.net.cn, REJECT-DROP
 DOMAIN-SUFFIX, popadshop.com, REJECT-DROP
 DOMAIN-SUFFIX, admobile.vip, REJECT-DROP
+# 上海游昆信息技术有限公司
 DOMAIN-SUFFIX, yksdks.com, REJECT-DROP
 DOMAIN-SUFFIX, dutils.com, REJECT-DROP
+# 袤博 - 广告服务商
 DOMAIN, init.sms.mob.com, DIRECT
 DOMAIN, sdkapi.sms.mob.com, DIRECT
 DOMAIN, code.sms.mob.com, DIRECT
 DOMAIN-SUFFIX, mob.com, REJECT-DROP
+# 极光 - 广告服务商
 DOMAIN, smartop-sdkapi.jiguang.cn, DIRECT
 DOMAIN, sdk.verification.jiguang.cn, DIRECT
 DOMAIN-SUFFIX, jiguang.cn, REJECT-DROP
 DOMAIN-SUFFIX, jpush.cn, REJECT-DROP
 DOMAIN-SUFFIX, jpush.io, REJECT-DROP
+# 百度联盟 - 广告服务商
 DOMAIN, afd.baidu.com, REJECT-DROP
 DOMAIN, als.baidu.com, REJECT-DROP
 DOMAIN, bgg.baidu.com, REJECT-DROP
@@ -95,6 +113,7 @@ DOMAIN, dlswbr.baidu.com, REJECT-DROP
 DOMAIN, miao.baidu.com, REJECT-DROP
 DOMAIN-SUFFIX, union.baidu.cn, REJECT-DROP
 DOMAIN-SUFFIX, union.baidu.com, REJECT-DROP
+# 腾讯
 DOMAIN, tdid.m.qq.com, REJECT-DROP
 DOMAIN, adsmind.gdtimg.com, REJECT-DROP
 DOMAIN, adsmind.ugdtimg.com, REJECT-DROP
@@ -105,9 +124,11 @@ DOMAIN, info6.video.qq.com, REJECT-DROP
 DOMAIN, ios.bugly.qq.com, REJECT-DROP
 DOMAIN, pro.bugly.qq.com, REJECT-DROP
 DOMAIN, ios.video.mpush.qq.com, REJECT-DROP
+# DOMAIN, mazu.m.qq.com, REJECT // 误杀
 DOMAIN, otheve.beacon.qq.com, REJECT-DROP
 DOMAIN, pgdt.gtimg.cn, REJECT-DROP
 DOMAIN, pgdt.ugdtimg.com, REJECT-DROP
+# DOMAIN, qzonestyle.gtimg.cn, REJECT // 误杀
 DOMAIN, qzs.gdtimg.com, REJECT-DROP
 DOMAIN, qzs.qq.com, REJECT-DROP
 DOMAIN, rmonitor.qq.com, REJECT-DROP
@@ -133,6 +154,7 @@ DOMAIN-SUFFIX, imtmp.net, REJECT-DROP
 DOMAIN-SUFFIX, gdtimg.com, REJECT-DROP
 DOMAIN-SUFFIX, ugdtimg.com, REJECT-DROP
 IP-CIDR, 47.110.187.87/32, REJECT-DROP, no-resolve
+# 分秒网络
 DOMAIN-SUFFIX, opadlink.com, REJECT-DROP
 DOMAIN-SUFFIX, staevent.work, REJECT-DROP
 DOMAIN-SUFFIX, openinstall.online, REJECT-DROP
@@ -151,9 +173,11 @@ DOMAIN-SUFFIX, openinstall.top, REJECT-DROP
 DOMAIN-SUFFIX, openinstall.io, REJECT-DROP
 DOMAIN-SUFFIX, statsinstall.xyz, REJECT-DROP
 DOMAIN-SUFFIX, statchannel.top, REJECT-DROP
+# 个推
 DOMAIN-SUFFIX, getui.com, REJECT-DROP
 DOMAIN-SUFFIX, getui.net, REJECT-DROP
 DOMAIN-SUFFIX, igexin.com, REJECT-DROP
+# 友盟
 DOMAIN-SUFFIX, umtrack.com, REJECT-DROP
 DOMAIN-SUFFIX, umeng.com, REJECT-DROP
 DOMAIN-SUFFIX, umsns.com, REJECT-DROP
@@ -180,8 +204,12 @@ DOMAIN-SUFFIX, whalecloud.com, REJECT-DROP
 DOMAIN-SUFFIX, umtrack2.com, REJECT-DROP
 DOMAIN-SUFFIX, umengcloud.com, REJECT-DROP
 DOMAIN-SUFFIX, um1.cn, REJECT-DROP
+# FUNLINK - 北京泛连科技
 DOMAIN-SUFFIX, adfunlink.com, REJECT-DROP
+# 天目 - 广告服务商
+# 上海优比客思科技有限公司 - 广告服务商
 DOMAIN-SUFFIX, ubixioe.com, REJECT-DROP
+# 阿里巴巴
 DOMAIN, ossgw.alicdn.com, REJECT-DROP
 DOMAIN, ems.youku.com, REJECT-DROP
 DOMAIN, hudong.alicdn.com, REJECT-DROP
@@ -194,9 +222,11 @@ DOMAIN, adashx.m.taobao.com, REJECT-DROP
 DOMAIN, applog.uc.cn, REJECT-DROP
 DOMAIN, atoken.m.taobao.com, REJECT-DROP
 AND, ((DOMAIN-KEYWORD, adash), (DOMAIN-SUFFIX, ut.taobao.com)), REJECT-DROP
+# 阿里百川
 DOMAIN, baichuan-sdk.alicdn.com, REJECT-DROP
 DOMAIN, acs4baichuan.m.taobao.com, REJECT-DROP
 DOMAIN, nbsdk-baichuan.alicdn.com, REJECT-DROP
+# 阿里妈妈
 DOMAIN, api.sm.cn, REJECT-DROP
 DOMAIN, c.sm.cn, REJECT-DROP
 DOMAIN, content-understand-strategy.sm.cn, REJECT-DROP
@@ -208,45 +238,70 @@ DOMAIN, logrcv.aiclk.com, REJECT-DROP
 DOMAIN, acjs.aliyun.com, REJECT-DROP
 DOMAIN, retcode.alicdn.com, REJECT-DROP
 DOMAIN, arms-retcode.aliyuncs.com, REJECT-DROP
+# DOMAIN, at.alicdn.com, REJECT // 误杀
+# 凡提科技（阿里系） - OneAD
 DOMAIN-SUFFIX, iytcdn.com, REJECT-DROP
+# 超级汇川
 DOMAIN, huichuan.sm.cn, REJECT-DROP
 DOMAIN, huichuan-mc.sm.cn, REJECT-DROP
+# 网易
 DOMAIN, nex.163.com, REJECT-DROP
 DOMAIN, iad.g.163.com, REJECT-DROP
 DOMAIN, gorgon.youdao.com, REJECT-DROP
+# 小米
 DOMAIN-SUFFIX, ad.xiaomi.com, REJECT-DROP
+# 美团
 DOMAIN, al-log.d.meituan.net, REJECT-DROP
 DOMAIN, babel-statistics-android.d.meituan.net, REJECT-DROP
 DOMAIN, maplocatesdksnapshot.d.meituan.net, REJECT-DROP
 DOMAIN, metrics-picture.d.meituan.net, REJECT-DROP
 DOMAIN, route-stats.d.meituan.net, REJECT-DROP
+# 京东
 DOMAIN, dsp-x.jd.com, REJECT-DROP
 DOMAIN, im-x.jd.com, REJECT-DROP
 DOMAIN, xlog.jd.com, REJECT-DROP
 DOMAIN, janapi.jd.com, REJECT-DROP
+# DOMAIN, dg.k.jd.com, REJECT
+# 聚次方 - TopOn
 DOMAIN-SUFFIX, toponadss.com, REJECT-DROP
 DOMAIN-SUFFIX, toponad.com, REJECT-DROP
+# 塔酷信息
 DOMAIN-SUFFIX, motowoo.com, REJECT-DROP
+# 变现猫
 DOMAIN, guide2.bianxianmao.com, REJECT-DROP
+# 章鱼移动
 DOMAIN, sdk.zhangyuyidong.cn, REJECT-DROP
 DOMAIN, sdklog.zhangyuyidong.cn, REJECT-DROP
 DOMAIN-SUFFIX, adintl.cn, REJECT-DROP
+# 上海泰之菩信息科技有限公司
 DOMAIN-SUFFIX, adtaipo.com, REJECT-DROP
+# 浙江翼信科技有限公司
 DOMAIN-SUFFIX, adx.yixin.im, REJECT-DROP
+# 天津快易科技有限公司
 DOMAIN-SUFFIX, kuaiyiad.com, REJECT-DROP
+# 天脉移动广告平台
 DOMAIN-SUFFIX, adtianmai.com, REJECT-DROP
+# 数萤技术
 DOMAIN-SUFFIX, readgps.com, REJECT-DROP
+# 方麟数字营销
 DOMAIN-SUFFIX, fanglinad.com, REJECT-DROP
+# 益起广告
 DOMAIN-SUFFIX, 17admob.com, REJECT-DROP
+# 北京上量优选科技有限公司
 DOMAIN-SUFFIX, slyxmobi.com, REJECT-DROP
+# 新义互联
 DOMAIN-SUFFIX, mobrtb.com, REJECT-DROP
+# 枫岚互联
 DOMAIN-SUFFIX, maplehaze.cn, REJECT-DROP
+# 北京腾云天下科技有限公司
 DOMAIN-SUFFIX, lnk0.com, REJECT-DROP
+# 布里奇信息科技有限公司
 DOMAIN-SUFFIX, bridgeoos.com, REJECT-DROP
 DOMAIN-SUFFIX, anythinktech.com, REJECT-DROP
 DOMAIN-SUFFIX, birdgesdk.com, REJECT-DROP
 DOMAIN-SUFFIX, anyrtb.com, REJECT-DROP
 DOMAIN-SUFFIX, combocn.com, REJECT-DROP
+# 北京数因科技有限公司
 DOMAIN-SUFFIX, beanxin.com, REJECT-DROP
 DOMAIN-SUFFIX, letway.cn, REJECT-DROP
 DOMAIN-SUFFIX, newitai.com, REJECT-DROP
@@ -255,14 +310,21 @@ DOMAIN-SUFFIX, setway.cn, REJECT-DROP
 DOMAIN-SUFFIX, artcto.com, REJECT-DROP
 DOMAIN-SUFFIX, wayio.cn, REJECT-DROP
 DOMAIN-SUFFIX, iaddata.com, REJECT-DROP
+# 海南丽声影视文化传播有限公司
 DOMAIN, ad-evods.tianya.tv, REJECT-DROP
+# 杭州推啊网络科技有限公司
 DOMAIN-SUFFIX, tuia.cn, REJECT-DROP
+# 上海旺脉信息科技集团有限公司
 DOMAIN-SUFFIX, 66mobi.com, REJECT-DROP
+# 深圳新度博望科技有限公司
 DOMAIN-SUFFIX, xdplt.com, REJECT-DROP
+# 中国银联
 DOMAIN, ads.cup.com.cn, REJECT-DROP
+# Adjust
 DOMAIN-SUFFIX, adjust.com, REJECT-DROP
 DOMAIN-SUFFIX, adjust.io, REJECT-DROP
 DOMAIN-SUFFIX, adjust.net.in, REJECT-DROP
+# Google
 DOMAIN, app-analytics-services.com, REJECT-DROP
 DOMAIN, odm.app-ads-services.com, REJECT-DROP
 DOMAIN, firebaselogging-pa.googleapis.com, REJECT-DROP
@@ -272,75 +334,134 @@ DOMAIN-SUFFIX, doubleclick.net, REJECT-DROP
 DOMAIN-SUFFIX, doubleclick-cn.net, REJECT-DROP
 DOMAIN-SUFFIX, googlesyndication.com, REJECT-DROP
 DOMAIN-SUFFIX, googlesyndication-cn.com, REJECT-DROP
+# 新多广告
 DOMAIN-SUFFIX, xinduoad.com, REJECT-DROP
+# 快易科技
+# 封狐信息
 DOMAIN, statis.miwuad.com, REJECT-DROP
+# Sigmob
 DOMAIN-SUFFIX, sigmob.cn, REJECT-DROP
+# 互裕科技
 DOMAIN-SUFFIX, richmob.cn, REJECT-DROP
+# 旺脉信息
+# 佳量动力
 DOMAIN, ad.shunchangzhixing.com, REJECT-DROP
 DOMAIN, redirect.shunchangzhixing.com, REJECT-DROP
+# 北京享点科技有限公司
 DOMAIN, api.touch-moblie.com, REJECT-DROP
 DOMAIN-SUFFIX, api.touch-moblie.com, REJECT-DROP
+# 北京小川科技有限公司
 DOMAIN, mercury-gateway.ixiaochuan.cn, REJECT-DROP
 DOMAIN, adapi.izuiyou.com, REJECT-DROP
+# 多盟
 DOMAIN-SUFFIX, domob.cn, REJECT-DROP
+# 旺脉科技
 DOMAIN-SUFFIX, adwangmai.com, REJECT-DROP
+# 亿典
 DOMAIN-SUFFIX, bxsnews.com, REJECT-DROP
+# 易量跃动
 DOMAIN-SUFFIX, ranfenghd.com, REJECT-DROP
+# 秒针
+# 贵士移动
 DOMAIN-SUFFIX, qchannel01.cn, REJECT-DROP
+# 米漫Mix-Mind
 DOMAIN-SUFFIX, ad.xelements.cn, REJECT-DROP
+# 萃弈TradeDesk
 DOMAIN-SUFFIX, adsrvr.cn, REJECT-DROP
 DOMAIN-SUFFIX, adsrvr.org, REJECT-DROP
+# 泛为Fancy
 DOMAIN-SUFFIX, fancydsp.com, REJECT-DROP
+# 星讯 - 星讯互动（北京）科技有限公司、轩辰文化传媒有限公司
 DOMAIN-SUFFIX, xcultur.com, REJECT-DROP
+# 倍业科技
 DOMAIN-SUFFIX, bayescom.com, REJECT-DROP
+# 北京创聚科技有限公司
 DOMAIN-SUFFIX, etoolads.cn, REJECT-DROP
+# 北京硬核聚视科技有限公司
 DOMAIN, ad.aggrxinc.com, REJECT-DROP
+# 芒拓网络 - Menta
 DOMAIN-SUFFIX, mentamob.com, REJECT-DROP
 DOMAIN-SUFFIX, advlion.com, REJECT-DROP
+# 上海领页
 DOMAIN-SUFFIX, shanghailingye.cn, REJECT-DROP
+# 神蓍科技 - AdSet
 DOMAIN-SUFFIX, shenshiads.com, REJECT-DROP
 DOMAIN-SUFFIX, adshenshi.com, REJECT-DROP
 DOMAIN-SUFFIX, qidianad.com, REJECT-DROP
 DOMAIN-SUFFIX, kuaichuanad.com, REJECT-DROP
+# 酷盈广告 - 广州数链通信息技术有限公司
 DOMAIN-SUFFIX, statisticslinks.com, REJECT-DROP
+# 作业帮
 DOMAIN, adx.zuoyebang.com, REJECT-DROP
+# 畅行未来
 DOMAIN-SUFFIX, cxwlad.com, REJECT-DROP
+# 华夏乐游 - BeetleMob / X-Mob
 DOMAIN-SUFFIX, ad.gameley.com, REJECT-DROP
+# 邑维广告
 DOMAIN-SUFFIX, yiweiads.com, REJECT-DROP
+# 趣小猫
 DOMAIN-SUFFIX, adx.52qumao.com, REJECT-DROP
+# 杭州极准网络科技有限公司
 DOMAIN-SUFFIX, hzjizhun.cn, REJECT-DROP
 DOMAIN-SUFFIX, hzjizhun.com, REJECT-DROP
+# 武汉元气智广科技有限公司 - 南瓜SDK
 DOMAIN-SUFFIX, sogaha.cn, REJECT-DROP
+# 统一移动基础服务平台 - UMS
 DOMAIN, zxid-m.mobileservice.cn, REJECT-DROP
+# 数字悦动 - AdGain
 DOMAIN, xadsmartget.adgain.cn, REJECT-DROP
+# TradPlus
 DOMAIN-SUFFIX, tradplusad.com, REJECT-DROP
+# Fancy
 DOMAIN-SUFFIX, fancyapi.com, REJECT-DROP
+# MedPro
 DOMAIN-SUFFIX, medproad.com, REJECT-DROP
+# AppLovin
 DOMAIN-SUFFIX, applovin.com, REJECT-DROP
+# Unity3D
 DOMAIN-SUFFIX, iads.unity3d.com, REJECT-DROP
 DOMAIN-SUFFIX, unityads.unity3d.com, REJECT-DROP
 DOMAIN-SUFFIX, unityads.unitychina.cn, REJECT-DROP
+# Tapjoy
 DOMAIN-SUFFIX, tapjoy.com, REJECT-DROP
+# Liftoff & Vungle
 DOMAIN-SUFFIX, vungle.com, REJECT-DROP
+# Moloco Ads
 DOMAIN-SUFFIX, adsmoloco.com, REJECT-DROP
+# Smadex Ads
 DOMAIN-SUFFIX, smadex.com, REJECT-DROP
+# Tapad
 DOMAIN-SUFFIX, tapad.com, REJECT-DROP
+# Appier
 DOMAIN-SUFFIX, adsappier.com, REJECT-DROP
+# InMobi
 DOMAIN-SUFFIX, inmobi.com, REJECT-DROP
 DOMAIN-SUFFIX, inmobicdn.net, REJECT-DROP
+# AppsFlyer
 DOMAIN-SUFFIX, appsflyersdk.com, REJECT-DROP
+# AppLovin
 DOMAIN-SUFFIX, applvn.com, REJECT-DROP
+# Moloco
 DOMAIN-SUFFIX, moloco.com, REJECT-DROP
+# RayJump
 DOMAIN-SUFFIX, rayjump.com, REJECT-DROP
+# RixEngine
 DOMAIN-SUFFIX, rixengine.com, REJECT-DROP
+# Amazon
 DOMAIN-SUFFIX, amazon-adsystem.com, REJECT-DROP
+# Skarb
 DOMAIN-SUFFIX, skarb.club, REJECT-DROP
 DOMAIN-SUFFIX, skarb.work, REJECT-DROP
+# Amplitude
 DOMAIN-SUFFIX, amplitude.com, REJECT-DROP
+# FIVE
 DOMAIN-SUFFIX, fivecdm.com, REJECT-DROP
+# DoubleVerify
 DOMAIN-SUFFIX, doubleverify.com, REJECT-DROP
+# ToBid
 DOMAIN-SUFFIX, tobidad.cn, REJECT-DROP
 DOMAIN-SUFFIX, tobidad.com, REJECT-DROP
+# Meta
 DOMAIN, ep7.facebook.com, REJECT-DROP
 
 [Map Local]

@@ -4,19 +4,18 @@
 #!openUrl=https://apps.apple.com/app/id1564419343
 #!author=可莉🅥[https://github.com/luestr/ProxyResource/blob/main/README.md]
 #!homepage=https://hub.kelee.one
-#!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/DREAME.png
+#!icon=https://hub.kelee.one/icons/app/DREAME.png
 #!date=2026-10-02 13:57:49
 #!requirement=CORE_VERSION>=20
 
-# Source: https://kelee.one/Tool/Loon/Lpx/DREAME_remove_ads.lpx
+# Source: https://hub.kelee.one/plugins/DREAME_remove_ads.lpx
 # Adapted from Loon LPX to Surge module by SelfSurge.
-# Upstream LPX license: CC BY-NC-SA 4.0 https://creativecommons.org/licenses/by-nc-sa/4.0/
 
 [Map Local]
 (?i)^https:\/\/cn\.iot\.dreame\.tech:\d+\/dreame-product\/public\/advertisement\/ data-type=text data="{}" header="Content-Type:application/json" status-code=200
 (?i)^https:\/\/cn-mall\.dreame\.tech\/dreame-mall\/api\/v1\/tag\/list$ data-type=text data="{}" header="Content-Type:application/json" status-code=200
 (?i)^https:\/\/cn-wxmall\.dreame\.tech\/main\/goods\/get-topgoods$ data-type=text data="{}" header="Content-Type:application/json" status-code=200
-(?i)^https:\/\/cn\.iot\.dreame\.tech:\d+\/dreame-product\/public\/common-plugin$ data-type=base64 data="eyJjb2RlIjowLCJzdWNjZXNzIjp0cnVlLCJkYXRhIjp7InZlcnNpb24iOjExNDQsImFwcFZlciI6MjAsInVybCI6Imh0dHBzOi8va2VsZWUub25lL1Jlc291cmNlL1ppcC9EUkVBTUUvZDY5OTZmZWU5NTM4MGFmZmRmNzQwZWU0NGE4NWZiZTlfX19VTklfX0VEQjkyMkUuemlwIiwibWQ1IjoiZTBjYzljYjc3ZDllMGNmMjc1ZTQxZTczZGJhM2Y5ODgiLCJ2YWxpZERhdGUiOiIiLCJjaGFuZ2VMb2ciOiIiLCJzdGF0dXMiOiIifSwibXNnIjoi5pON5L2c5oiQ5YqfIn0=" header="Content-Type:application/json" status-code=200
+(?i)^https:\/\/cn\.iot\.dreame\.tech:\d+\/dreame-product\/public\/common-plugin$ data-type=base64 data="eyJjb2RlIjowLCJzdWNjZXNzIjp0cnVlLCJkYXRhIjp7InZlcnNpb24iOjExNDQsImFwcFZlciI6MjAsInVybCI6Imh0dHBzOi8vcmF3LmdpdGh1YnVzZXJjb250ZW50LmNvbS9tc2R4MzIxL1NlbGZTdXJnZS9tYWluL3Jlc291cmNlcy9aaXAvRFJFQU1FL2Q2OTk2ZmVlOTUzODBhZmZkZjc0MGVlNDRhODVmYmU5X19fVU5JX19FREI5MjJFLnppcCIsIm1kNSI6ImUwY2M5Y2I3N2Q5ZTBjZjI3NWU0MWU3M2RiYTNmOTg4IiwidmFsaWREYXRlIjoiIiwiY2hhbmdlTG9nIjoiIiwic3RhdHVzIjoiIn0sIm1zZyI6IuaTjeS9nOaIkOWKnyJ9" header="Content-Type:application/json" status-code=200
 
 [Body Rewrite]
 http-response-jq (?i)^https:\/\/cn\.iot\.dreame\.tech:13267\/dreame-system\/dreame-app\/setting\/query$ 'reduce [["data","appIconConfig"]][] as $path (.;. as $before | try delpaths([$path]) catch $before)'

@@ -1,13 +1,10 @@
 import re
 from dataclasses import dataclass, replace
 
-from fetch import published_resource_url, resource_urls
+from fetch import kelee_links, published_resource_url, resource_urls
 from .rewrites import _convert_rewrite
 from .scripts import _convert_script, native_body_rule
 from .syntax import _split_parameters
-
-
-CC_LICENSE_URL = "https://creativecommons.org/licenses/by-nc-sa/4.0/"
 
 
 DESCRIPTIONS = {
@@ -190,6 +187,7 @@ def convert_lpx(
     unavailable_resources: set[str] | None = None,
     script_sources: dict[str, bytes | None] | None = None,
 ) -> str:
+    source = kelee_links(source)
     if script_sources is None:
         script_sources = {}
     options = _arguments(source)
@@ -371,7 +369,6 @@ def convert_lpx(
             [
                 f"# Source: {source_url}",
                 "# Adapted from Loon LPX to Surge module by SelfSurge.",
-                f"# Upstream LPX license: CC BY-NC-SA 4.0 {CC_LICENSE_URL}",
             ]
         )
     notes.extend(metadata_notes)
@@ -405,3 +402,44 @@ def convert_lpx(
     for url in resource_urls(converted) - unavailable_resources:
         converted = converted.replace(url, published_resource_url(url))
     return converted
+
+
+def douyin_module(source: str, source_url: str, *, lite: bool) -> str:
+    """Derive both subscriptions from the same qiuyue0 plugin."""
+    _, rules = source.split("[Rule]", 1)
+    rules, actions = rules.split("[Rewrite]", 1)
+    if not any(line.startswith("DOMAIN") for line in rules.splitlines()):
+        raise ValueError("missing Douyin domain rules")
+    if lite:
+        title = "抖音去广告 Lite（国内版）"
+        description = "按域名拦截穿山甲、巨量引擎和部分埋点，无需 HTTPS 解密。与国内版二选一。"
+    else:
+        title = "抖音去广告（国内版）"
+        description = "拦截广告域名与广告接口，需启用 HTTPS 解密。可选过滤推荐流中的直播、拍同款、部分广告和小游戏。"
+    plugin = [
+        f"#!name={title}", f"#!desc={description}", "#!tag=去广告",
+        "#!author=qiuyue0, Minis", "#!homepage=https://github.com/qiuyue0/loon-plugins",
+        "#!openUrl=https://apps.apple.com/cn/app/id1142110895",
+        "", f"# Source: {source_url}",
+        "# Douyin Lite Plus rules by Minis (MIT). See resources/licenses/douyin-lite-LICENSE.",
+        "[Rule]", rules,
+    ]
+    if not lite:
+        # Keep the existing amemv.com ad endpoint covered. Only opt in to
+        # changing feed headers and filtering non-ad cards together.
+        actions, _ = actions.split("[MITM]", 1)
+        actions = actions.replace("https://ghproxy.net/https://raw.githubusercontent.com/",
+                                  "https://raw.githubusercontent.com/")
+        plugin.extend([
+            "[Argument]", "filterFeed = switch, false, true, tag=过滤推荐流中的直播、拍同款、部分广告和小游戏",
+            "[Rewrite]", actions, "[MitM]",
+            "hostname = aweme.snssdk.com, api*-normal-*.amemv.com, zlink.ugsdk.cn",
+        ])
+    module = convert_lpx("\n".join(plugin))
+    if lite:
+        return module
+    if "[Header Rewrite]" not in module or "[Script]" not in module or "[Map Local]" not in module:
+        raise ValueError("unexpected Douyin feed or ad rules")
+    module = module.replace("#!requirement=CORE_VERSION>=20", "#!requirement=CORE_VERSION>=22")
+    condition = """#!REQUIREMENT "'{{{filterFeed}}}' == 'true'" """
+    return re.sub(r"(?m)^(?=http-request |.+ = type=http-response,)", condition, module)

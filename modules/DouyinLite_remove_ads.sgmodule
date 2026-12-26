@@ -1,36 +1,32 @@
 #!name=抖音去广告 Lite（国内版）
 #!desc=按域名拦截穿山甲、巨量引擎和部分埋点，无需 HTTPS 解密。与国内版二选一。
 #!category=去广告
-#!author=Minis
-#!icon=https://raw.githubusercontent.com/k6nfmm7dbr-commits/douyin-lite/main/icon.png
-#!tag=去广告,抖音,内存
-#!homepage=https://github.com/k6nfmm7dbr-commits/douyin-lite
+#!author=qiuyue0, Minis
+#!homepage=https://github.com/qiuyue0/loon-plugins
 #!openUrl=https://apps.apple.com/cn/app/id1142110895
-#!date=2026-10-06
+#!icon=https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/d6/10/1b/d6101b5c-1f52-3623-2514-711a1eec0c87/AppIcon-0-0-1x_U007emarketing-0-0-0-7-0-0-85-220.png/100x100bb.jpg
 
-# Source: https://raw.githubusercontent.com/k6nfmm7dbr-commits/douyin-lite/main/surge/douyin-lite.sgmodule
-# Modified by SelfSurge: adapted the ad hostname pattern to DOMAIN-WILDCARD.
-# License: MIT; see resources/licenses/douyin-lite-LICENSE.
+# Source: https://raw.githubusercontent.com/qiuyue0/loon-plugins/main/Plugins/douyin.lpx
+# Douyin Lite Plus rules by Minis (MIT). See resources/licenses/douyin-lite-LICENSE.
 
 [Rule]
-
-DOMAIN-SUFFIX,pangle.cn,REJECT
-DOMAIN-SUFFIX,pangle.io,REJECT
-DOMAIN-KEYWORD,pangolin,REJECT
-DOMAIN-KEYWORD,pglstatp-toutiao,REJECT
-
-DOMAIN-SUFFIX,oceanengine.com,REJECT
-DOMAIN-SUFFIX,oceanengine.cn,REJECT
-
-DOMAIN-SUFFIX,ad.toutiao.com,REJECT
-DOMAIN-SUFFIX,adshare.toutiao.com,REJECT
-DOMAIN-SUFFIX,shoppingads.cn,REJECT
-DOMAIN-KEYWORD,panplayable-toutiao,REJECT
-DOMAIN-WILDCARD,*ads*-normal.zijieapi.com,REJECT
-
-DOMAIN,extlog.snssdk.com,REJECT
-DOMAIN,mcs.snssdk.com,REJECT
-DOMAIN,sdfp.snssdk.com,REJECT
-DOMAIN-SUFFIX,bds.snssdk.com,REJECT
-DOMAIN-SUFFIX,ctobsnssdk.com,REJECT
-DOMAIN-SUFFIX,volceapplog.com,REJECT
+# 广告 SDK、投放与试玩广告
+DOMAIN-SUFFIX,pangle.cn, REJECT-DROP
+DOMAIN-SUFFIX,pangle.io, REJECT-DROP
+DOMAIN-KEYWORD,pangolin, REJECT-DROP
+DOMAIN-KEYWORD,pglstatp-toutiao, REJECT-DROP
+DOMAIN-SUFFIX,oceanengine.com, REJECT-DROP
+DOMAIN-SUFFIX,oceanengine.cn, REJECT-DROP
+DOMAIN-SUFFIX,ad.toutiao.com, REJECT-DROP
+DOMAIN-SUFFIX,adshare.toutiao.com, REJECT-DROP
+DOMAIN-SUFFIX,shoppingads.cn, REJECT-DROP
+DOMAIN-KEYWORD,panplayable-toutiao, REJECT-DROP
+# Loon build 1008+：等价于上游对广告子域的 DOMAIN-REGEX
+DOMAIN-WILDCARD,*ads*-normal.zijieapi.com, REJECT-DROP
+# 日志上报
+DOMAIN,extlog.snssdk.com, REJECT-DROP
+DOMAIN,mcs.snssdk.com, REJECT-DROP
+DOMAIN,sdfp.snssdk.com, REJECT-DROP
+DOMAIN-SUFFIX,bds.snssdk.com, REJECT-DROP
+DOMAIN-SUFFIX,ctobsnssdk.com, REJECT-DROP
+DOMAIN-SUFFIX,volceapplog.com, REJECT-DROP

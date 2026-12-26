@@ -4,15 +4,14 @@
 #!openUrl=https://apps.apple.com/app/id590338362
 #!author=RuCu6[https://github.com/RuCu6], Keywos[https://github.com/Keywos]
 #!homepage=https://hub.kelee.one
-#!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/NeteaseCloudMusic.png
+#!icon=https://hub.kelee.one/icons/app/NeteaseCloudMusic.png
 #!date=2026-10-02 13:57:49
 #!requirement=CORE_VERSION>=20
 #!arguments=MY:false,DT:false,FX:false,PRGG:false,PRRK:false,PRDRD:false,PRSCVPT:false,PRST:false,PRRR:false,HMPR:false,PRMST:false,PRCN:false
 #!arguments-desc=MY [隐藏底栏]漫游标签。DT [隐藏底部]笔记标签。FX [隐藏底部]发现标签。PRGG [隐藏首页]问候语。PRRK [隐藏首页]排行榜。PRDRD [隐藏首页]每日推荐。PRSCVPT [隐藏首页]推荐歌单。PRST [隐藏首页]最近常听。PRRR [隐藏首页]雷达歌单。HMPR [隐藏首页]音乐合伙人。PRMST [隐藏首页]推荐专属歌单。PRCN [隐藏首页]你的专属歌单。
 
-# Source: https://kelee.one/Tool/Loon/Lpx/NeteaseCloudMusic_remove_ads.lpx
+# Source: https://hub.kelee.one/plugins/NeteaseCloudMusic_remove_ads.lpx
 # Adapted from Loon LPX to Surge module by SelfSurge.
-# Upstream LPX license: CC BY-NC-SA 4.0 https://creativecommons.org/licenses/by-nc-sa/4.0/
 
 # Surge 参数 MY：默认 false，可选 false | true，[隐藏底栏]漫游标签
 # Surge 参数 DT：默认 false，可选 false | true，[隐藏底部]笔记标签
@@ -51,6 +50,7 @@ DOMAIN, ipv6.music.163.com, REJECT-DROP
 推荐、home、主页 = type=http-response,pattern=(?i)^https?:\/\/interface\d?\.music\.163\.com\/eapi\/(?:homepage\/block\/page|link\/page\/rcmd\/(?:block\/resource\/multi\/refresh|resource\/show)),script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/NeteaseCloudMusic/NeteaseCloudMusic_remove_ads.js,requires-body=true,binary-body-mode=true,timeout=20,argument="{\"PRGG\":{{{PRGG}}},\"PRRK\":{{{PRRK}}},\"PRDRD\":{{{PRDRD}}},\"PRSCVPT\":{{{PRSCVPT}}},\"PRST\":{{{PRST}}},\"PRRR\":{{{PRRR}}},\"HMPR\":{{{HMPR}}},\"PRMST\":{{{PRMST}}},\"PRCN\":{{{PRCN}}}}"
 底部选项卡 = type=http-response,pattern=(?i)^https?:\/\/interface\d?\.music\.163\.com\/eapi\/link\/home\/framework\/tab,script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/NeteaseCloudMusic/NeteaseCloudMusic_remove_ads.js,requires-body=true,binary-body-mode=true,timeout=20,argument="{\"MY\":{{{MY}}},\"DT\":{{{DT}}},\"FX\":{{{FX}}}}"
 发现页 = type=http-response,pattern=(?i)^https?:\/\/interface\d?\.music\.163\.com\/eapi\/link\/page\/discovery\/resource\/show,script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/NeteaseCloudMusic/NeteaseCloudMusic_remove_ads.js,requires-body=true,binary-body-mode=true,timeout=20
+# http-response ^https?:\/\/interface\d?\.music\.163\.com\/eapi\/song\/play\/more\/list\/ script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/NeteaseCloudMusic/NeteaseCloudMusic_remove_ads.js, requires-body=true, binary-body-mode=true, timeout=20, tag=播放音效
 我的页面 = type=http-response,pattern=(?i)^https?:\/\/interface\d?\.music\.163\.com\/eapi\/link\/position\/show\/resource,script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/NeteaseCloudMusic/NeteaseCloudMusic_remove_ads.js,requires-body=true,binary-body-mode=true,timeout=20
 显示未关注你的人 = type=http-response,pattern=(?i)^https?:\/\/interface\d?\.music\.163\.com\/eapi\/user\/follow\/users\/mixed\/get,script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/NeteaseCloudMusic/NeteaseCloudMusic_remove_ads.js,requires-body=true,binary-body-mode=true,timeout=20
 

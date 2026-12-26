@@ -1,46 +1,50 @@
 #!name=抖音去广告（国内版）
-#!desc=拦截穿山甲、巨量引擎和部分埋点。抖音广告接口返回空 JSON，需启用 HTTPS 解密。
+#!desc=拦截广告域名与广告接口，需启用 HTTPS 解密。可选过滤推荐流中的直播、拍同款、部分广告和小游戏。
 #!category=去广告
-#!author=Minis
-#!icon=https://raw.githubusercontent.com/k6nfmm7dbr-commits/douyin-lite/main/icon.png
-#!tag=去广告,抖音,内存
-#!homepage=https://github.com/k6nfmm7dbr-commits/douyin-lite
+#!author=qiuyue0, Minis
+#!homepage=https://github.com/qiuyue0/loon-plugins
 #!openUrl=https://apps.apple.com/cn/app/id1142110895
-#!date=2026-10-06
-#!requirement=CORE_VERSION>=20
+#!requirement=CORE_VERSION>=22
+#!arguments=filterFeed:false
+#!arguments-desc=filterFeed 过滤推荐流中的直播、拍同款、部分广告和小游戏。
+#!icon=https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/d6/10/1b/d6101b5c-1f52-3623-2514-711a1eec0c87/AppIcon-0-0-1x_U007emarketing-0-0-0-7-0-0-85-220.png/100x100bb.jpg
 
-# Source: https://raw.githubusercontent.com/k6nfmm7dbr-commits/douyin-lite/main/surge/douyin-lite-plus.sgmodule
-# Modified by SelfSurge: adapted the ad hostname pattern to DOMAIN-WILDCARD.
-# License: MIT; see resources/licenses/douyin-lite-LICENSE.
+# Source: https://raw.githubusercontent.com/qiuyue0/loon-plugins/main/Plugins/douyin.lpx
+# Douyin Lite Plus rules by Minis (MIT). See resources/licenses/douyin-lite-LICENSE.
+# Surge 参数 filterFeed：默认 false，可选 false | true，过滤推荐流中的直播、拍同款、部分广告和小游戏
 
 [Rule]
-
-DOMAIN-SUFFIX,pangle.cn,REJECT
-DOMAIN-SUFFIX,pangle.io,REJECT
-DOMAIN-KEYWORD,pangolin,REJECT
-DOMAIN-KEYWORD,pglstatp-toutiao,REJECT
-
-DOMAIN-SUFFIX,oceanengine.com,REJECT
-DOMAIN-SUFFIX,oceanengine.cn,REJECT
-
-DOMAIN-SUFFIX,ad.toutiao.com,REJECT
-DOMAIN-SUFFIX,adshare.toutiao.com,REJECT
-DOMAIN-SUFFIX,shoppingads.cn,REJECT
-DOMAIN-KEYWORD,panplayable-toutiao,REJECT
-DOMAIN-WILDCARD,*ads*-normal.zijieapi.com,REJECT
-
-DOMAIN,extlog.snssdk.com,REJECT
-DOMAIN,mcs.snssdk.com,REJECT
-DOMAIN,sdfp.snssdk.com,REJECT
-DOMAIN-SUFFIX,bds.snssdk.com,REJECT
-DOMAIN-SUFFIX,ctobsnssdk.com,REJECT
-DOMAIN-SUFFIX,volceapplog.com,REJECT
-
+# 广告 SDK、投放与试玩广告
+DOMAIN-SUFFIX,pangle.cn, REJECT-DROP
+DOMAIN-SUFFIX,pangle.io, REJECT-DROP
+DOMAIN-KEYWORD,pangolin, REJECT-DROP
+DOMAIN-KEYWORD,pglstatp-toutiao, REJECT-DROP
+DOMAIN-SUFFIX,oceanengine.com, REJECT-DROP
+DOMAIN-SUFFIX,oceanengine.cn, REJECT-DROP
+DOMAIN-SUFFIX,ad.toutiao.com, REJECT-DROP
+DOMAIN-SUFFIX,adshare.toutiao.com, REJECT-DROP
+DOMAIN-SUFFIX,shoppingads.cn, REJECT-DROP
+DOMAIN-KEYWORD,panplayable-toutiao, REJECT-DROP
+# Loon build 1008+：等价于上游对广告子域的 DOMAIN-REGEX
+DOMAIN-WILDCARD,*ads*-normal.zijieapi.com, REJECT-DROP
+# 日志上报
+DOMAIN,extlog.snssdk.com, REJECT-DROP
+DOMAIN,mcs.snssdk.com, REJECT-DROP
+DOMAIN,sdfp.snssdk.com, REJECT-DROP
+DOMAIN-SUFFIX,bds.snssdk.com, REJECT-DROP
+DOMAIN-SUFFIX,ctobsnssdk.com, REJECT-DROP
+DOMAIN-SUFFIX,volceapplog.com, REJECT-DROP
 
 [Map Local]
-^https://(aweme\.snssdk\.com|api[0-9]*-normal-[a-z0-9-]+\.amemv\.com)/api/ad/ data-type=text data="{}" status-code=200 header="Content-Type:application/json"
-^https://zlink\.ugsdk\.cn/ad/ data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+^https:\/\/(aweme\.snssdk\.com|api[0-9]*-normal-[a-z0-9-]+\.amemv\.com)\/api\/ad\/ data-type=base64 data="e30=" header="Content-Type:application/json" status-code=200
+^https:\/\/zlink\.ugsdk\.cn\/ad\/ data-type=base64 data="e30=" header="Content-Type:application/json" status-code=200
 
+[Header Rewrite]
+#!REQUIREMENT "'{{{filterFeed}}}' == 'true'" http-request ^https:\/\/aweme\.snssdk\.com\/aweme\/v2\/feed\/ header-del Accept-Encoding
+#!REQUIREMENT "'{{{filterFeed}}}' == 'true'" http-request ^https:\/\/aweme\.snssdk\.com\/aweme\/v2\/feed\/ header-add Accept-Encoding identity
+
+[Script]
+#!REQUIREMENT "'{{{filterFeed}}}' == 'true'" 抖音推荐流过滤 = type=http-response,pattern=^https:\/\/aweme\.snssdk\.com\/aweme\/v2\/feed\/,script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/upstream/8595230444154ee6.js,requires-body=true,binary-body-mode=true,timeout=20
 
 [MITM]
 hostname = %APPEND% aweme.snssdk.com, api*-normal-*.amemv.com, zlink.ugsdk.cn

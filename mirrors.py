@@ -10,8 +10,10 @@ from urllib.parse import quote, urlsplit
 from converters.adapters import ADAPTERS, LOON_GUARDS, RESULT_FIXES, adapt_loon_script, adapted_url
 from converters.quantumult import adapt_script
 from converters.scripts import REPLACE_BODY, native_body_rule
-from fetch import PUBLISHED_PREFIX, fetch_bytes, resource_urls
-from upstreams import Candidate, DOUYIN_ROOT
+from fetch import (
+    KELEE_INTERNAL, KELEE_JS, PUBLISHED_PREFIX, fetch_bytes, kelee_links, resource_path, resource_urls,
+)
+from upstreams import Candidate
 
 
 YOUTUBE_MODULE_NAME = "YouTube_remove_ads.sgmodule"
@@ -39,22 +41,13 @@ YOUTUBE_RESOURCE_PATHS = {
 }
 
 
-def resource_path(url: str) -> Path:
-    parsed = urlsplit(url)
-    prefix = "/Resource/"
-    if parsed.scheme != "https" or parsed.netloc != "kelee.one":
-        raise ValueError(f"resource is not hosted by kelee.one: {url}")
-    relative = PurePosixPath(parsed.path.removeprefix(prefix))
-    if not parsed.path.startswith(prefix) or ".." in relative.parts:
-        raise ValueError(f"invalid resource path: {url}")
-    if relative.parts[0] == "JavaScript":
-        return Path("scripts", *relative.parts[1:])
-    return Path("resources", *relative.parts)
-
-
 def _download_resource(url: str) -> tuple[str, bytes | None]:
     try:
-        return url, fetch_bytes(url)
+        content = fetch_bytes(url)
+        # The hub serves its HTML homepage with status 200 for missing files.
+        if url.startswith("https://hub.kelee.one/") and content[:100].lstrip().lower().startswith((b"<!doctype html", b"<html")):
+            return url, None
+        return url, content
     except HTTPError as error:
         if error.code == 404:
             return url, None
@@ -67,7 +60,7 @@ def preload(candidates: list[Candidate]) -> dict[str, bytes | None]:
     for candidate in candidates:
         if candidate.format != "loon" or candidate.name == YOUTUBE_MODULE_NAME:
             continue
-        for line in candidate.text.splitlines():
+        for line in kelee_links(candidate.text).splitlines():
             if REPLACE_BODY in line and native_body_rule(line.strip(), {}):
                 continue
             urls.update(resource_urls(line))
@@ -86,7 +79,6 @@ def mirror(
     paths.update(YOUTUBE_RESOURCE_PATHS)
     license_url = "https://raw.githubusercontent.com/fmz200/wool_scripts/main/LICENSE"
     paths[license_url] = Path("resources/licenses/fmz200-wool_scripts-LICENSE")
-    paths[DOUYIN_ROOT + "LICENSE"] = Path("resources/licenses/douyin-lite-LICENSE")
     paths[WARP_LICENSE] = Path("resources/licenses/Auraflare-1.1.1.1-LICENSE")
     dependency_pattern = r'(?:script-path\s*=\s*|data=")(https://[^",\s]+)'
     originals = {adapted_url(url): url for url in ADAPTERS}
@@ -114,7 +106,11 @@ def mirror(
             continue
         files[relative] = content
         mirrored_sources[relative.as_posix()] = {"url": url, "sha256": hashlib.sha256(content).hexdigest()}
-        if url in LOON_GUARDS:
+        if url.startswith(KELEE_JS) and KELEE_INTERNAL.encode() in content:
+            adapted = kelee_links(content.decode("utf-8-sig")).encode()
+            path = relative.as_posix()
+            transformation = "kelee-resource-links"
+        elif url in LOON_GUARDS:
             guard = LOON_GUARDS[url]
             if content.count(guard) != 1 or content.count(b"$loon") != 1:
                 raise ValueError(f"review Loon environment check: {url}")

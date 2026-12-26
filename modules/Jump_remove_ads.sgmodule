@@ -4,15 +4,15 @@
 #!openUrl=https://apps.apple.com/app/id1529434108
 #!author=MoonYuki[https://github.com/MoonYuki]
 #!homepage=https://hub.kelee.one
-#!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/Jump.png
+#!icon=https://hub.kelee.one/icons/app/Jump.png
 #!date=2026-10-02 13:57:49
 #!requirement=CORE_VERSION>=20
 
-# Source: https://kelee.one/Tool/Loon/Lpx/Jump_remove_ads.lpx
+# Source: https://hub.kelee.one/plugins/Jump_remove_ads.lpx
 # Adapted from Loon LPX to Surge module by SelfSurge.
-# Upstream LPX license: CC BY-NC-SA 4.0 https://creativecommons.org/licenses/by-nc-sa/4.0/
 
 [Rule]
+# 开屏广告
 DOMAIN, zlsdk.1rtb.net, REJECT-DROP
 DOMAIN, jp.ad.gameley.com, REJECT-DROP
 DOMAIN, toblog.ctobsnssdk.com, REJECT-DROP

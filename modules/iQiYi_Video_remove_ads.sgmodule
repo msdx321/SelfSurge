@@ -4,21 +4,23 @@
 #!openUrl=https://apps.apple.com/app/id1190755526
 #!author=可莉🅥[https://github.com/luestr/ProxyResource/blob/main/README.md]
 #!homepage=https://hub.kelee.one
-#!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/iQiYi_Video.png
+#!icon=https://hub.kelee.one/icons/app/iQiYi_Video.png
 #!date=2026-10-02 13:57:49
 #!requirement=CORE_VERSION>=20
 
-# Source: https://kelee.one/Tool/Loon/Lpx/iQiYi_Video_remove_ads.lpx
+# Source: https://hub.kelee.one/plugins/iQiYi_Video_remove_ads.lpx
 # Adapted from Loon LPX to Surge module by SelfSurge.
-# Upstream LPX license: CC BY-NC-SA 4.0 https://creativecommons.org/licenses/by-nc-sa/4.0/
 
 [Rule]
 # 移动端广告 · fmz200 https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partA/iQIYI.sgmodule
 DOMAIN, ad.m.iqiyi.com, REJECT-DROP
+# 拦截HTTPDNS
 IP-CIDR, 103.44.59.54/32, REJECT-DROP, no-resolve
 IP-CIDR, 111.63.147.158/32, REJECT-DROP, no-resolve
 IP-CIDR, 116.211.198.237/32, REJECT-DROP, no-resolve
+# 放行地址
 DOMAIN-SUFFIX, cupid.iqiyi.com, DIRECT
+# 拦截地址
 DOMAIN, api.iqiyi.com, REJECT-DROP
 DOMAIN, access.if.iqiyi.com, REJECT-DROP
 

@@ -4,13 +4,12 @@
 #!openUrl=https://apps.apple.com/app/id1590997618
 #!author=可莉🅥[https://github.com/luestr/ProxyResource/blob/main/README.md]
 #!homepage=https://hub.kelee.one
-#!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/MeiRiSaiChe.png
+#!icon=https://hub.kelee.one/icons/app/MeiRiSaiChe.png
 #!date=2026-10-02 13:57:49
 #!requirement=CORE_VERSION>=20
 
-# Source: https://kelee.one/Tool/Loon/Lpx/MeiRiSaiChe_remove_ads.lpx
+# Source: https://hub.kelee.one/plugins/MeiRiSaiChe_remove_ads.lpx
 # Adapted from Loon LPX to Surge module by SelfSurge.
-# Upstream LPX license: CC BY-NC-SA 4.0 https://creativecommons.org/licenses/by-nc-sa/4.0/
 
 [Body Rewrite]
 http-response-jq (?i)^https:\/\/api\.romielf\.com\/index\/indexv\d\? 'reduce [[["data","advertisement"],["data"],"advertisement",[]],[["data","listadvertising"],["data"],"listadvertising",[]]][] as $item (.;. as $before | try (if (getpath($item[1]) | has($item[2])) then setpath($item[0];$item[3]) else . end) catch $before)'
