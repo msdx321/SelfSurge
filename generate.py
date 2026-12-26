@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import os
 import textwrap
 from pathlib import Path
 
@@ -12,7 +13,7 @@ from converters.scripts import native_responses, select_script_engines
 from converters.surge import surge_module
 from converters.syntax import _split_parameters
 from integration import integrate, trim_mitm
-from fetch import PUBLISHED_MODULE_PREFIX, PUBLISHED_PREFIX, fetch_bytes, fetch_text
+from fetch import PUBLISHED_MODULE_PREFIX, PUBLISHED_PREFIX, fetch_bytes, fetch_text, stale_urls
 from mirrors import (
     YOUTUBE_LICENSE_URL, YOUTUBE_MODULE_NAME, YOUTUBE_MODULE_URL, YOUTUBE_REFERENCE_URL,
     YOUTUBE_RESOURCE_PATHS, YOUTUBE_RESPONSE_URL, mirror, preload,
@@ -300,6 +301,9 @@ def main() -> None:
     )
     print(f"generated {len(manifest['modules'])} modules and "
           f"{len(manifest['resources'])} resources; {len(manifest['unavailable_resources'])} unavailable")
+    if stale_urls and (output := os.environ.get("GITHUB_OUTPUT")):
+        with open(output, "a", encoding="utf-8") as file:
+            file.write(f"stale={' '.join(sorted(stale_urls))}\n")
 
 
 if __name__ == "__main__":

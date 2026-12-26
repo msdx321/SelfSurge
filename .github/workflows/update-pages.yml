@@ -43,6 +43,8 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+    outputs:
+      stale: ${{ steps.generate.outputs.stale }}
     steps:
       - name: Check out repository
         uses: actions/checkout@v6
@@ -55,10 +57,27 @@ jobs:
           python-version: "3.12"
           enable-cache: false
 
+      - name: Restore previous upstream responses
+        uses: actions/cache/restore@v6
+        with:
+          path: ${{ runner.temp }}/upstream
+          key: upstream-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: upstream-
+
+      # Caches restore to the path they were saved from. Move the old responses
+      # aside so that every URL is still fetched again.
+      - name: Set previous responses aside
+        run: |
+          if [ -d "$RUNNER_TEMP/upstream" ]; then
+            mv "$RUNNER_TEMP/upstream" "$RUNNER_TEMP/upstream-previous"
+          fi
+
       - name: Update generated files
+        id: generate
         env:
           GITHUB_TOKEN: ${{ github.token }}
           SELFSURGE_FETCH_CACHE: ${{ runner.temp }}/upstream
+          SELFSURGE_FETCH_FALLBACK: ${{ runner.temp }}/upstream-previous
         run: uv run --no-project python generate.py
 
       - name: Check live upstream compatibility
@@ -67,6 +86,12 @@ jobs:
           SELFSURGE_FETCH_CACHE: ${{ runner.temp }}/upstream
           SELFSURGE_LIVE_TESTS: "1"
         run: uv run --no-project python -m unittest discover -s tests -v
+
+      - name: Save upstream responses
+        uses: actions/cache/save@v6
+        with:
+          path: ${{ runner.temp }}/upstream
+          key: upstream-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Commit updates
         run: |
@@ -116,3 +141,19 @@ jobs:
         id: retry
         if: steps.deployment.outcome == 'failure'
         uses: actions/deploy-pages@v5
+
+  # The other modules are already published. Fail so that GitHub sends a notification.
+  report-stale:
+    needs: [update-and-upload, deploy]
+    if: ${{ !cancelled() && needs.update-and-upload.outputs.stale != '' }}
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: Report upstream URLs that used previous responses
+        env:
+          STALE: ${{ needs.update-and-upload.outputs.stale }}
+        run: |
+          for url in $STALE; do
+            echo "::error title=Stale upstream::$url"
+          done
+          exit 1

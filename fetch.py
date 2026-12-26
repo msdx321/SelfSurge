@@ -1,6 +1,7 @@
 import hashlib
 import os
 import re
+import shutil
 import time
 from pathlib import Path
 from urllib.error import HTTPError
@@ -34,6 +35,12 @@ def plugin_url(value: str) -> str:
     return value
 
 
+MAX_STALE_AGE = 14 * 24 * 60 * 60
+MAX_STALE_URLS = 10
+# URLs that failed and were read from the previous run's responses.
+stale_urls: list[str] = []
+
+
 def _download(url: str, user_agent: str) -> bytes:
     request = Request(url, headers={"User-Agent": user_agent})
     token = os.environ.get("GITHUB_TOKEN")
@@ -60,6 +67,22 @@ def _download(url: str, user_agent: str) -> bytes:
     raise error or OSError(f"failed to fetch {url}")
 
 
+def _use_previous(url: str, cached: Path, error: OSError) -> bool:
+    previous = os.environ.get("SELFSURGE_FETCH_FALLBACK")
+    if not previous:
+        return False
+    source = Path(previous, cached.name)
+    if not source.is_file() or time.time() - source.stat().st_mtime > MAX_STALE_AGE:
+        return False
+    stale_urls.append(url)
+    if len(stale_urls) > MAX_STALE_URLS:
+        raise RuntimeError(f"more than {MAX_STALE_URLS} upstream URLs failed") from error
+    # Keep the original fetch time so the age limit spans consecutive failures.
+    shutil.copy2(source, cached)
+    print(f"::warning title=Stale upstream::{url} failed ({error}), using the previous response", flush=True)
+    return True
+
+
 def fetch_bytes(url: str, user_agent: str = LOON_USER_AGENT) -> bytes:
     # CI sets this so the live checks read the same responses as the generator.
     cache = os.environ.get("SELFSURGE_FETCH_CACHE")
@@ -74,8 +97,10 @@ def fetch_bytes(url: str, user_agent: str = LOON_USER_AGENT) -> bytes:
     cached.parent.mkdir(parents=True, exist_ok=True)
     try:
         content = _download(url, user_agent)
-    except HTTPError as error:
-        if error.code == 404:
+    except OSError as error:
+        if _use_previous(url, cached, error):
+            return cached.read_bytes()
+        if isinstance(error, HTTPError) and error.code == 404:
             missing.touch()
         raise
     cached.write_bytes(content)
