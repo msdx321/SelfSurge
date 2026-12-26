@@ -31,9 +31,15 @@ jobs:
       - name: Validate checked-in files offline
         run: uv run --no-project python -m unittest discover -s tests -v
 
+      - name: Upload Pages artifact
+        if: github.event_name == 'push'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: web
+
   update-and-upload:
     needs: validate
-    if: github.event_name != 'pull_request'
+    if: github.event_name != 'pull_request' && github.event_name != 'push'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -41,24 +47,21 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v6
         with:
-          ref: ${{ github.event_name == 'push' && github.sha || 'main' }}
+          ref: main
 
       - name: Set up uv
-        if: github.event_name != 'push'
         uses: astral-sh/setup-uv@v10.0.1
         with:
           python-version: "3.12"
           enable-cache: false
 
       - name: Update generated files
-        if: github.event_name != 'push'
         env:
           GITHUB_TOKEN: ${{ github.token }}
           SELFSURGE_FETCH_CACHE: ${{ runner.temp }}/upstream
         run: uv run --no-project python generate.py
 
       - name: Check live upstream compatibility
-        if: github.event_name != 'push'
         env:
           GITHUB_TOKEN: ${{ github.token }}
           SELFSURGE_FETCH_CACHE: ${{ runner.temp }}/upstream
@@ -66,7 +69,6 @@ jobs:
         run: uv run --no-project python -m unittest discover -s tests -v
 
       - name: Commit updates
-        if: github.event_name != 'push'
         run: |
           git add modules scripts resources sources.json web/catalog.json
           if git diff --cached --quiet; then
@@ -84,7 +86,12 @@ jobs:
           path: web
 
   deploy:
-    needs: update-and-upload
+    needs: [validate, update-and-upload]
+    # A push skips the update job and deploys the artifact from validate.
+    if: >-
+      !cancelled() && github.event_name != 'pull_request' &&
+      needs.validate.result == 'success' &&
+      (github.event_name == 'push' || needs.update-and-upload.result == 'success')
     runs-on: ubuntu-latest
     permissions:
       pages: write
