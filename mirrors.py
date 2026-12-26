@@ -43,11 +43,7 @@ YOUTUBE_RESOURCE_PATHS = {
 
 def _download_resource(url: str) -> tuple[str, bytes | None]:
     try:
-        content = fetch_bytes(url)
-        # The hub serves its HTML homepage with status 200 for missing files.
-        if url.startswith("https://hub.kelee.one/") and content[:100].lstrip().lower().startswith((b"<!doctype html", b"<html")):
-            return url, None
-        return url, content
+        return url, fetch_bytes(url)
     except HTTPError as error:
         if error.code == 404:
             return url, None

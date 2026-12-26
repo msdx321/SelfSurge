@@ -34,12 +34,7 @@ def plugin_url(value: str) -> str:
     return value
 
 
-def fetch_bytes(url: str, user_agent: str = LOON_USER_AGENT) -> bytes:
-    # CI sets this so the live checks read the same responses as the generator.
-    cache = os.environ.get("SELFSURGE_FETCH_CACHE")
-    cached = cache and Path(cache, hashlib.sha256(f"{user_agent}\n{url}".encode()).hexdigest())
-    if cached and cached.is_file():
-        return cached.read_bytes()
+def _download(url: str, user_agent: str) -> bytes:
     request = Request(url, headers={"User-Agent": user_agent})
     token = os.environ.get("GITHUB_TOKEN")
     parsed = urlsplit(url)
@@ -51,10 +46,10 @@ def fetch_bytes(url: str, user_agent: str = LOON_USER_AGENT) -> bytes:
         try:
             with urlopen(request, timeout=30) as response:
                 content = response.read()
-            if cached:
-                cached.parent.mkdir(parents=True, exist_ok=True)
-                cached.write_bytes(content)
-            return content
+                # The hub serves its HTML homepage with status 200 for missing files.
+                if parsed.netloc == "hub.kelee.one" and content[:100].lstrip().lower().startswith((b"<!doctype html", b"<html")):
+                    raise HTTPError(url, 404, "Not Found (hub homepage)", response.headers, None)
+                return content
         except HTTPError as caught:
             caught.add_note(f"Failed to fetch {url}")
             if caught.code < 500 and caught.code != 429:
@@ -63,6 +58,28 @@ def fetch_bytes(url: str, user_agent: str = LOON_USER_AGENT) -> bytes:
         except OSError as caught:
             error = caught
     raise error or OSError(f"failed to fetch {url}")
+
+
+def fetch_bytes(url: str, user_agent: str = LOON_USER_AGENT) -> bytes:
+    # CI sets this so the live checks read the same responses as the generator.
+    cache = os.environ.get("SELFSURGE_FETCH_CACHE")
+    if not cache:
+        return _download(url, user_agent)
+    cached = Path(cache, hashlib.sha256(f"{user_agent}\n{url}".encode()).hexdigest())
+    missing = cached.with_suffix(".404")
+    if cached.is_file():
+        return cached.read_bytes()
+    if missing.is_file():
+        raise HTTPError(url, 404, "Not Found (cached)", None, None)
+    cached.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        content = _download(url, user_agent)
+    except HTTPError as error:
+        if error.code == 404:
+            missing.touch()
+        raise
+    cached.write_bytes(content)
+    return content
 
 
 def fetch_text(url: str) -> str:
