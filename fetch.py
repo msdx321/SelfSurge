@@ -1,3 +1,4 @@
+import hashlib
 import os
 import re
 from pathlib import Path
@@ -33,6 +34,11 @@ def plugin_url(value: str) -> str:
 
 
 def fetch_bytes(url: str, user_agent: str = LOON_USER_AGENT) -> bytes:
+    # CI sets this so the live checks read the same responses as the generator.
+    cache = os.environ.get("SELFSURGE_FETCH_CACHE")
+    cached = cache and Path(cache, hashlib.sha256(f"{user_agent}\n{url}".encode()).hexdigest())
+    if cached and cached.is_file():
+        return cached.read_bytes()
     request = Request(url, headers={"User-Agent": user_agent})
     token = os.environ.get("GITHUB_TOKEN")
     parsed = urlsplit(url)
@@ -42,7 +48,11 @@ def fetch_bytes(url: str, user_agent: str = LOON_USER_AGENT) -> bytes:
     for _ in range(3):
         try:
             with urlopen(request, timeout=30) as response:
-                return response.read()
+                content = response.read()
+            if cached:
+                cached.parent.mkdir(parents=True, exist_ok=True)
+                cached.write_bytes(content)
+            return content
         except HTTPError as caught:
             caught.add_note(f"Failed to fetch {url}")
             if caught.code < 500:
