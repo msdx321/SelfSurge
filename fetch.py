@@ -1,6 +1,7 @@
 import hashlib
 import os
 import re
+import time
 from pathlib import Path
 from urllib.error import HTTPError
 from urllib.parse import parse_qs, quote, urlsplit
@@ -45,7 +46,8 @@ def fetch_bytes(url: str, user_agent: str = LOON_USER_AGENT) -> bytes:
     if token and parsed.scheme == "https" and parsed.netloc == "api.github.com":
         request.add_unredirected_header("Authorization", f"Bearer {token}")
     error = None
-    for _ in range(3):
+    for delay in (0, 2, 8):
+        time.sleep(delay)
         try:
             with urlopen(request, timeout=30) as response:
                 content = response.read()
@@ -55,7 +57,7 @@ def fetch_bytes(url: str, user_agent: str = LOON_USER_AGENT) -> bytes:
             return content
         except HTTPError as caught:
             caught.add_note(f"Failed to fetch {url}")
-            if caught.code < 500:
+            if caught.code < 500 and caught.code != 429:
                 raise
             error = caught
         except OSError as caught:
