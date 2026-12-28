@@ -39,10 +39,10 @@ with qiuyue0's douyin-filter.js. The original Minis rules carry the MIT
 license in resources/licenses/douyin-lite-LICENSE.
 
 YouTube_remove_ads.sgmodule adapts Maasea's Apache-2.0-licensed Surge module.
-SelfSurge runs the mirrored response script on selected YouTube API endpoints
-and leaves playback initialization and video CDN traffic untouched. The request
-script remains available for older subscriptions. The upstream license is
-mirrored at resources/licenses/Maasea-sgmodule-LICENSE.
+SelfSurge runs the mirrored response script on selected YouTube API endpoints.
+Local rules return empty responses for selected initplayback requests and
+player/ad_break by default. Only older subscriptions use the upstream request
+script. The license is mirrored at resources/licenses/Maasea-sgmodule-LICENSE.
 
 ddgksf2013 app modules are adapted from
 https://github.com/ddgksf2013/Rewrite/tree/master/AdBlock.

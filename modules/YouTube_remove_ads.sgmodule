@@ -1,17 +1,23 @@
 #!name=Youtube (Music) Enhance
 #!desc=适用于 Youtube & Youtube Music
+#!arguments=屏蔽上传按钮:true,屏蔽选段按钮:true,屏蔽Shorts按钮:false,字幕翻译语言:off,启用调试模式:false,extraPlaybackFilter:true
+#!arguments-desc=- 屏蔽参数：[true, false] \n- 翻译参数：[语言代码, off] \n\n1. 语言代码遵循 Google Translate Languages Codes, 当填入 off 时关闭翻译\n2. 开启调试模式用于输出更多日志\n3. extraPlaybackFilter 在本地过滤播放初始化和中插广告请求。若起播、连播或画中画异常，请设为 false。
 #!category=去广告
-#!arguments=屏蔽上传按钮:true,屏蔽选段按钮:true,屏蔽Shorts按钮:false,字幕翻译语言:off,启用调试模式:false
-#!arguments-desc=- 屏蔽参数：[true, false] \n- 翻译参数：[语言代码, off] \n\n1. 语言代码遵循 Google Translate Languages Codes, 当填入 off 时关闭翻译\n2. 开启调试模式用于输出更多日志
+#!requirement=CORE_VERSION>=22
 #!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/YouTube.png
 
 # Source: https://raw.githubusercontent.com/Maasea/sgmodule/master/YouTube.Enhance.sgmodule
 # Selected via ddgksf2013: https://raw.githubusercontent.com/ddgksf2013/Rewrite/master/AdBlock/YoutubeAds.conf
-# Modified by SelfSurge: mirror only the response script for selected YouTube API endpoints.
+# Modified by SelfSurge: use local playback rules and mirror the API response script.
 # License: Apache-2.0 https://raw.githubusercontent.com/msdx321/SelfSurge/main/resources/licenses/Maasea-sgmodule-LICENSE
+
+[Map Local]
+#!REQUIREMENT "'{{{extraPlaybackFilter}}}' == 'true'" ^https?://rr?\d+---sn-[\w-]+\.googlevideo\.com/initplayback\?(?:[^&#]*&)*(?:ack|oad)= data-type=text data="" status-code=200
+#!REQUIREMENT "'{{{extraPlaybackFilter}}}' == 'true'" ^https://youtubei\.googleapis\.com/youtubei/v1/player/ad_break(?:\?|$) data-type=text data="" header="Content-Type:application/x-protobuf" status-code=200
 
 [Script]
 youtube.response = type=http-response,pattern=^https:\/\/youtubei\.googleapis\.com\/youtubei\/v1\/(browse|next|player|search|reel\/reel_watch_sequence|guide|account\/get_setting|get_watch)(\?.*)?$,requires-body=1,max-size=-1,binary-body-mode=1,script-path=https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/YouTube/YouTube_remove_ads/YouTube_remove_ads_response.js,argument="{"captionLang":"{{{字幕翻译语言}}}","blockUpload":{{{屏蔽上传按钮}}},"blockImmersive":{{{屏蔽选段按钮}}},"blockShorts":{{{屏蔽Shorts按钮}}},"debug":{{{启用调试模式}}}}"
 
 [MITM]
-hostname = %APPEND% youtubei.googleapis.com
+#!REQUIREMENT "'{{{extraPlaybackFilter}}}' == 'true'" hostname = %APPEND% youtubei.googleapis.com, r*---sn-*.googlevideo.com
+#!REQUIREMENT "'{{{extraPlaybackFilter}}}' != 'true'" hostname = %APPEND% youtubei.googleapis.com

@@ -12559,7 +12559,7 @@
       "coverage": "body-or-script",
       "format": "surge",
       "icon_source": "https://github.com/luestr/IconResource/blob/main/App_icon/120px/YouTube.png",
-      "reason": "仅使用 Maasea 的响应脚本处理信息流和播放器等接口。播放初始化由客户端处理，部分视频广告可能保留。",
+      "reason": "使用 Maasea 的响应脚本过滤信息流和播放器。由 Surge 在本地处理部分播放初始化请求和中插广告请求，不向第三方转发播放请求。",
       "source_sha256": "9c7464733c54417da36aff09482d1287cee5ecd531ad856842912704b5b3f64d",
       "upstream": "Maasea / ddgksf2013"
     },

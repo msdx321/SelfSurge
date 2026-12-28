@@ -131,17 +131,18 @@ def youtube_module(source: str) -> str:
         (index for index, line in enumerate(lines) if not line.startswith("#!")),
         len(lines),
     )
-    header = lines[:header_end]
-    fields = metadata("\n".join(header))
-    if not fields.get("name") or not fields.get("desc"):
-        raise ValueError("YouTube module is missing name or description")
-    if "category" not in fields:
-        desc_index = next(
-            index for index, line in enumerate(header) if line.startswith("#!desc=")
-        )
-        header.insert(desc_index + 1, "#!category=去广告")
+    fields = metadata("\n".join(lines[:header_end]))
+    for key in ("name", "desc", "arguments", "arguments-desc"):
+        if not fields.get(key):
+            raise ValueError(f"YouTube module is missing {key}")
+    fields.setdefault("category", "去广告")
+    fields["requirement"] = "CORE_VERSION>=22"
+    fields["arguments"] += ",extraPlaybackFilter:true"
+    fields["arguments-desc"] += (
+        r"\n3. extraPlaybackFilter 在本地过滤播放初始化和中插广告请求。若起播、连播或画中画异常，请设为 false。"
+    )
+    header = [f"#!{key}={value}" for key, value in fields.items()]
 
-    # Keep playback initialization and video CDN traffic in the app.
     response, = (line for line in lines if line.startswith("youtube.response = "))
     options = dict(field.split("=", 1) for field in _split_parameters(response.partition("=")[2]))
     if options.get("type") != "http-response" or options.get("script-path") != YOUTUBE_RESPONSE_URL:
@@ -152,18 +153,28 @@ def youtube_module(source: str) -> str:
         r"(browse|next|player|search|reel\/reel_watch_sequence|guide|account\/get_setting|get_watch)(\?.*)?$"
     )
     license_path = YOUTUBE_RESOURCE_PATHS[YOUTUBE_LICENSE_URL]
+    enabled = """#!REQUIREMENT "'{{{extraPlaybackFilter}}}' == 'true'" """
+    disabled = """#!REQUIREMENT "'{{{extraPlaybackFilter}}}' != 'true'" """
+    # Ask the app to retry via /player without forwarding initplayback to a worker.
+    init = r"^https?://rr?\d+---sn-[\w-]+\.googlevideo\.com/initplayback\?(?:[^&#]*&)*(?:ack|oad)="
+    ad_break = r"^https://youtubei\.googleapis\.com/youtubei/v1/player/ad_break(?:\?|$)"
     body = [
         "",
         f"# Source: {YOUTUBE_MODULE_URL}",
         f"# Selected via ddgksf2013: {YOUTUBE_REFERENCE_URL}",
-        "# Modified by SelfSurge: mirror only the response script for selected YouTube API endpoints.",
+        "# Modified by SelfSurge: use local playback rules and mirror the API response script.",
         f"# License: Apache-2.0 {PUBLISHED_PREFIX}{license_path.as_posix()}",
+        "",
+        "[Map Local]",
+        f'{enabled}{init} data-type=text data="" status-code=200',
+        f'{enabled}{ad_break} data-type=text data="" header="Content-Type:application/x-protobuf" status-code=200',
         "",
         "[Script]",
         "youtube.response = " + ",".join(f"{key}={value}" for key, value in options.items()),
         "",
         "[MITM]",
-        "hostname = %APPEND% youtubei.googleapis.com",
+        enabled + "hostname = %APPEND% youtubei.googleapis.com, r*---sn-*.googlevideo.com",
+        disabled + "hostname = %APPEND% youtubei.googleapis.com",
     ]
     return "\n".join(header + body) + "\n"
 
