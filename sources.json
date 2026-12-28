@@ -802,7 +802,7 @@
     "modules/CSG_remove_ads.sgmodule": "https://hub.kelee.one/plugins/CSG_remove_ads.lpx",
     "modules/CaiJingZaZhi.sgmodule": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partC/CaiJingZaZhi.sgmodule",
     "modules/CaiLianShe.sgmodule": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partC/CaiLianShe.sgmodule",
-    "modules/CaiXin.sgmodule": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partC/CaiXin.sgmodule",
+    "modules/CaiXin.sgmodule": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partC/Caixin.sgmodule",
     "modules/Cainiao_remove_ads.sgmodule": "https://hub.kelee.one/plugins/Cainiao_remove_ads.lpx",
     "modules/CaixinMedia_remove_ads.sgmodule": "https://hub.kelee.one/plugins/CaixinMedia_remove_ads.lpx",
     "modules/CaoCaoZhuanChe.sgmodule": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partC/CaoCaoZhuanChe.sgmodule",
@@ -1167,7 +1167,7 @@
     "modules/ShenZhouAuto.sgmodule": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partS/ShenZhouAuto.sgmodule",
     "modules/ShengQuGames.sgmodule": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partS/ShengQuGames.sgmodule",
     "modules/ShengShengHuiTouChe.sgmodule": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partS/ShengShengHuiTouChe.sgmodule",
-    "modules/ShenzhenTong.sgmodule": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partS/ShenzhenTong.sgmodule",
+    "modules/ShenzhenTong.sgmodule": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partS/ShenZhenTong.sgmodule",
     "modules/ShiHuo.sgmodule": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partS/ShiHuo.sgmodule",
     "modules/ShopKeeperAdmin_remove_ads.sgmodule": "https://hub.kelee.one/plugins/ShopKeeperAdmin_remove_ads.lpx",
     "modules/ShouQiYueChe.sgmodule": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partS/ShouQiYueChe.sgmodule",
@@ -1393,7 +1393,7 @@
     "modules/ZuiYou_remove_ads.sgmodule": "https://hub.kelee.one/plugins/ZuiYou_remove_ads.lpx",
     "modules/ZuoYeBang.sgmodule": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partZ/ZuoYeBang.sgmodule",
     "modules/clicli.sgmodule": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partC/clicli.sgmodule",
-    "modules/csdn.sgmodule": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partC/csdn.sgmodule",
+    "modules/csdn.sgmodule": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partC/CSDN.sgmodule",
     "modules/eDaiJia.sgmodule": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partE/eDaiJia.sgmodule",
     "modules/i3.sgmodule": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partI/i3.sgmodule",
     "modules/iFinD.sgmodule": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partT/iFinD.sgmodule",
@@ -3862,7 +3862,7 @@
         {
           "name": "财新网",
           "upstream": "fmz200",
-          "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partC/CaiXin.sgmodule"
+          "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partC/Caixin.sgmodule"
         }
       ],
       "app_aliases": [
@@ -3881,7 +3881,7 @@
           ],
           "source_sha256": "72406767f8b179e1d31e2202a28df8984372ee0f8df096b8bd15b3c7ac59ea7d",
           "upstream": "fmz200",
-          "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partC/CaiXin.sgmodule"
+          "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partC/Caixin.sgmodule"
         }
       ],
       "reason": "财新网与财新的开屏脚本命中同一请求。保留新闻正文和音频页的处理，另外屏蔽专用推广域名。",

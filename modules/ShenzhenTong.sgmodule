@@ -9,7 +9,7 @@
 #!requirement=CORE_VERSION>=20
 #!icon=https://pp.myapp.com/ma_icon/0/icon_52893243_1790252036/256
 
-# Source: https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partS/ShenzhenTong.sgmodule
+# Source: https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partS/ShenZhenTong.sgmodule
 # Modified by SelfSurge: normalized metadata, jq syntax, and resource URLs.
 # License: GPL-3.0; see resources/licenses/fmz200-wool_scripts-LICENSE.
 #############################################

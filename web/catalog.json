@@ -1917,7 +1917,7 @@
     "alternatives": [
       {
         "upstream": "fmz200",
-        "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partC/CaiXin.sgmodule",
+        "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partC/Caixin.sgmodule",
         "name": "财新网"
       }
     ],
@@ -1927,7 +1927,7 @@
       {
         "feature": "专用推广域名",
         "upstream": "fmz200",
-        "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partC/CaiXin.sgmodule",
+        "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partC/Caixin.sgmodule",
         "source_sha256": "72406767f8b179e1d31e2202a28df8984372ee0f8df096b8bd15b3c7ac59ea7d",
         "rules": [
           "DOMAIN, promote.caixin.com, REJECT-DROP"
@@ -2831,7 +2831,7 @@
     "upstream": "fmz200",
     "kind": "individual",
     "warnings": [],
-    "source": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partC/csdn.sgmodule",
+    "source": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partC/CSDN.sgmodule",
     "sections": {
       "Rule": 5,
       "URL Rewrite": 3,
@@ -10470,7 +10470,7 @@
     "upstream": "fmz200",
     "kind": "individual",
     "warnings": [],
-    "source": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partS/ShenzhenTong.sgmodule",
+    "source": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partS/ShenZhenTong.sgmodule",
     "sections": {
       "Rule": 1,
       "Map Local": 1,

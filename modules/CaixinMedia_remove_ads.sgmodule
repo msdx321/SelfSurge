@@ -12,7 +12,7 @@
 # Adapted from Loon LPX to Surge module by SelfSurge.
 
 [Rule]
-# 专用推广域名 · fmz200 https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partC/CaiXin.sgmodule
+# 专用推广域名 · fmz200 https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partC/Caixin.sgmodule
 DOMAIN, promote.caixin.com, REJECT-DROP
 
 [Map Local]

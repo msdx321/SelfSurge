@@ -19,6 +19,13 @@ DOUYIN_URL = "https://raw.githubusercontent.com/qiuyue0/loon-plugins/main/Plugin
 DOUYIN_LITE = "DouyinLite_remove_ads.sgmodule"
 UMETRIP_URL = "https://ddgksf2013.top/rewrite/UmetripAds.conf"
 
+# Upstream changed the casing, but installed subscriptions use the original URLs.
+FMZ200_PUBLISHED_NAMES = {
+    "Caixin.sgmodule": "CaiXin.sgmodule",
+    "CSDN.sgmodule": "csdn.sgmodule",
+    "ShenZhenTong.sgmodule": "ShenzhenTong.sgmodule",
+}
+
 
 @dataclass
 class Candidate:
@@ -53,6 +60,8 @@ def discover() -> list[Candidate]:
                 if not (path.startswith("Surge/module/split/") and path.endswith(".sgmodule")):
                     continue
                 url = "https://raw.githubusercontent.com/fmz200/wool_scripts/main/" + path
+                filename = PurePosixPath(path).name
+                name = FMZ200_PUBLISHED_NAMES.get(filename, filename)
                 kind = "surge"
             else:
                 if not (path.startswith("AdBlock/") and path.endswith(".conf")) or path in {
@@ -60,8 +69,9 @@ def discover() -> list[Candidate]:
                 }:
                     continue
                 url = "https://raw.githubusercontent.com/ddgksf2013/Rewrite/master/" + path
+                name = PurePosixPath(path).stem + ".sgmodule"
                 kind = "quantumult"
-            candidates.append(Candidate(PurePosixPath(path).stem + ".sgmodule", url, upstream, kind))
+            candidates.append(Candidate(name, url, upstream, kind))
     candidates.append(Candidate("UmetripAds.sgmodule", UMETRIP_URL, "ddgksf2013", "quantumult"))
     douyin = Candidate("Douyin_remove_ads.sgmodule", DOUYIN_URL, "qiuyue0", "loon", "抖音去广告")
     candidates.append(douyin)

@@ -45,7 +45,7 @@ REVIEWS = {
     "CaixinMedia": Review(
         "CaixinMedia_remove_ads.lpx", "财新网与财新的开屏脚本命中同一请求。保留新闻正文和音频页的处理，另外屏蔽专用推广域名。",
         "开屏、新闻正文和财新 FM",
-        (Part("CaiXin.sgmodule", "专用推广域名", ("promote.caixin.com",)),),
+        (Part("Caixin.sgmodule", "专用推广域名", ("promote.caixin.com",)),),
     ),
     "TaobaoTravel": Review(
         "TaobaoTravel_remove_ads.lpx", "飞猪按开屏和推荐接口过滤，活动素材只匹配指定请求，不拦截整个阿里图片目录。",
