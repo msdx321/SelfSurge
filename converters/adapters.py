@@ -1,9 +1,15 @@
 """Source-specific compatibility fixes for scripts running in Surge."""
 
 import re
-from pathlib import PurePosixPath
+from pathlib import Path, PurePosixPath
 
 from fetch import KELEE_JS, PUBLISHED_SCRIPT_PREFIX
+
+YOUTUBE_RESPONSE_URL = (
+    "https://raw.githubusercontent.com/Maasea/sgmodule/master/"
+    "Script/Youtube/youtube.response.js"
+)
+YOUTUBE_CONFIG_SCRIPT = Path("scripts/YouTube/playback_config.js")
 
 # Keep these fixes at the published URLs used by already installed modules.
 LOON_GUARDS = {
@@ -48,6 +54,7 @@ ADAPTERS = {
     **{url: "testflight-targets" for url in TF_TASKS},
     **{url: "script-hub-arguments" for url in HUB_ARGUMENTS},
     **{url: "warp-private-export" for url in WARP_SCRIPTS},
+    YOUTUBE_RESPONSE_URL: "youtube-playback-config",
 }
 
 
@@ -110,6 +117,13 @@ _WARP = """(function (console, notifications) {
   }
 """
 
+# Disable initplayback in the filtered response, or in the original if nothing was filtered.
+_YOUTUBE_CONFIG = """})((result) => {
+  const body = disableInitPlayback((result && result.body) || $response.body, $request.url);
+  $done(body ? { ...result, body } : result);
+});
+"""
+
 # AutoJoin removes successful or expired invites. Keep this queue separate
 # from a user's existing App_ID list, and share it with the monitor.
 _TF_TARGETS = """const selfSurgeTargets = typeof $argument === "string"
@@ -130,6 +144,8 @@ def adapt_loon_script(url: str, source: str) -> str:
         license_name = "MIT, Copyright (c) 2022 Virgil Clyne"
     elif url in HUB_ARGUMENTS:
         license_name = "GPL-3.0"
+    elif url == YOUTUBE_RESPONSE_URL:
+        license_name = "Apache-2.0"
     header = f"// SelfSurge adapted {url} for Surge. {license_name}".rstrip() + "\n"
     source = "\n".join(line.rstrip() for line in source.splitlines()) + "\n"
     if url in WARP_SCRIPTS:
@@ -138,6 +154,12 @@ def adapt_loon_script(url: str, source: str) -> str:
             if count != 1 or source.count("mailto:") != 1:
                 raise ValueError("review the WARP configuration export")
         return header + _WARP + source + "})({ log() {} }, $notification)\n"
+    if url == YOUTUBE_RESPONSE_URL:
+        root = Path(__file__).parent.parent
+        library, entry, _ = (root / YOUTUBE_CONFIG_SCRIPT).read_text(encoding="utf-8").partition("// Entry point.")
+        if not entry:
+            raise ValueError("missing YouTube playback config entry point")
+        return header + library + "(function ($done) {\n" + source + _YOUTUBE_CONFIG
     if url in HUB_ARGUMENTS:
         for key in HUB_ARGUMENTS[url]:
             if key == "Notify":

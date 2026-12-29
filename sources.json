@@ -1872,6 +1872,10 @@
       "sha256": "f98483d5f5017514f82502253c0db5ce2d4ffb7839887aa2cadc22666f5a7f12",
       "url": "https://raw.githubusercontent.com/Maasea/sgmodule/master/Script/Youtube/youtube.response.js"
     },
+    "scripts/YouTube/playback_config.js": {
+      "sha256": "d857e44d40353e2d3915de7d0b77521b9c4febf92d16a89efbc26d217da43b41",
+      "url": "https://raw.githubusercontent.com/msdx321/SelfSurge/main/scripts/YouTube/playback_config.js"
+    },
     "scripts/adapted/023ff267177f5c1d.js": {
       "sha256": "dfb9d345cd869ee1aa74847c9452f6378856dcfd5a59d31c4c0a366e4457041e",
       "transformation": "quantumult-done:script-response-body",
@@ -2105,6 +2109,12 @@
       "transformation": "script-hub-arguments",
       "upstream_sha256": "27fc22ac5a40364fbe0728d7264e163431656e7b142cde6337ecad11e5d60b78",
       "url": "https://raw.githubusercontent.com/Script-Hub-Org/Script-Hub/main/script-converter.js"
+    },
+    "scripts/adapted/youtube.response.js": {
+      "sha256": "1aa6f00404f51d96c9e39d6abcc29cf48a52b700a5221f2603301c75d83b4db6",
+      "transformation": "youtube-playback-config",
+      "upstream_sha256": "f98483d5f5017514f82502253c0db5ce2d4ffb7839887aa2cadc22666f5a7f12",
+      "url": "https://raw.githubusercontent.com/Maasea/sgmodule/master/Script/Youtube/youtube.response.js"
     },
     "scripts/iMaiCai/iMaiCai_remove_ads.js": {
       "sha256": "f186eb3760ab578964cf713104a2a563c2b9365cb2e23311f165537de3fc8b06",
@@ -12559,7 +12569,7 @@
       "coverage": "body-or-script",
       "format": "surge",
       "icon_source": "https://github.com/luestr/IconResource/blob/main/App_icon/120px/YouTube.png",
-      "reason": "使用 Maasea 的响应脚本过滤信息流和播放器。由 Surge 在本地处理部分播放初始化请求和中插广告请求，不向第三方转发播放请求。",
+      "reason": "使用 Maasea 的响应脚本过滤信息流和播放器。通过接口配置停用 initplayback，让片头广告随播放器响应一起过滤，无需解密视频流量。由 Surge 在本地处理中插广告请求，不向第三方转发播放请求。",
       "source_sha256": "9c7464733c54417da36aff09482d1287cee5ecd531ad856842912704b5b3f64d",
       "upstream": "Maasea / ddgksf2013"
     },

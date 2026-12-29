@@ -7,6 +7,7 @@ import textwrap
 from pathlib import Path
 
 from catalog import catalog_entry, metadata, prepare_module
+from converters.adapters import YOUTUBE_CONFIG_SCRIPT, YOUTUBE_RESPONSE_URL, adapted_url
 from converters.loon import convert_lpx, douyin_module
 from converters.quantumult import convert_qx
 from converters.scripts import native_responses, select_script_engines
@@ -16,7 +17,7 @@ from integration import integrate, trim_mitm
 from fetch import PUBLISHED_MODULE_PREFIX, PUBLISHED_PREFIX, fetch_bytes, fetch_text, stale_urls
 from mirrors import (
     YOUTUBE_LICENSE_URL, YOUTUBE_MODULE_NAME, YOUTUBE_MODULE_URL, YOUTUBE_REFERENCE_URL,
-    YOUTUBE_RESOURCE_PATHS, YOUTUBE_RESPONSE_URL, mirror, preload,
+    YOUTUBE_RESOURCE_PATHS, mirror, preload,
 )
 from selection import LEGACY_NAMES, select
 from startupads import STARTUP_MODULE_NAME, STARTUP_MODULE_URL, configure_fallback, startup_module
@@ -137,9 +138,9 @@ def youtube_module(source: str) -> str:
             raise ValueError(f"YouTube module is missing {key}")
     fields.setdefault("category", "去广告")
     fields["requirement"] = "CORE_VERSION>=22"
-    fields["arguments"] += ",extraPlaybackFilter:true"
+    fields["arguments"] += ",extraPlaybackFilter:false"
     fields["arguments-desc"] += (
-        r"\n3. extraPlaybackFilter 在本地过滤播放初始化和中插广告请求。若起播、连播或画中画异常，请设为 false。"
+        r"\n3. 默认已停用 initplayback，让播放请求改走可过滤的接口，无需解密视频。首次启用或更新后请强制退出 YouTube 再打开。若仍有片头广告，可将 extraPlaybackFilter 设为 true 直接拦截该请求，但需解密全部视频流量，会增加耗电并停用 QUIC。"
     )
     header = [f"#!{key}={value}" for key, value in fields.items()]
 
@@ -147,30 +148,37 @@ def youtube_module(source: str) -> str:
     options = dict(field.split("=", 1) for field in _split_parameters(response.partition("=")[2]))
     if options.get("type") != "http-response" or options.get("script-path") != YOUTUBE_RESPONSE_URL:
         raise ValueError("unexpected Maasea YouTube response script")
-    options["script-path"] = PUBLISHED_PREFIX + YOUTUBE_RESOURCE_PATHS[YOUTUBE_RESPONSE_URL].as_posix()
+    options["script-path"] = adapted_url(YOUTUBE_RESPONSE_URL)
     options["pattern"] = (
         r"^https:\/\/youtubei\.googleapis\.com\/youtubei\/v1\/"
         r"(browse|next|player|search|reel\/reel_watch_sequence|guide|account\/get_setting|get_watch)(\?.*)?$"
     )
+    config_script = PUBLISHED_PREFIX + YOUTUBE_CONFIG_SCRIPT.as_posix()
     license_path = YOUTUBE_RESOURCE_PATHS[YOUTUBE_LICENSE_URL]
     enabled = """#!REQUIREMENT "'{{{extraPlaybackFilter}}}' == 'true'" """
     disabled = """#!REQUIREMENT "'{{{extraPlaybackFilter}}}' != 'true'" """
-    # Ask the app to retry via /player without forwarding initplayback to a worker.
+    # A fallback for apps that still send initplayback after its config is disabled.
+    # The same hosts serve the video itself, so this rule decrypts all playback traffic.
     init = r"^https?://rr?\d+---sn-[\w-]+\.googlevideo\.com/initplayback\?(?:[^&#]*&)*(?:ack|oad)="
     ad_break = r"^https://youtubei\.googleapis\.com/youtubei/v1/player/ad_break(?:\?|$)"
     body = [
         "",
         f"# Source: {YOUTUBE_MODULE_URL}",
         f"# Selected via ddgksf2013: {YOUTUBE_REFERENCE_URL}",
-        "# Modified by SelfSurge: use local playback rules and mirror the API response script.",
+        "# Modified by SelfSurge: disable initplayback through the API config and mirror the response script.",
         f"# License: Apache-2.0 {PUBLISHED_PREFIX}{license_path.as_posix()}",
         "",
         "[Map Local]",
         f'{enabled}{init} data-type=text data="" status-code=200',
-        f'{enabled}{ad_break} data-type=text data="" header="Content-Type:application/x-protobuf" status-code=200',
+        f'{ad_break} data-type=text data="" header="Content-Type:application/x-protobuf" status-code=200',
         "",
         "[Script]",
         "youtube.response = " + ",".join(f"{key}={value}" for key, value in options.items()),
+        r"youtube.config.response = type=http-response,pattern=^https://youtubei\.googleapis\.com/youtubei/v1/"
+        r"(?:log_event|config)(?:\?|$),requires-body=1,binary-body-mode=1,engine=jsc,script-path=" + config_script,
+        # Every endpoint must send the server's own hash, or it returns a new config.
+        r"youtube.config.request = type=http-request,pattern=^https://youtubei\.googleapis\.com/youtubei/v1/,"
+        "engine=jsc,script-path=" + config_script,
         "",
         "[MITM]",
         enabled + "hostname = %APPEND% youtubei.googleapis.com, r*---sn-*.googlevideo.com",
@@ -257,6 +265,12 @@ def build() -> tuple[dict[Path, bytes], dict, list[dict]]:
     modules[BILIBILI_PLAYBACK], decisions[BILIBILI_PLAYBACK] = bilibili_playback()
     module_sources[f"modules/{BILIBILI_PLAYBACK}"] = PUBLISHED_MODULE_PREFIX + BILIBILI_PLAYBACK
     add_bilibili_resources(files, mirrored_sources)
+    content = (ROOT / YOUTUBE_CONFIG_SCRIPT).read_bytes()
+    files[YOUTUBE_CONFIG_SCRIPT] = content
+    mirrored_sources[YOUTUBE_CONFIG_SCRIPT.as_posix()] = {
+        "url": PUBLISHED_PREFIX + YOUTUBE_CONFIG_SCRIPT.as_posix(),
+        "sha256": hashlib.sha256(content).hexdigest(),
+    }
 
     web_catalog = []
     for name, module in modules.items():

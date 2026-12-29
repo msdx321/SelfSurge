@@ -14403,7 +14403,7 @@
     "source": "https://raw.githubusercontent.com/Maasea/sgmodule/master/YouTube.Enhance.sgmodule",
     "sections": {
       "Map Local": 2,
-      "Script": 1,
+      "Script": 3,
       "MITM": 2
     },
     "alternatives": [
@@ -14417,9 +14417,9 @@
         "url": "https://hub.kelee.one/plugins/YouTube_remove_ads.lpx"
       }
     ],
-    "reason": "使用 Maasea 的响应脚本过滤信息流和播放器。由 Surge 在本地处理部分播放初始化请求和中插广告请求，不向第三方转发播放请求。",
-    "arguments": "屏蔽上传按钮:true,屏蔽选段按钮:true,屏蔽Shorts按钮:false,字幕翻译语言:off,启用调试模式:false,extraPlaybackFilter:true",
-    "help": "- 屏蔽参数：[true, false] \\n- 翻译参数：[语言代码, off] \\n\\n1. 语言代码遵循 Google Translate Languages Codes, 当填入 off 时关闭翻译\\n2. 开启调试模式用于输出更多日志\\n3. extraPlaybackFilter 在本地过滤播放初始化和中插广告请求。若起播、连播或画中画异常，请设为 false。",
+    "reason": "使用 Maasea 的响应脚本过滤信息流和播放器。通过接口配置停用 initplayback，让片头广告随播放器响应一起过滤，无需解密视频流量。由 Surge 在本地处理中插广告请求，不向第三方转发播放请求。",
+    "arguments": "屏蔽上传按钮:true,屏蔽选段按钮:true,屏蔽Shorts按钮:false,字幕翻译语言:off,启用调试模式:false,extraPlaybackFilter:false",
+    "help": "- 屏蔽参数：[true, false] \\n- 翻译参数：[语言代码, off] \\n\\n1. 语言代码遵循 Google Translate Languages Codes, 当填入 off 时关闭翻译\\n2. 开启调试模式用于输出更多日志\\n3. 默认已停用 initplayback，让播放请求改走可过滤的接口，无需解密视频。首次启用或更新后请强制退出 YouTube 再打开。若仍有片头广告，可将 extraPlaybackFilter 设为 true 直接拦截该请求，但需解密全部视频流量，会增加耗电并停用 QUIC。",
     "requirement": "CORE_VERSION>=22"
   },
   {

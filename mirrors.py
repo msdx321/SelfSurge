@@ -7,7 +7,9 @@ from pathlib import Path, PurePosixPath
 from urllib.error import HTTPError
 from urllib.parse import quote, urlsplit
 
-from converters.adapters import ADAPTERS, LOON_GUARDS, RESULT_FIXES, adapt_loon_script, adapted_url
+from converters.adapters import (
+    ADAPTERS, LOON_GUARDS, RESULT_FIXES, YOUTUBE_RESPONSE_URL, adapt_loon_script, adapted_url,
+)
 from converters.quantumult import adapt_script
 from converters.scripts import REPLACE_BODY, native_body_rule
 from fetch import (
@@ -28,10 +30,6 @@ YOUTUBE_REFERENCE_URL = (
 )
 YOUTUBE_LICENSE_URL = (
     "https://raw.githubusercontent.com/Maasea/sgmodule/master/LICENSE"
-)
-YOUTUBE_RESPONSE_URL = (
-    "https://raw.githubusercontent.com/Maasea/sgmodule/master/"
-    "Script/Youtube/youtube.response.js"
 )
 YOUTUBE_RESOURCE_PATHS = {
     YOUTUBE_RESPONSE_URL: Path(
