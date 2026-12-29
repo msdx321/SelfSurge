@@ -57,7 +57,8 @@ into the general module's exclude_apps parameter. The default value none
 means no exclusions and retains full coverage. Matching app rules are then
 disabled by Surge line requirements; other general rules remain enabled.
 Exclusions use app aliases, exact patterns, and unambiguous service hosts.
-Shared service hosts alone do not establish app ownership. The parameter is
+Shared service hosts alone do not establish app ownership. Reviewed MITM hosts
+without a matching rule are omitted. The parameter is
 manual: copy the selected value into Surge and save it. The optional first-party
 web/SelfSurge_Status.sgmodule lets the catalog read module names and enabled
 states locally through GET /v1/modules. It requires scripting and trusted HTTPS

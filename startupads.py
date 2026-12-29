@@ -24,6 +24,15 @@ LABEL_ALIASES = {
     "zhangyue": "ireader", "feizhu": "fliggy", "wangyiyanxuan": "neteaseyanxuan",
 }
 
+# Upstream still decrypts these hosts after disabling or never adding their rules.
+UNUSED_HOSTS = {
+    "*.58cdn.com.cn", "*.hoopchina.com", "*.uve.weibo.com", "afd.baidu.com",
+    "ap.dongdianqiu.com", "ap.dongqiudi.com", "api.caiyunapp.com", "api.jr.mi.com",
+    "api.weibo.cn", "app.mval.qq.com", "g-acs.m.goofish.com", "img.rr.tv",
+    "mapi.weibo.com", "mgw.mpaas.cn-hangzhou.aliyuncs.com", "new.vip.weibo.cn",
+    "security.wechat.com", "weixin110.qq.com", "www.i3zh.com", "wxa.wxs.qq.com",
+}
+
 
 def startup_module(source: str) -> str:
     module = convert_qx(source, STARTUP_MODULE_URL, general=True)
@@ -33,6 +42,7 @@ def startup_module(source: str) -> str:
         "#!desc=默认保留完整通用规则，可与单独应用模块搭配。"
         "请将已启用应用的排除参数填入 exclude_apps，通用模块继续覆盖其余规则。"
     )
+    _drop_unused_hosts(lines)
     return "\n".join(lines) + "\n"
 
 
@@ -52,6 +62,37 @@ def _authority(pattern: str) -> str:
     pattern = re.sub(r"^\(\?[a-z-]+\)", "", pattern.replace(r"\/", "/"))
     match = re.match(r"\^?https?\??://([^/]+)", pattern)
     return match[1].replace(r"\.", ".").lower().split(":", 1)[0] if match else ""
+
+
+def _names_host(authority: str, host: str) -> bool:
+    name = host.removeprefix("*.")
+    # _authority cuts the pattern at an optional port or path group.
+    authority = authority.rstrip("\\(")
+    try:
+        # Rules for any host are aimed at other apps and do not justify decryption.
+        if re.fullmatch(authority, "unrelated.example"):
+            return False
+        return authority.endswith(name) or bool(re.fullmatch(authority, name))
+    except re.error:
+        return True
+
+
+def _drop_unused_hosts(lines: list[str]) -> None:
+    """Skip needless decryption, but keep a host once upstream uses it again."""
+    prefix = "hostname = %APPEND% "
+    section = ""
+    authorities = set()
+    for index, line in enumerate(lines):
+        if line.startswith("["):
+            section = line
+        elif section == "[MITM]" and line.startswith(prefix):
+            hosts = line.removeprefix(prefix).split(", ")
+            lines[index] = prefix + ", ".join(
+                host for host in hosts
+                if host not in UNUSED_HOSTS or any(_names_host(a, host) for a in authorities)
+            )
+        elif line and not line.startswith("#") and (authority := _authority(_pattern(section, line))):
+            authorities.add(authority)
 
 
 def configure_fallback(module: str, app_modules: dict[str, str], decisions: dict) -> tuple[str, dict[str, int]]:
