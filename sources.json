@@ -710,6 +710,7 @@
       "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partZ/Zhongguancun.sgmodule"
     }
   ],
+  "failures": {},
   "modules": {
     "modules/1.1.1.1.sgmodule": "https://hub.kelee.one/plugins/1.1.1.1.lpx",
     "modules/12123.sgmodule": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/part1/12123.sgmodule",

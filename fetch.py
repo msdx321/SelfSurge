@@ -37,6 +37,8 @@ def plugin_url(value: str) -> str:
 
 MAX_STALE_AGE = 14 * 24 * 60 * 60
 MAX_STALE_URLS = 10
+# Errors caused by one upstream file. They hold back the modules that use it.
+UPSTREAM_ERRORS = (OSError, ValueError, LookupError)
 # URLs that failed and were read from the previous run's responses.
 stale_urls: list[str] = []
 
@@ -59,10 +61,12 @@ def _download(url: str, user_agent: str) -> bytes:
                 return content
         except HTTPError as caught:
             caught.add_note(f"Failed to fetch {url}")
+            caught.url = url
             if caught.code < 500 and caught.code != 429:
                 raise
             error = caught
         except OSError as caught:
+            caught.url = url
             error = caught
     raise error or OSError(f"failed to fetch {url}")
 
@@ -89,22 +93,28 @@ def fetch_bytes(url: str, user_agent: str = LOON_USER_AGENT) -> bytes:
     if not cache:
         return _download(url, user_agent)
     cached = Path(cache, hashlib.sha256(f"{user_agent}\n{url}".encode()).hexdigest())
-    missing = cached.with_suffix(".404")
+    failed = cached.with_suffix(".failed")
     if cached.is_file():
         return cached.read_bytes()
-    if missing.is_file():
-        raise HTTPError(url, 404, "Not Found (cached)", None, None)
+    if failed.is_file():
+        raise HTTPError(url, int(failed.read_text()), "cached failure", None, None)
     cached.parent.mkdir(parents=True, exist_ok=True)
     try:
         content = _download(url, user_agent)
     except OSError as error:
         if _use_previous(url, cached, error):
             return cached.read_bytes()
-        if isinstance(error, HTTPError) and error.code == 404:
-            missing.touch()
+        # The live checks must see the same failure even if the server recovers.
+        failed.write_text(str(error.code if isinstance(error, HTTPError) else 0))
         raise
     cached.write_bytes(content)
     return content
+
+
+def failure_reason(error: Exception) -> str:
+    if isinstance(error, OSError) and (url := getattr(error, "url", None)):
+        return f"cannot download {url}"
+    return " ".join(f"{'' if isinstance(error, ValueError) else type(error).__name__ + ': '}{error}".split())
 
 
 def fetch_text(url: str) -> str:

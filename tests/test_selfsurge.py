@@ -63,19 +63,23 @@ class CatalogConversionTest(unittest.TestCase):
             entry for entry in entries
             if entry[0] != YOUTUBE_MODULE_NAME
         ]
+        # These modules keep their published version and no longer match upstream.
+        held = {name for name, _ in entries
+                if manifest["selection"][name].get("alias_of", name) in manifest["failures"]
+                or name in manifest["failures"]}
         source_jq_count = 0
         converted_jq_count = 0
         sources = {}
         if LIVE_UPSTREAM:
             lpx_entries = [entry for entry in module_entries
-                           if manifest["selection"][entry[0]]["format"] == "loon"]
+                           if manifest["selection"][entry[0]]["format"] == "loon" and entry[0] not in held]
             with concurrent.futures.ThreadPoolExecutor(max_workers=8) as executor:
                 sources = dict(zip(
                     (url for _, url in lpx_entries),
                     executor.map(fetch_lpx, (url for _, url in lpx_entries)),
                 ))
         for name, source_url in module_entries:
-            source = sources.get(source_url)
+            source = None if name in held else sources.get(source_url)
             module = (ROOT / "modules" / name).read_text(encoding="utf-8")
             self.assertIn(f"# Source: {source_url}", module)
             self.assertNotIn("[Rewrite]", module)
@@ -299,7 +303,9 @@ class CatalogConversionTest(unittest.TestCase):
         module = (ROOT / "modules" / YOUTUBE_MODULE_NAME).read_text(
             encoding="utf-8"
         )
-        if LIVE_UPSTREAM:
+        manifest = json.loads((ROOT / "sources.json").read_text(encoding="utf-8"))
+        live = LIVE_UPSTREAM and YOUTUBE_MODULE_NAME not in manifest["failures"]
+        if live:
             # build() adds catalog icons after converting the upstream module.
             # The full generated output is checked in test_every_selected_plugin_converts.
             expected = youtube_module(fetch_text(YOUTUBE_MODULE_URL))
@@ -312,14 +318,13 @@ class CatalogConversionTest(unittest.TestCase):
         self.assertIn("max-size=-1", module)
         self.assertNotIn("kelee.one/Tool/Loon/Lpx/YouTube_remove_ads.lpx", module)
 
-        manifest = json.loads((ROOT / "sources.json").read_text(encoding="utf-8"))
         self.assertEqual(
             manifest["modules"][f"modules/{YOUTUBE_MODULE_NAME}"],
             YOUTUBE_MODULE_URL,
         )
         for url, relative in YOUTUBE_RESOURCE_PATHS.items():
             content = (ROOT / relative).read_bytes()
-            if LIVE_UPSTREAM:
+            if live:
                 self.assertEqual(content, fetch_bytes(url))
             self.assertEqual(manifest["resources"][relative.as_posix()]["url"], url)
             self.assertEqual(

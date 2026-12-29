@@ -18,6 +18,8 @@ The integration step does not install additional scripts or extend the set
 of MITM hosts. Domain lists can contribute rules to existing modules. The
 published filename is independent of the selected implementation. Older
 addresses remain available, including editions that retain their own rules.
+When a module cannot be regenerated, its last published version stays in place
+and sources.json lists the reason under failures.
 
 Kelee modules are adaptations of Loon templates from https://hub.kelee.one/
 and retain supplied author metadata and source URLs. SelfSurge translates

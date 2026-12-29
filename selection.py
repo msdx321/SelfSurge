@@ -96,8 +96,11 @@ def _excluded(candidate: Candidate) -> str:
     return ""
 
 
-def _groups(candidates: list[Candidate], excluded: list[dict]) -> list[list[Candidate]]:
+def _groups(
+    candidates: list[Candidate], excluded: list[dict],
+) -> tuple[list[list[Candidate]], dict[int, str]]:
     groups: list[list[Candidate]] = []
+    ambiguous = {}
     index = {}
     fragments = []
     for item in candidates:
@@ -110,7 +113,10 @@ def _groups(candidates: list[Candidate], excluded: list[dict]) -> list[list[Cand
         names = _aliases(item) if item.adblock else {"utility:" + item.name}
         hits = {index[name] for name in names if name in index}
         if len(hits) > 1:
-            raise ValueError(f"ambiguous app identity for {item.url}: {sorted(names)}")
+            reason = f"ambiguous app identity for {item.url}: {sorted(names)}"
+            ambiguous.update(dict.fromkeys(hits, reason))
+            excluded.append({"url": item.url, "reason": reason})
+            continue
         group = hits.pop() if hits else len(groups)
         if group == len(groups):
             groups.append([])
@@ -125,26 +131,34 @@ def _groups(candidates: list[Candidate], excluded: list[dict]) -> list[list[Cand
             groups[hits.pop()].append(item)
         else:
             excluded.append({"url": item.url, "reason": "no standalone application rewrite"})
-    return groups
+    return groups, ambiguous
 
 
-def select(candidates: list[Candidate]) -> tuple[list[Candidate], dict, list[dict]]:
+def select(candidates: list[Candidate]) -> tuple[list[Candidate], dict, list[dict], dict[str, str]]:
+    """Choose a source for each app. The last result maps undecided modules to the reason."""
     selected = []
     decisions = {}
     excluded = []
+    failures = {}
     legacy_names = {c.name for c in candidates if c.format == "loon"}
-    for group in _groups(candidates, excluded):
+    groups, ambiguous = _groups(candidates, excluded)
+    for index, group in enumerate(groups):
         # Published names are independent of which upstream implements a feature.
         published = [c for c in group if c.name not in LEGACY_NAMES and c.name not in LEGACY_VARIANTS]
         if not published:
-            raise ValueError(f"legacy subscription lacks its current edition: {group[0].name}")
+            failures[group[0].name] = f"legacy subscription lacks its current edition: {group[0].name}"
+            continue
         legacy = next((c for c in published if c.format == "loon"), None)
         ranked = sorted(published, key=lambda c: (-_coverage(c), c.url))
         name = (legacy or ranked[0]).name
         if not legacy and name in legacy_names:
             name = PurePosixPath(name).stem + "_remove_ads.sgmodule"
         if name in decisions or name in LEGACY_NAMES or name in LEGACY_VARIANTS:
-            raise ValueError(f"unrelated applications share filename: {name}")
+            failures[name] = f"unrelated applications share filename: {name}"
+            continue
+        if index in ambiguous:
+            failures[name] = ambiguous[index]
+            continue
 
         review = review_for(name)
         reference = ranked[0]
@@ -152,7 +166,8 @@ def select(candidates: list[Candidate]) -> tuple[list[Candidate], dict, list[dic
         if review:
             matches = [c for c in group if PurePosixPath(c.url).name == review.file]
             if len(matches) != 1:
-                raise ValueError(f"{name}: missing or ambiguous reviewed file {review.file}")
+                failures[name] = f"missing or ambiguous reviewed file {review.file}"
+                continue
             reference = matches[0]
             reason = review.reason
         elif name == DOUYIN_LITE:
@@ -169,8 +184,11 @@ def select(candidates: list[Candidate]) -> tuple[list[Candidate], dict, list[dic
                 if not any(PurePosixPath(c.url).name == part.file for c in group):
                     matches = [c for c in candidates if PurePosixPath(c.url).name == part.file]
                     if len(matches) != 1:
-                        raise ValueError(f"{name}: missing or ambiguous rule source {part.file}")
+                        failures[name] = f"missing or ambiguous rule source {part.file}"
+                        break
                     group = [*group, matches[0]]
+            if name in failures:
+                continue
         decisions[name] = {
             "upstream": reference.upstream,
             "format": reference.format,
@@ -196,4 +214,4 @@ def select(candidates: list[Candidate]) -> tuple[list[Candidate], dict, list[dic
                 "reason": "旧订阅保留该来源的规则和解密范围，目录中与主模块合并展示。",
                 "alternatives": [],
             }
-    return selected, decisions, excluded
+    return selected, decisions, excluded, failures

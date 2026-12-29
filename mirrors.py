@@ -13,7 +13,8 @@ from converters.adapters import (
 from converters.quantumult import adapt_script
 from converters.scripts import REPLACE_BODY, native_body_rule
 from fetch import (
-    KELEE_INTERNAL, KELEE_JS, PUBLISHED_PREFIX, fetch_bytes, kelee_links, resource_path, resource_urls,
+    KELEE_INTERNAL, KELEE_JS, PUBLISHED_PREFIX, UPSTREAM_ERRORS, failure_reason, fetch_bytes, kelee_links,
+    published_resource_url, resource_path, resource_urls,
 )
 from upstreams import Candidate
 
@@ -39,43 +40,84 @@ YOUTUBE_RESOURCE_PATHS = {
 }
 
 
-def _download_resource(url: str) -> tuple[str, bytes | None]:
-    try:
-        return url, fetch_bytes(url)
-    except HTTPError as error:
-        if error.code == 404:
-            return url, None
-        raise
+def _download_resources(urls: set[str], broken: dict[str, str]) -> dict[str, bytes | None]:
+    """Missing files map to None. Other failures are added to broken."""
+    def download(url: str) -> bytes | None | OSError:
+        try:
+            return fetch_bytes(url)
+        except OSError as error:
+            return None if isinstance(error, HTTPError) and error.code == 404 else error
+
+    resources = {}
+    ordered = sorted(urls)
+    with concurrent.futures.ThreadPoolExecutor(max_workers=8) as executor:
+        for url, content in zip(ordered, executor.map(download, ordered)):
+            if isinstance(content, OSError):
+                broken[url] = failure_reason(content)
+            else:
+                resources[url] = content
+    return resources
 
 
-def preload(candidates: list[Candidate]) -> dict[str, bytes | None]:
+def preload(candidates: list[Candidate], broken: dict[str, str]) -> dict[str, bytes | None]:
     """Loon script arguments depend on how the upstream script reads them."""
     urls = set()
     for candidate in candidates:
         if candidate.format != "loon" or candidate.name == YOUTUBE_MODULE_NAME:
             continue
-        for line in kelee_links(candidate.text).splitlines():
-            if REPLACE_BODY in line and native_body_rule(line.strip(), {}):
-                continue
-            urls.update(resource_urls(line))
-    with concurrent.futures.ThreadPoolExecutor(max_workers=8) as executor:
-        return dict(executor.map(_download_resource, sorted(urls)))
+        try:
+            for line in kelee_links(candidate.text).splitlines():
+                if REPLACE_BODY in line and native_body_rule(line.strip(), {}):
+                    continue
+                urls.update(resource_urls(line))
+        except ValueError:
+            continue  # The conversion fails in the same way and reports it.
+    return _download_resources(urls, broken)
+
+
+def _adapt_resource(url: str, relative: Path, content: bytes) -> tuple[str, bytes, str] | None:
+    """Return the published path, content and transformation of an adapted resource."""
+    if url.startswith(KELEE_JS) and KELEE_INTERNAL.encode() in content:
+        return relative.as_posix(), kelee_links(content.decode("utf-8-sig")).encode(), "kelee-resource-links"
+    if url in LOON_GUARDS:
+        guard = LOON_GUARDS[url]
+        if content.count(guard) != 1 or content.count(b"$loon") != 1:
+            raise ValueError(f"review Loon environment check: {url}")
+        replacement = guard.replace(b"!$loon || ", b"") if b"||" in guard else b""
+        adapted = b"// SelfSurge: removed the Loon environment check for Surge.\n" + content.replace(guard, replacement)
+        return relative.as_posix(), adapted, "remove-loon-guard"
+    if url in RESULT_FIXES:
+        before, after = RESULT_FIXES[url]
+        if content.count(before) != 1:
+            raise ValueError(f"review Surge script result: {url}")
+        adapted = b"// SelfSurge: adapted $done for Surge.\n" + content.replace(before, after)
+        return relative.as_posix(), adapted, "surge-done"
+    if url in ADAPTERS:
+        adapted = adapt_loon_script(url, content.decode("utf-8-sig")).encode()
+        return adapted_url(url).removeprefix(PUBLISHED_PREFIX), adapted, ADAPTERS[url]
+    return None
 
 
 def mirror(
-    modules: dict[str, str], resources: dict[str, bytes | None]
-) -> tuple[dict[Path, bytes], dict, list[str]]:
+    modules: dict[str, str], resources: dict[str, bytes | None], broken: dict[str, str],
+) -> tuple[dict[Path, bytes], dict, list[str], dict[str, str]]:
+    """Point modules at mirrored files. The last result maps failed modules to the reason."""
     files = {}
+    failures = {}
     unavailable = {url for url, content in resources.items() if content is None}
     # Mirror dependencies across all sources. Existing Kelee/YouTube paths stay
     # stable, while other resources use their URL hash to avoid name collisions.
     paths = {url: resource_path(url) for url in resources if url not in unavailable}
-    paths.update(YOUTUBE_RESOURCE_PATHS)
+    if YOUTUBE_MODULE_NAME in modules:
+        paths.update(YOUTUBE_RESOURCE_PATHS)
     license_url = "https://raw.githubusercontent.com/fmz200/wool_scripts/main/LICENSE"
     paths[license_url] = Path("resources/licenses/fmz200-wool_scripts-LICENSE")
     paths[WARP_LICENSE] = Path("resources/licenses/Auraflare-1.1.1.1-LICENSE")
     dependency_pattern = r'(?:script-path\s*=\s*|data=")(https://[^",\s]+)'
     originals = {adapted_url(url): url for url in ADAPTERS}
+    # The Loon converter already points Kelee resources at their published copies.
+    originals.update((published_resource_url(url), url) for url in sorted(resources.keys() | broken.keys())
+                     if resource_urls(url) == {url})
     for module in modules.values():
         active = "\n".join(
             line for line in module.splitlines()
@@ -88,43 +130,25 @@ def mirror(
             suffix = PurePosixPath(urlsplit(url).path).suffix
             directory = "scripts/upstream" if suffix == ".js" else "resources/upstream"
             paths[url] = Path(directory, hashlib.sha256(url.encode()).hexdigest()[:16] + (suffix or ".txt"))
-    with concurrent.futures.ThreadPoolExecutor(max_workers=8) as executor:
-        resources.update(executor.map(_download_resource, sorted(set(paths) - set(resources))))
+    resources.update(_download_resources(set(paths) - resources.keys() - broken.keys(), broken))
     unavailable.update(url for url, content in resources.items() if content is None)
-    if missing := unavailable.intersection(ADAPTERS.keys() | LOON_GUARDS.keys() | RESULT_FIXES.keys() | {WARP_LICENSE}):
-        raise ValueError(f"cannot generate adapted scripts: {sorted(missing)}")
+    for url in unavailable.intersection(ADAPTERS.keys() | LOON_GUARDS.keys() | RESULT_FIXES.keys()):
+        broken[url] = f"cannot adapt a missing script: {url}"
     mirrored_sources = {}
     for url, relative in paths.items():
-        content = resources[url]
-        if content is None:
+        content = resources.get(url)
+        if content is None or url in broken:
+            continue
+        try:
+            adaptation = _adapt_resource(url, relative, content)
+        except UPSTREAM_ERRORS as error:
+            broken[url] = failure_reason(error)
             continue
         files[relative] = content
         mirrored_sources[relative.as_posix()] = {"url": url, "sha256": hashlib.sha256(content).hexdigest()}
-        if url.startswith(KELEE_JS) and KELEE_INTERNAL.encode() in content:
-            adapted = kelee_links(content.decode("utf-8-sig")).encode()
-            path = relative.as_posix()
-            transformation = "kelee-resource-links"
-        elif url in LOON_GUARDS:
-            guard = LOON_GUARDS[url]
-            if content.count(guard) != 1 or content.count(b"$loon") != 1:
-                raise ValueError(f"review Loon environment check: {url}")
-            replacement = guard.replace(b"!$loon || ", b"") if b"||" in guard else b""
-            adapted = b"// SelfSurge: removed the Loon environment check for Surge.\n" + content.replace(guard, replacement)
-            path = relative.as_posix()
-            transformation = "remove-loon-guard"
-        elif url in RESULT_FIXES:
-            before, after = RESULT_FIXES[url]
-            if content.count(before) != 1:
-                raise ValueError(f"review Surge script result: {url}")
-            adapted = b"// SelfSurge: adapted $done for Surge.\n" + content.replace(before, after)
-            path = relative.as_posix()
-            transformation = "surge-done"
-        elif url in ADAPTERS:
-            path = adapted_url(url).removeprefix(PUBLISHED_PREFIX)
-            adapted = adapt_loon_script(url, content.decode("utf-8-sig")).encode()
-            transformation = ADAPTERS[url]
-        else:
+        if not adaptation:
             continue
+        path, adapted, transformation = adaptation
         files[Path(path)] = adapted
         mirrored_sources[path] = {
             "url": url, "sha256": hashlib.sha256(adapted).hexdigest(),
@@ -132,7 +156,10 @@ def mirror(
             "transformation": transformation,
         }
 
-    for name, module in modules.items():
+    def link(module: str) -> str:
+        dependencies = {originals.get(url, url) for url in re.findall(dependency_pattern, module)}
+        if failed := sorted(dependencies & broken.keys()):
+            raise ValueError(broken[failed[0]])
         action = ""
         lines = []
         for line in module.splitlines():
@@ -160,5 +187,11 @@ def mirror(
         for url in set(re.findall(dependency_pattern, module)):
             if url in paths and url not in unavailable:
                 module = module.replace(url, PUBLISHED_PREFIX + quote(paths[url].as_posix(), safe="/"))
-        modules[name] = module
-    return files, mirrored_sources, sorted(unavailable)
+        return module
+
+    for name, module in modules.items():
+        try:
+            modules[name] = link(module)
+        except ValueError as error:
+            failures[name] = failure_reason(error)
+    return files, mirrored_sources, sorted(unavailable), failures

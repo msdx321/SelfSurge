@@ -7,7 +7,7 @@ from dataclasses import dataclass, replace
 from pathlib import PurePosixPath
 from urllib.parse import urlsplit
 
-from fetch import fetch_text, plugin_url
+from fetch import UPSTREAM_ERRORS, failure_reason, fetch_text, plugin_url
 
 
 CATALOG_URL = "https://hub.kelee.one/list.json"
@@ -38,14 +38,32 @@ class Candidate:
     text: str = ""
 
 
-def discover() -> list[Candidate]:
+def _load(candidate: Candidate) -> str:
+    """Read a candidate and return the reason if it cannot be used."""
+    try:
+        candidate.text = fetch_text(candidate.url)
+        if not candidate.title:
+            pattern = r"^#!name=(.+)" if candidate.format == "surge" else r"^//\s*@ScriptName\s+(.+)"
+            match = re.search(pattern, candidate.text, re.MULTILINE)
+            if not match:
+                raise ValueError(f"missing plugin title: {candidate.url}")
+            candidate.title = match.group(1).strip()
+    except UPSTREAM_ERRORS as error:
+        return failure_reason(error)
+    return ""
+
+
+def discover() -> tuple[list[Candidate], dict[str, str]]:
+    """Return the usable candidates and the reason for each unusable URL."""
     payload = json.loads(fetch_text(CATALOG_URL))
     candidates = []
+    broken = {}
     for item in payload.get("lists", []):
         url = plugin_url(item["url"])
         path = PurePosixPath(urlsplit(url).path)
         if path.suffix.lower() != ".lpx":
-            raise ValueError(f"catalog entry is not an LPX plugin: {url}")
+            broken[url] = f"catalog entry is not an LPX plugin: {url}"
+            continue
         adblock = "去广告" in item.get("tag", []) and "重定向" not in item["name"]
         candidates.append(Candidate(path.stem + ".sgmodule", url, "Kelee", "loon", item["name"], adblock))
     if not candidates:
@@ -76,14 +94,8 @@ def discover() -> list[Candidate]:
     douyin = Candidate("Douyin_remove_ads.sgmodule", DOUYIN_URL, "qiuyue0", "loon", "抖音去广告")
     candidates.append(douyin)
     with concurrent.futures.ThreadPoolExecutor(max_workers=8) as executor:
-        texts = executor.map(fetch_text, (candidate.url for candidate in candidates))
-        for candidate, text in zip(candidates, texts):
-            candidate.text = text
-            if not candidate.title:
-                pattern = r"^#!name=(.+)" if candidate.format == "surge" else r"^//\s*@ScriptName\s+(.+)"
-                match = re.search(pattern, text, re.MULTILINE)
-                if not match:
-                    raise ValueError(f"missing plugin title: {candidate.url}")
-                candidate.title = match.group(1).strip()
+        for candidate, reason in zip(candidates, executor.map(_load, candidates)):
+            if reason:
+                broken[candidate.url] = reason
     candidates.append(replace(douyin, name=DOUYIN_LITE, title="抖音去广告 Lite"))
-    return candidates
+    return [candidate for candidate in candidates if candidate.url not in broken], broken

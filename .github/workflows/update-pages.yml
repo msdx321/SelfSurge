@@ -44,6 +44,7 @@ jobs:
       contents: write
     outputs:
       stale: ${{ steps.generate.outputs.stale }}
+      failures: ${{ steps.generate.outputs.failures }}
     steps:
       - name: Check out repository
         uses: actions/checkout@v6
@@ -141,17 +142,25 @@ jobs:
         uses: actions/deploy-pages@v5
 
   # The other modules are already published. Fail so that GitHub sends a notification.
-  report-stale:
+  report-problems:
     needs: [update-and-upload, deploy]
-    if: ${{ !cancelled() && needs.update-and-upload.outputs.stale != '' }}
+    if: >-
+      !cancelled() && (needs.update-and-upload.outputs.stale != '' ||
+      needs.update-and-upload.outputs.failures != '')
     runs-on: ubuntu-latest
     permissions: {}
     steps:
-      - name: Report upstream URLs that used previous responses
+      - name: Report stale upstream URLs and modules that were not updated
         env:
           STALE: ${{ needs.update-and-upload.outputs.stale }}
+          FAILURES: ${{ needs.update-and-upload.outputs.failures }}
         run: |
           for url in $STALE; do
             echo "::error title=Stale upstream::$url"
           done
+          while IFS= read -r failure; do
+            if [ -n "$failure" ]; then
+              echo "::error title=Module not updated::$failure"
+            fi
+          done <<< "$FAILURES"
           exit 1
