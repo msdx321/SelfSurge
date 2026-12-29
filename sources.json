@@ -3437,7 +3437,7 @@
       "coverage": "rewrites",
       "format": "surge",
       "reason": "仅此来源提供该功能。",
-      "source_sha256": "2f6773649512e5d546659747c5bb42b16f3a44c0ef43dc6430d31e11b1125dba",
+      "source_sha256": "00484746c17874b3a9c5179a0b3765f76de8c72bb304a08dcc798a473b56fac6",
       "upstream": "fmz200"
     },
     "BettyKitchen.sgmodule": {
@@ -7311,7 +7311,7 @@
       "coverage": "rewrites",
       "format": "surge",
       "reason": "仅此来源提供该功能。",
-      "source_sha256": "3fdafa9593996c09323bb126d7c3febae0b06a5a51449cf3e1329491de9ec44a",
+      "source_sha256": "46d5f7f8f0350ca0792bc2af18fb4ad12d3b9bce580bc9b57b6995441d6a72ae",
       "upstream": "fmz200"
     },
     "Lenovo.sgmodule": {
@@ -7908,7 +7908,7 @@
       "coverage": "rewrites",
       "format": "surge",
       "reason": "仅此来源提供该功能。",
-      "source_sha256": "9833971e7fc5cfa71126f54d6b28f98e787979d80e61c74d89b1539a9e644994",
+      "source_sha256": "589a6bc954e063ab0874e672d62cec42a04bca8cb25c131cd34fac6fe64020ba",
       "upstream": "fmz200"
     },
     "MiaoPai.sgmodule": {
@@ -9044,7 +9044,7 @@
       "coverage": "rewrites",
       "format": "surge",
       "reason": "仅此来源提供该功能。",
-      "source_sha256": "c7192d80fb571a1e0f38a855ff76dd64abfabebf3b5118fc7ba26d158166419f",
+      "source_sha256": "cc6b47b177c4bf5ec5c00b738d0f2f72a7ee745c6d92af2e3f2725bc36f4add1",
       "upstream": "fmz200"
     },
     "QuanNengBrowser.sgmodule": {
@@ -12159,7 +12159,7 @@
           "rules": [
             "DOMAIN, adsp.xunlei.com, REJECT-DROP"
           ],
-          "source_sha256": "3a5dfc069115ed38d65f516cda717f012fe920bb6a0da5e6dd5606f442867764",
+          "source_sha256": "2c220659c834764186985a54865f9961d36f48c338fab0f40d60868c22f633c2",
           "upstream": "fmz200",
           "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partX/Thunder.sgmodule"
         }
@@ -12831,7 +12831,7 @@
       "coverage": "rewrites",
       "format": "surge",
       "reason": "仅此来源提供该功能。",
-      "source_sha256": "4e37c33a6ef7348f0b99bc465d9ec908167c8537287c7d7cfbb43d9931d32f87",
+      "source_sha256": "f6179d4ed27911a815792b1e8a45160d29b05b9185534210d2dad5c3c9677ebc",
       "upstream": "fmz200"
     },
     "ZhangShangLuCheng.sgmodule": {

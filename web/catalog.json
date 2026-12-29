@@ -13824,7 +13824,7 @@
         "feature": "广告投放",
         "upstream": "fmz200",
         "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/split/partX/Thunder.sgmodule",
-        "source_sha256": "3a5dfc069115ed38d65f516cda717f012fe920bb6a0da5e6dd5606f442867764",
+        "source_sha256": "2c220659c834764186985a54865f9961d36f48c338fab0f40d60868c22f633c2",
         "rules": [
           "DOMAIN, adsp.xunlei.com, REJECT-DROP"
         ]
