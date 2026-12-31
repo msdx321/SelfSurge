@@ -2204,7 +2204,7 @@
       "url": "https://raw.githubusercontent.com/ddgksf2013/Scripts/refs/heads/master/shunfeng_json.js"
     },
     "scripts/upstream/504806e4bf45ae11.js": {
-      "sha256": "0a4abdb6c5b1ce788101292f42dbf28a5bf06002a7193a1ee55499b9a8144fe5",
+      "sha256": "6a054234ddfd826818d72cb2bae34a24fea697487486c46e30f36ad792987a3f",
       "url": "https://github.com/sub-store-org/Sub-Store/releases/latest/download/cron-sync-artifacts.min.js"
     },
     "scripts/upstream/5123ae634fe0813c.js": {
@@ -2264,11 +2264,11 @@
       "url": "https://raw.githubusercontent.com/zirawell/R-Store/main/Res/Scripts/AntiAd/tuhu.js"
     },
     "scripts/upstream/7654a8c5b4a7402f.js": {
-      "sha256": "c6cd92e41ccc24cda6fbadcc3cefb1538294353ad809c40855cb1224f8bf2a6a",
+      "sha256": "7fece58e83e01cd41731d1f56af05e9802325170f2e46cfffaba3078ee234650",
       "url": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Scripts/X/X_ads.js"
     },
     "scripts/upstream/7ded59db32c0c77c.js": {
-      "sha256": "94c83258543f4568bc1daecc2ae042a0cf0bce195f8ac3ff9b71f235f9cbdda8",
+      "sha256": "8bdabb9a52e89f025f76a56b2c3c981e895226e8ed6de8fceca8d472819c44a4",
       "url": "https://github.com/sub-store-org/Sub-Store/releases/latest/download/sub-store-0.min.js"
     },
     "scripts/upstream/8595230444154ee6.js": {
@@ -2300,7 +2300,7 @@
       "url": "https://raw.githubusercontent.com/ddgksf2013/Scripts/refs/heads/master/caixinads.js"
     },
     "scripts/upstream/966e5950297fd9c8.js": {
-      "sha256": "88dd84d96bf6ccaab9979ee5f4f66a2f7f374f0974bb20cd64f06c2e3ef1f250",
+      "sha256": "17fe5c448cefb385f3154e17ee4a04fa2c6ebb66eb81ff441cbf218a9a2e5929",
       "url": "https://github.com/sub-store-org/Sub-Store/releases/latest/download/sub-store-1.min.js"
     },
     "scripts/upstream/9894f7225d37af86.js": {
@@ -11607,7 +11607,7 @@
       "coverage": "body-or-script",
       "format": "surge",
       "reason": "仅此来源提供该功能。",
-      "source_sha256": "316e6cc320e445baee22305fa805a0af9aa5075be39f4ec574b106a9c4cd5160",
+      "source_sha256": "39b6d16f7af9d5568abae1ab42a32441d5bda6a5d3b6cdec0cdafaea306a145d",
       "upstream": "fmz200"
     },
     "XiChuangZhu.sgmodule": {
